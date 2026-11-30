@@ -633,7 +633,8 @@ namespace UniNFe.Test.NFeConvertTxt
                         novoParaComparacao = NormalizarRetornoVasilhames(novo);
                     }
 
-                    var diferenca = NFeConvertTxtXmlComparer.Comparar(legadoParaComparacao, novoParaComparacao);
+                    var diferenca = NFeConvertTxtXmlComparer.CompararComTotaisOpcionais(
+                        legadoParaComparacao, novoParaComparacao, File.ReadLines(arquivo));
                     Assert.True(diferenca == null, diferenca);
                 }
                 finally { if (Directory.Exists(pasta)) Directory.Delete(pasta, true); }

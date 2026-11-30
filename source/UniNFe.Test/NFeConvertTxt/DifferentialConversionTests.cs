@@ -54,7 +54,7 @@ namespace UniNFe.Test.NFeConvertTxt
                     }
                     novo = xmlNovo.OuterXml;
                 }
-                var diferenca = NFeConvertTxtXmlComparer.Comparar(legado, novo);
+                var diferenca = NFeConvertTxtXmlComparer.CompararComTotaisOpcionais(legado, novo, File.ReadLines(arquivoOrigem));
                 Assert.True(diferenca == null, Path.GetFileName(arquivoOrigem) + ": " + diferenca);
             }
         }
