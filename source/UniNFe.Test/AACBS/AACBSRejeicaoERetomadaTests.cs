@@ -1,0 +1,687 @@
+using NFe.Components;
+using NFe.Service;
+using NFe.Service.AACBS;
+using NFe.Settings;
+using System;
+using System.IO;
+using System.Reflection;
+using System.Text;
+using Xunit;
+
+namespace UniNFe.Test.AACBS
+{
+    [Collection("AACBS Serial")]
+    public class AACBSRejeicaoERetomadaTests : AACBSTestFixture
+    {
+        private const string PedidoDebitos = "erp-ped-aacbs-consultar-debitos.xml";
+        private const string RetornoDebitos = "erp-ret-ped-aacbs-consultar-debitos.xml";
+        private const string ErroDebitos = "erp-ret-ped-aacbs-consultar-debitos.err";
+        private const string PedidoBaixar = "pedido-ret-ped-aacbs-baixar-arquivo.xml";
+        private const string ErroBaixar = "pedido-ret-ret-ped-aacbs-baixar-arquivo.err";
+        private const string SegredoExcecao = "DADO-SENSÍVEL-DE-TESTE";
+
+        [Theory]
+        [InlineData("<")]
+        [InlineData("<retBaixarArquivoRetorno xmlns=\"http://www.unimake.com.br/dfe/aacbs\" versao=\"1.00\" />")]
+        [InlineData("<baixarArquivoRetorno xmlns=\"urn:teste\" versao=\"1.00\" />")]
+        [InlineData("<baixarArquivoRetorno xmlns=\"http://www.unimake.com.br/dfe/aacbs\" versao=\"2.00\" />")]
+        [InlineData("<consultarDebitos xmlns=\"http://www.unimake.com.br/dfe/aacbs\" versao=\"1.00\"><cnpj>00000001</cnpj></consultarDebitos>")]
+        [InlineData("<!DOCTYPE baixarArquivoRetorno [<!ENTITY sintese 'LOCAL'>]><baixarArquivoRetorno>&sintese;</baixarArquivoRetorno>")]
+        public void XmlMalformadoOuComContratoDivergenteFalhaAntesDoTransporte(string conteudo)
+        {
+            using (var contexto = new Contexto(PedidoBaixar, conteudo))
+            {
+                contexto.Empresa.AmbienteCodigo = 1;
+                ProcessarArquivo(contexto.ArquivoEnvio);
+
+                Assert.Empty(contexto.Chamadas);
+                var arquivo = Assert.Single(Directory.GetFiles(contexto.PastaRetorno));
+                Assert.Equal(ErroBaixar, Path.GetFileName(arquivo));
+            }
+        }
+
+        [Theory]
+        [InlineData("PAGAMENTOS")]
+        [InlineData("RECOLHIMENTOS")]
+        [InlineData("debitos")]
+        public void DownloadRejeitaFamiliasForaDoContrato(string familia)
+        {
+            var conteudo = Xml("baixarArquivoRetorno", "<tipoConsulta>" + familia + "</tipoConsulta>" +
+                "<cnpj>00000001</cnpj><tiqueteSolicitacao>TÍQUETE SINTÉTICO</tiqueteSolicitacao>" +
+                "<urlAssinada>https://example.com/resultado?teste=sim</urlAssinada>");
+            using (var contexto = new Contexto(PedidoBaixar, conteudo))
+            {
+                ProcessarArquivo(contexto.ArquivoEnvio);
+
+                Assert.Empty(contexto.Chamadas);
+                Assert.True(File.Exists(Path.Combine(contexto.PastaRetorno, ErroBaixar)));
+            }
+        }
+
+        [Fact]
+        public void DownloadRejeitaEnvelopeDeFamiliaDiferenteDaSolicitada()
+        {
+            const string debitos = "debitos-0004-ped-aacbs-baixar-arquivo.xml";
+            const string creditos = "creditos-0004-ret-ped-aacbs-baixar-arquivo.xml";
+            var pedido = File.ReadAllText(AACBSModelosTests.Caminho(debitos));
+            var retorno = File.ReadAllText(AACBSModelosTests.Caminho(creditos, true));
+            using (var contexto = new Contexto(PedidoBaixar, pedido))
+            {
+                contexto.Responder = () => retorno;
+                ProcessarArquivo(contexto.ArquivoEnvio);
+
+                Assert.Single(contexto.Chamadas);
+                Assert.Equal(ErroBaixar, Path.GetFileName(Assert.Single(Directory.GetFiles(contexto.PastaRetorno))));
+            }
+        }
+
+        [Theory]
+        [InlineData("00000001000136")]
+        [InlineData("00000002")]
+        public void AberturaExigeBaseOitoConfiguradaParaEmpresaDonaDaPasta(string baseCnpj)
+        {
+            using (var contexto = new Contexto(PedidoDebitos, Xml("consultarDebitos", "<cnpj>" + baseCnpj + "</cnpj>")))
+            {
+                contexto.AdicionarEmpresa(TipoAplicativo.Nfse).AACBSCnpjMatriz = "00000002000180";
+                ProcessarArquivo(contexto.ArquivoEnvio);
+
+                Assert.Empty(contexto.Chamadas);
+                Assert.True(File.Exists(Path.Combine(contexto.PastaRetorno, ErroDebitos)));
+            }
+        }
+
+        [Theory]
+        [InlineData("autenticar", "autenticar")]
+        [InlineData("consultar-pagamentos", "consultarPagamentos")]
+        [InlineData("consultar-recolhimentos", "consultarRecolhimentos")]
+        [InlineData("gerar-darf-adquirente", "gerarDarfAdquirente")]
+        [InlineData("gerar-darf-contribuinte", "gerarDarfContribuinte")]
+        [InlineData("nova-consulta", "novaConsulta")]
+        public void OperacoesIndisponiveisSaoRejeitadasLocalmente(string sufixo, string raiz)
+        {
+            using (var contexto = new Contexto("erp-ped-aacbs-" + sufixo + ".xml", Xml(raiz, "")))
+            {
+                ProcessarArquivo(contexto.ArquivoEnvio);
+
+                Assert.Empty(contexto.Chamadas);
+                var arquivo = Assert.Single(Directory.GetFiles(contexto.PastaRetorno));
+                Assert.Equal(".err", Path.GetExtension(arquivo));
+                Assert.DoesNotContain("access_token", File.ReadAllText(arquivo));
+                Assert.DoesNotContain("ret-ped-aacbs", Path.GetFileName(arquivo));
+            }
+        }
+
+        [Fact]
+        public void MesmoComOpcoesGenericasTxtNaoPassaAoConversor()
+        {
+            using (var contexto = new Contexto("erp-ped-aacbs-consultar-debitos.txt", "A|4.00"))
+            {
+                contexto.Empresa.GravarRetornoTXTNFe = true;
+                ProcessarArquivo(contexto.ArquivoEnvio);
+
+                Assert.Empty(contexto.Chamadas);
+                var arquivo = Assert.Single(Directory.GetFiles(contexto.PastaRetorno));
+                Assert.Equal(ErroDebitos, Path.GetFileName(arquivo));
+                Assert.Contains("AACBS", File.ReadAllText(arquivo));
+            }
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("<!DOCTYPE consultarDebitos [<!ENTITY sintetico 'TESTE'>]>")]
+        public void NamespaceAACBSUsandoSufixoNFeNaoPassaParaOutroDFe(string dtd)
+        {
+            using (var contexto = new Contexto("erp-ped-sta.xml", dtd + Abertura()))
+            {
+                Assert.True(AACBSArquivos.IdentificarXml(contexto.ArquivoEnvio));
+                ProcessarArquivo(contexto.ArquivoEnvio);
+
+                Assert.Empty(contexto.Chamadas);
+                var arquivo = Assert.Single(Directory.GetFiles(contexto.PastaRetorno));
+                Assert.Equal(".err", Path.GetExtension(arquivo));
+                Assert.Contains("AACBS", File.ReadAllText(arquivo));
+            }
+        }
+
+        [Theory]
+        [InlineData("envio")]
+        [InlineData("temp")]
+        public void PrefixosXmlEDocumentosCodificadosSaoAceitosEmProducao(string origem)
+        {
+            var xml = "<?xml version=\"1.0\" encoding=\"utf-16\"?>\r\n" +
+                "<aacbs:consultarSituacaoSolicitacao xmlns:aacbs=\"" + AACBSModelosTests.NamespaceAACBS + "\" versao=\"1.00\">\r\n" +
+                "  <aacbs:tiqueteSolicitacao>TÍQUETE SINTÉTICO</aacbs:tiqueteSolicitacao>\r\n</aacbs:consultarSituacaoSolicitacao>";
+            const string nome = "erp-ped-aacbs-consultar-situacao-solicitacao.xml";
+            using (var contexto = new Contexto(nome, ""))
+            {
+                contexto.Empresa.AmbienteCodigo = 1;
+                contexto.Responder = () => Situacao("PENDENTE");
+                File.Delete(contexto.ArquivoEnvio);
+                var arquivo = origem == "temp"
+                    ? Path.Combine(contexto.Empresa.PastaXmlEnvio, "Temp", nome)
+                    : contexto.ArquivoEnvio;
+                File.WriteAllText(arquivo, xml, Encoding.Unicode);
+
+                ProcessarArquivo(arquivo);
+
+                Assert.Equal(xml, Assert.Single(contexto.Chamadas).Xml);
+                Assert.Single(Directory.GetFiles(contexto.PastaRetorno, "*.xml"));
+            }
+        }
+
+        [Theory]
+        [InlineData("geral")]
+        [InlineData("geral-temp")]
+        [InlineData("lote")]
+        [InlineData("contingencia")]
+        [InlineData("validar")]
+        [InlineData("simulada")]
+        public void SomenteEnvioETempDaPropriaEmpresaPodemSubmeterAACBS(string origem)
+        {
+            using (var contexto = new Contexto(PedidoDebitos, Abertura()))
+            {
+                var pasta = contexto.PastaTemporaria;
+                var retorno = contexto.PastaRetorno;
+                switch (origem)
+                {
+                    case "geral":
+                    case "geral-temp":
+                        pasta = origem == "geral" ? Propriedade.PastaGeral : Propriedade.PastaGeralTemporaria;
+                        retorno = Propriedade.PastaGeralRetorno;
+                        break;
+                    case "lote": pasta = contexto.Empresa.PastaXmlEmLote; break;
+                    case "contingencia": pasta = contexto.Empresa.PastaContingencia; break;
+                    case "validar": pasta = contexto.Empresa.PastaValidar; break;
+                    default: pasta = Path.Combine(contexto.PastaTemporaria, "TempFalso"); break;
+                }
+
+                File.Delete(contexto.ArquivoEnvio);
+                Directory.CreateDirectory(pasta);
+                Directory.CreateDirectory(retorno);
+                var arquivo = Path.Combine(pasta, PedidoDebitos);
+                File.WriteAllText(arquivo, Abertura());
+
+                ProcessarArquivo(arquivo);
+
+                Assert.Empty(contexto.Chamadas);
+                Assert.True(File.Exists(Path.Combine(retorno, ErroDebitos)));
+            }
+        }
+
+        [Theory]
+        [InlineData(false, 1)]
+        [InlineData(true, 2)]
+        public void IntegracaoInativaOuAmbienteSemRotaFalhamLocalmente(bool habilitado, int ambiente)
+        {
+            using (var contexto = new Contexto(PedidoDebitos, Abertura()))
+            {
+                contexto.Empresa.AACBSHabilitado = habilitado;
+                contexto.Empresa.AACBSAmbiente = ambiente;
+                ProcessarArquivo(contexto.ArquivoEnvio);
+
+                Assert.Empty(contexto.Chamadas);
+                Assert.Equal(2, contexto.Empresa.AmbienteCodigo);
+                var arquivo = Assert.Single(Directory.GetFiles(contexto.PastaRetorno));
+                Assert.Equal(ErroDebitos, Path.GetFileName(arquivo));
+                Assert.Contains("AACBS", File.ReadAllText(arquivo));
+            }
+        }
+
+        [Fact]
+        public void ArquivoDeConfiguracaoCompartilhadoBloqueiaUsoDaCredencialAACBS()
+        {
+            using (var contexto = new Contexto(PedidoDebitos, Abertura()))
+            {
+                var outro = contexto.AdicionarEmpresa(TipoAplicativo.Todos);
+                Assert.Equal(contexto.Empresa.NomeArquivoConfig, outro.NomeArquivoConfig);
+
+                ProcessarArquivo(contexto.ArquivoEnvio);
+
+                Assert.Empty(contexto.Chamadas);
+                Assert.Empty(Directory.GetFiles(outro.PastaXmlRetorno));
+                var erro = File.ReadAllText(Path.Combine(contexto.PastaRetorno, ErroDebitos));
+                Assert.Contains("O arquivo de configuração é compartilhado", erro);
+                Assert.DoesNotContain(outro.AACBSClientSecret, erro);
+            }
+        }
+
+        [Fact]
+        public void TentativaInterrompidaAntesDaConfirmacaoNaoReenviaEIdentificaIndeterminacao()
+        {
+            using (var contexto = new Contexto(PedidoDebitos, Abertura()))
+            {
+                var caminho = AACBSTentativa.Caminho(contexto.Empresa, contexto.ArquivoEnvio, ".tentativa");
+                using (var registro = new FileStream(caminho, FileMode.CreateNew))
+                {
+                    AACBSTentativa.RegistrarInicio(registro);
+                }
+
+                ProcessarArquivo(contexto.ArquivoEnvio);
+
+                Assert.Empty(contexto.Chamadas);
+                var arquivo = Assert.Single(Directory.GetFiles(contexto.PastaRetorno));
+                Assert.Equal(ErroDebitos, Path.GetFileName(arquivo));
+                Assert.Contains("ResultadoIndeterminado|true", File.ReadAllText(arquivo));
+                Assert.False(File.Exists(contexto.ArquivoEnvio));
+            }
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void TentativaInterrompidaAntesDeConfirmarARespostaRecuperaApenasXmlCompleto(bool completo)
+        {
+            var retorno = Xml("retConsultarDebitos",
+                "<tiqueteSolicitacao>TÍQUETE SINTÉTICO</tiqueteSolicitacao><tEASegundos>50</tEASegundos>");
+            using (var contexto = new Contexto(PedidoDebitos, Abertura()))
+            {
+                var caminho = AACBSTentativa.Caminho(contexto.Empresa, contexto.ArquivoEnvio, ".tentativa");
+                using (var registro = new FileStream(caminho, FileMode.CreateNew))
+                {
+                    AACBSTentativa.RegistrarInicio(registro);
+                    var dados = Encoding.UTF8.GetBytes(completo ? retorno : retorno.Substring(0, retorno.Length - 5));
+                    registro.Write(dados, 0, dados.Length);
+                    registro.Flush(true);
+                }
+
+                ProcessarArquivo(contexto.ArquivoEnvio);
+
+                Assert.Empty(contexto.Chamadas);
+                var arquivo = Assert.Single(Directory.GetFiles(contexto.PastaRetorno));
+                if (completo)
+                {
+                    Assert.Equal(RetornoDebitos, Path.GetFileName(arquivo));
+                    Assert.Equal(retorno, File.ReadAllText(arquivo));
+                }
+                else
+                {
+                    Assert.Equal(ErroDebitos, Path.GetFileName(arquivo));
+                    Assert.Contains("ResultadoIndeterminado|true", File.ReadAllText(arquivo));
+                }
+            }
+        }
+
+        [Theory]
+        [InlineData("integro")]
+        [InlineData("truncado")]
+        [InlineData("alterado")]
+        [InlineData("confirmado-alterado")]
+        [InlineData("confirmado-cabecalho-truncado")]
+        public void TentativaInterrompidaRecuperaErroOriginalSomenteComRegistroIntegro(string estadoDoRegistro)
+        {
+            var erro = AACBSRetornos.FormatarErro(Servicos.AACBSConsultarDebitos,
+                new AACBSFalha("Autenticação", "Falha de autenticação sintética."));
+            using (var contexto = new Contexto(PedidoDebitos, Abertura()))
+            {
+                var caminho = AACBSTentativa.Caminho(contexto.Empresa, contexto.ArquivoEnvio, ".tentativa");
+                using (var registro = new FileStream(caminho, FileMode.CreateNew))
+                {
+                    AACBSTentativa.RegistrarInicio(registro);
+                    AACBSTentativa.Guardar(registro, AACBSTentativa.Falha, erro);
+                    if (!estadoDoRegistro.StartsWith("confirmado-", StringComparison.Ordinal))
+                    {
+                        AACBSTentativa.MarcarEstado(registro, AACBSTentativa.EmCurso);
+                    }
+                    if (estadoDoRegistro == "truncado")
+                    {
+                        registro.SetLength(registro.Length - 1);
+                    }
+                    else if (estadoDoRegistro == "confirmado-cabecalho-truncado")
+                    {
+                        registro.SetLength(4);
+                    }
+                    else if (estadoDoRegistro == "alterado" || estadoDoRegistro == "confirmado-alterado")
+                    {
+                        registro.Position = registro.Length - 1;
+                        registro.WriteByte((byte)'!');
+                    }
+                }
+
+                ProcessarArquivo(contexto.ArquivoEnvio);
+
+                Assert.Empty(contexto.Chamadas);
+                var publicado = File.ReadAllText(Path.Combine(contexto.PastaRetorno, ErroDebitos));
+                if (estadoDoRegistro == "integro")
+                {
+                    Assert.Equal(erro, publicado);
+                }
+                else
+                {
+                    Assert.Contains("ResultadoIndeterminado|true", publicado);
+                    Assert.DoesNotContain("Falha de autenticação sintética.", publicado);
+                }
+            }
+        }
+
+        [Fact]
+        public void ErroConfirmadoNoFormatoLegadoContinuaDisponivelParaReapresentacao()
+        {
+            var erro = AACBSRetornos.FormatarErro(Servicos.AACBSConsultarDebitos,
+                new AACBSFalha("Autenticação", "Falha de autenticação sintética no formato anterior."));
+            using (var contexto = new Contexto(PedidoDebitos, Abertura()))
+            {
+                var caminho = AACBSTentativa.Caminho(contexto.Empresa, contexto.ArquivoEnvio, ".tentativa");
+                using (var registro = new FileStream(caminho, FileMode.CreateNew))
+                {
+                    registro.WriteByte(AACBSTentativa.FalhaEntregue);
+                    var dados = Encoding.UTF8.GetBytes(erro);
+                    registro.Write(dados, 0, dados.Length);
+                }
+
+                ProcessarArquivo(contexto.ArquivoEnvio);
+
+                Assert.Empty(contexto.Chamadas);
+                Assert.Equal(erro, File.ReadAllText(Path.Combine(contexto.PastaRetorno, ErroDebitos)));
+            }
+        }
+
+        [Theory]
+        [InlineData("desabilitada")]
+        [InlineData("sem-credenciais")]
+        [InlineData("outra-matriz")]
+        public void ReapresentarAberturaRecuperaResultadoMesmoAposAlterarConfiguracao(string alteracao)
+        {
+            var retorno = Xml("retConsultarDebitos",
+                "<tiqueteSolicitacao>TÍQUETE SINTÉTICO</tiqueteSolicitacao><tEASegundos>50</tEASegundos>");
+            using (var contexto = new Contexto(PedidoDebitos, Abertura()))
+            {
+                contexto.Responder = () => retorno;
+                ProcessarArquivo(contexto.ArquivoEnvio);
+                var destino = Path.Combine(contexto.PastaRetorno, RetornoDebitos);
+                File.Delete(destino);
+
+                switch (alteracao)
+                {
+                    case "desabilitada": contexto.Empresa.AACBSHabilitado = false; break;
+                    case "sem-credenciais": contexto.Empresa.AACBSClientSecret = null; break;
+                    case "outra-matriz": contexto.Empresa.AACBSCnpjMatriz = "00000000000191"; break;
+                }
+                File.WriteAllText(contexto.ArquivoEnvio, Abertura());
+                ProcessarArquivo(contexto.ArquivoEnvio);
+
+                Assert.Single(contexto.Chamadas);
+                Assert.Equal(destino, Assert.Single(Directory.GetFiles(contexto.PastaRetorno)));
+                Assert.Equal(retorno, File.ReadAllText(destino));
+            }
+        }
+
+        [Fact]
+        public void LimpezaRemoveApenasEntregasAntigasConfirmadasSemPedidoEmEnvioOuTemp()
+        {
+            const string sufixo = "-ped-aacbs-consultar-situacao-solicitacao.xml";
+            using (var contexto = new Contexto(PedidoDebitos, Abertura()))
+            {
+                var empresa = contexto.Empresa;
+                var outra = contexto.AdicionarEmpresa(TipoAplicativo.Nfse);
+                outra.PastaXmlErro = empresa.PastaXmlErro;
+                var dataAntiga = DateTime.UtcNow.AddDays(-11);
+                var concluida = GravarRegistro(empresa, "concluida" + sufixo, ".entrega", AACBSTentativa.RespostaEntregue, dataAntiga);
+                var falhaConcluida = GravarRegistro(empresa, "falha" + sufixo, ".entrega", AACBSTentativa.FalhaEntregue, dataAntiga);
+                var pendente = GravarRegistro(empresa, "pendente" + sufixo, ".entrega", AACBSTentativa.Resposta, dataAntiga);
+                var recente = GravarRegistro(empresa, "recente" + sufixo, ".entrega", AACBSTentativa.RespostaEntregue, DateTime.UtcNow);
+                var tentativa = GravarRegistro(empresa, PedidoDebitos, ".tentativa", AACBSTentativa.RespostaEntregue, dataAntiga);
+                var emEnvio = GravarRegistro(empresa, "envio" + sufixo, ".entrega", AACBSTentativa.RespostaEntregue, dataAntiga);
+                var emTemp = GravarRegistro(outra, "temp" + sufixo, ".entrega", AACBSTentativa.FalhaEntregue, dataAntiga);
+                var arquivoAlheio = Path.Combine(Path.GetDirectoryName(concluida), "outro-sistema.entrega");
+                File.WriteAllBytes(arquivoAlheio, new byte[] { AACBSTentativa.RespostaEntregue });
+                File.SetLastWriteTimeUtc(arquivoAlheio, dataAntiga);
+                File.WriteAllText(Path.Combine(empresa.PastaXmlEnvio, "envio" + sufixo), PedidoSituacao());
+                File.WriteAllText(Path.Combine(outra.PastaXmlEnvio, "Temp", "temp" + sufixo), PedidoSituacao());
+
+                AACBSTentativa.LimparEntregasConcluidas(new[] { empresa, outra }, DateTime.UtcNow.AddDays(-10));
+
+                Assert.False(File.Exists(concluida));
+                Assert.False(File.Exists(falhaConcluida));
+                Assert.All(new[] { pendente, recente, tentativa, emEnvio, emTemp, arquivoAlheio },
+                    caminho => Assert.True(File.Exists(caminho), caminho));
+            }
+        }
+
+        [Fact]
+        public void RaizDeEnvioIndisponivelImpedeLimpezaDeEntregaDaEmpresa()
+        {
+            const string nome = "erp-ped-aacbs-consultar-situacao-solicitacao.xml";
+            using (var contexto = new Contexto(PedidoDebitos, Abertura()))
+            {
+                var empresa = contexto.Empresa;
+                var entrega = GravarRegistro(empresa, nome, ".entrega", AACBSTentativa.RespostaEntregue, DateTime.UtcNow.AddDays(-11));
+                empresa.PastaXmlEnvio = Path.Combine(contexto.PastaTemporaria, "EnvioIndisponivel");
+
+                AACBSTentativa.LimparEntregasConcluidas(new[] { empresa }, DateTime.UtcNow.AddDays(-10));
+
+                Assert.True(File.Exists(entrega));
+            }
+        }
+
+        [Theory]
+        [InlineData(".entrega", true)]
+        [InlineData(".tentativa", true)]
+        [InlineData(".entrega", false)]
+        public void LimpezaSoRemoveCopiaAuxiliarQuandoEntregaFoiConfirmada(string extensao, bool entregue)
+        {
+            const string nomeArquivado = "antigo-ped-aacbs-consultar-debitos.xml";
+            using (var contexto = new Contexto(PedidoDebitos, Abertura()))
+            {
+                var empresa = contexto.Empresa;
+                var dataAntiga = DateTime.UtcNow.AddDays(-11);
+                var registro = GravarRegistro(empresa, nomeArquivado, extensao,
+                    entregue ? AACBSTentativa.RespostaEntregue : AACBSTentativa.Resposta, dataAntiga);
+                var copia = Path.ChangeExtension(registro, AACBSTentativa.ExtensaoCopia);
+                File.WriteAllText(copia, Situacao("CONCLUIDA"));
+
+                AACBSTentativa.LimparEntregasConcluidas(new[] { empresa }, DateTime.UtcNow.AddDays(-10));
+
+                Assert.Equal(!entregue, File.Exists(copia));
+                Assert.Equal(!entregue || extensao == AACBSTentativa.ExtensaoAbertura, File.Exists(registro));
+            }
+        }
+
+        [Fact]
+        public void LimpezaComumPreservaTentativaAACBSDeEmpresaComPastaAninhada()
+        {
+            using (var contexto = new Contexto(PedidoDebitos, Abertura()))
+            {
+                var empresa = contexto.AdicionarEmpresa(TipoAplicativo.Nfse);
+                empresa.PastaXmlErro = Path.Combine(contexto.PastaRetorno, "ErroOutraEmpresa");
+                var tentativa = GravarRegistro(empresa, PedidoDebitos, ".tentativa", AACBSTentativa.RespostaEntregue,
+                    DateTime.UtcNow.AddDays(-15));
+                var comum = Path.Combine(contexto.PastaRetorno, "retorno-antigo.xml");
+                File.WriteAllText(comum, "<teste />");
+                File.SetLastWriteTimeUtc(comum, DateTime.UtcNow.AddDays(-15));
+
+                var limpar = typeof(Processar).GetMethod("Limpar", BindingFlags.NonPublic | BindingFlags.Instance);
+                limpar.Invoke(new Processar(), new object[] { 0, contexto.PastaRetorno, "", 10 });
+
+                Assert.True(File.Exists(tentativa));
+                Assert.False(File.Exists(comum));
+            }
+        }
+
+        [Theory]
+        [InlineData(0, true)]
+        [InlineData(30, true)]
+        [InlineData(3, false)]
+        public void LimpezaTempRespeitaPrazoDoRetornoAACBSEPreservaPedidoPendente(int dias, bool preservarRetorno)
+        {
+            using (var contexto = new Contexto(PedidoDebitos, Abertura()))
+            {
+                var empresa = contexto.Empresa;
+                empresa.AmbienteCodigo = 1;
+                empresa.DiasLimpeza = dias;
+                empresa.PastaXmlRetorno = Path.Combine(empresa.PastaXmlEnvio, "Temp");
+                var retorno = Path.Combine(empresa.PastaXmlRetorno, RetornoDebitos);
+                var pedido = Path.Combine(empresa.PastaXmlRetorno, "pendente-ret-ped-aacbs-consultar-debitos.xml");
+                var legado = Path.Combine(empresa.PastaXmlRetorno, "id-ped-aacbs-legado_sintetico.xml");
+                File.WriteAllText(retorno, Xml("retConsultarDebitos",
+                    "<tiqueteSolicitacao>debito-teste-0001</tiqueteSolicitacao><tEASegundos>50</tEASegundos>"));
+                File.WriteAllText(pedido, Abertura());
+                File.WriteAllText(legado, "<consStatServ versao=\"4.00\" xmlns=\"http://www.portalfiscal.inf.br/nfe\">" +
+                    "<tpAmb>1</tpAmb><cUF>41</cUF><xServ>STATUS</xServ></consStatServ>");
+                var dataAntiga = DateTime.UtcNow.AddDays(-15);
+                foreach (var arquivo in new[] { retorno, pedido, legado })
+                {
+                    File.SetLastWriteTimeUtc(arquivo, dataAntiga);
+                }
+                var limpar = typeof(Processar).GetMethod("Limpar", BindingFlags.NonPublic | BindingFlags.Instance);
+                var processar = new Processar();
+
+                limpar.Invoke(processar, new object[] { 0, empresa.PastaXmlEnvio, "temp", 10 });
+                Assert.True(File.Exists(retorno));
+                Assert.True(File.Exists(pedido));
+                Assert.False(File.Exists(legado));
+
+                limpar.Invoke(processar, new object[] { 0, empresa.PastaXmlRetorno, "", empresa.DiasLimpeza });
+                Assert.Equal(preservarRetorno, File.Exists(retorno));
+                Assert.True(File.Exists(pedido));
+                Assert.Empty(contexto.Chamadas);
+            }
+        }
+
+        private static string GravarRegistro(Empresa empresa, string arquivo, string extensao, int estado, DateTime dataUtc)
+        {
+            var caminho = AACBSTentativa.Caminho(empresa, arquivo, extensao);
+            using (var registro = new FileStream(caminho, FileMode.CreateNew))
+            {
+                var desfecho = estado == AACBSTentativa.FalhaEntregue ? AACBSTentativa.Falha : AACBSTentativa.Resposta;
+                AACBSTentativa.Guardar(registro, desfecho, "DESFECHO SINTÉTICO");
+                AACBSTentativa.MarcarEstado(registro, estado);
+            }
+            File.SetLastWriteTimeUtc(caminho, dataUtc);
+            return caminho;
+        }
+
+        [Fact]
+        public void FalhaDeMoverPedidoComTimeoutNaoRepetiraOPostAoLiberarArquivo()
+        {
+            using (var contexto = new Contexto(PedidoDebitos, Abertura()))
+            {
+                contexto.Responder = () => throw new TimeoutException(SegredoExcecao);
+                using (var bloqueio = File.Open(contexto.ArquivoEnvio, FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    ProcessarArquivo(contexto.ArquivoEnvio);
+
+                    Assert.True(File.Exists(contexto.ArquivoEnvio));
+                    Assert.True(File.Exists(Path.Combine(contexto.PastaRetorno, ErroDebitos)));
+                }
+
+                ProcessarArquivo(contexto.ArquivoEnvio);
+
+                Assert.Single(contexto.Chamadas);
+                var texto = File.ReadAllText(Path.Combine(contexto.PastaRetorno, ErroDebitos));
+                Assert.Contains("ResultadoIndeterminado|true", texto);
+                Assert.DoesNotContain(SegredoExcecao, texto);
+                Assert.False(File.Exists(contexto.ArquivoEnvio));
+            }
+        }
+
+        [Fact]
+        public void FalhaDePublicacaoPreservaXmlPublicadoNaRetomadaSemNovoPost()
+        {
+            var retorno = Xml("retConsultarDebitos", "<tiqueteSolicitacao>TÍQUETE SINTÉTICO</tiqueteSolicitacao><tEASegundos>50</tEASegundos>");
+            using (var contexto = new Contexto(PedidoDebitos, Abertura()))
+            {
+                contexto.Responder = () => retorno;
+                Directory.Delete(contexto.PastaRetorno);
+                File.WriteAllText(contexto.PastaRetorno, "ARQUIVO BLOQUEANDO A PASTA");
+
+                ProcessarArquivo(contexto.ArquivoEnvio);
+
+                Assert.Single(contexto.Chamadas);
+                Assert.True(File.Exists(contexto.PastaRetorno));
+                File.Delete(contexto.PastaRetorno);
+                Directory.CreateDirectory(contexto.PastaRetorno);
+                File.WriteAllText(contexto.ArquivoEnvio, Abertura());
+
+                ProcessarArquivo(contexto.ArquivoEnvio);
+
+                Assert.Single(contexto.Chamadas);
+                Assert.Equal(retorno, File.ReadAllText(Path.Combine(contexto.PastaRetorno, RetornoDebitos)));
+            }
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void RetornoIndisponivelMantemDesfechoPendenteAteConciliarSemNovoPost(bool falhaNoServico)
+        {
+            var retorno = Xml("retConsultarDebitos",
+                "<tiqueteSolicitacao>TÍQUETE SINTÉTICO</tiqueteSolicitacao><tEASegundos>50</tEASegundos>");
+            using (var contexto = new Contexto(PedidoDebitos, Abertura()))
+            {
+                contexto.Responder = () => falhaNoServico ? throw new TimeoutException(SegredoExcecao) : retorno;
+                var arquivo = Path.Combine(contexto.Empresa.PastaXmlEnvio, "Temp", PedidoDebitos);
+                File.Move(contexto.ArquivoEnvio, arquivo);
+                Directory.Delete(contexto.PastaRetorno);
+                File.WriteAllText(contexto.PastaRetorno, "BLOQUEIO SINTÉTICO");
+
+                ProcessarArquivo(arquivo);
+                Processar.ReconciliarPedidoAACBS(0, arquivo);
+
+                var registro = AACBSTentativa.Caminho(contexto.Empresa, arquivo, ".tentativa");
+                Assert.Equal(falhaNoServico ? AACBSTentativa.Falha : AACBSTentativa.Resposta, (int)File.ReadAllBytes(registro)[0]);
+                Assert.Single(contexto.Chamadas);
+                Assert.True(File.Exists(arquivo));
+
+                File.SetLastWriteTime(arquivo, DateTime.Today.AddDays(-15));
+                var limpar = typeof(Processar).GetMethod("Limpar", BindingFlags.NonPublic | BindingFlags.Instance);
+                limpar.Invoke(new Processar(), new object[] { 0, contexto.Empresa.PastaXmlEnvio, "temp", 10 });
+                Assert.True(File.Exists(arquivo));
+
+                File.Delete(contexto.PastaRetorno);
+                Directory.CreateDirectory(contexto.PastaRetorno);
+                var destino = Path.Combine(contexto.PastaRetorno, falhaNoServico ? ErroDebitos : RetornoDebitos);
+                File.WriteAllBytes(destino, new byte[] { 0xff });
+                Processar.ReconciliarPedidoAACBS(0, arquivo);
+
+                Assert.Single(contexto.Chamadas);
+                Assert.False(File.Exists(arquivo));
+                Assert.Equal(falhaNoServico ? AACBSTentativa.FalhaEntregue : AACBSTentativa.RespostaEntregue, (int)File.ReadAllBytes(registro)[0]);
+                var conteudo = File.ReadAllText(destino);
+                if (falhaNoServico)
+                {
+                    Assert.Contains("ResultadoIndeterminado|true", conteudo);
+                    Assert.DoesNotContain(SegredoExcecao, conteudo);
+                }
+                else
+                {
+                    Assert.Equal(retorno, conteudo);
+                }
+            }
+        }
+
+        [Fact]
+        public void TrocaTipoFiscalMantemVinculoComTentativaLegada()
+        {
+            var retorno = Xml("retConsultarDebitos",
+                "<tiqueteSolicitacao>TÍQUETE SINTÉTICO</tiqueteSolicitacao><tEASegundos>50</tEASegundos>");
+            using (var contexto = new Contexto(PedidoDebitos, Abertura(), TipoAplicativo.Cte))
+            {
+                contexto.Responder = () => retorno;
+                ProcessarArquivo(contexto.ArquivoEnvio);
+                File.Delete(Path.Combine(contexto.PastaRetorno, RetornoDebitos));
+
+                contexto.Empresa.AACBSIdentidadeTentativas = contexto.Empresa.ObterIdentidadeTentativasAACBS();
+                contexto.Empresa.Servico = TipoAplicativo.NFCom;
+                File.WriteAllText(contexto.ArquivoEnvio, Abertura());
+                ProcessarArquivo(contexto.ArquivoEnvio);
+
+                Assert.Single(contexto.Chamadas);
+                Assert.Equal(retorno, File.ReadAllText(Path.Combine(contexto.PastaRetorno, RetornoDebitos)));
+            }
+        }
+
+        [Theory]
+        [InlineData("erp-ped-aacbs-autenticar-ped-sta.xml", "<consStatServ xmlns=\"http://www.portalfiscal.inf.br/nfe\" versao=\"4.00\" />", Servicos.NFeConsultaStatusServico)]
+        [InlineData("erp-ped-aacbs-autenticar-BoletoRegistrar.xml", "<BoletoRegistrar />", Servicos.BoletoRegistrar)]
+        [InlineData("erp-ped-aacbs-autenticar-mb.xml", "<uMessenger />", Servicos.UMessenger)]
+        public void IdentificadorDoErpComMarcadorAacbsPreservaDeteccaoDeOutrosServicos(string nome, string xml, Servicos esperado)
+        {
+            using (var contexto = new Contexto(nome, xml))
+            {
+                var detectar = typeof(Processar).GetMethod("DefinirTipoServico", BindingFlags.NonPublic | BindingFlags.Instance);
+                Assert.False(AACBSArquivos.IdentificarNome(contexto.ArquivoEnvio));
+                Assert.Equal(esperado, detectar.Invoke(new Processar(), new object[] { 0, contexto.ArquivoEnvio }));
+            }
+        }
+    }
+}
