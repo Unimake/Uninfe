@@ -986,6 +986,12 @@ namespace UniNFe.Test.NFeConvertTxt
         {
             var dadosIdentificaveis = new[]
             {
+                "CORT-LINE INDUSTRIA E COMERCIO DE ACO LTDA",
+                "SUCALOG COMERCIO E RECICLAGEM DE METAIS",
+                "60652682000149",
+                "33883261000156",
+                "nfe@sucalog.com.br",
+                "ESTRADA JOSE POLI",
                 "AM PNEUS DISTRIBUIDORA DE BARRA MANSA LTDA FILIAL 4",
                 "CONTINENTAL DO BRASIL PRODUTOS AUTOMOTIVOS LTDA",
                 "RUA ARY FONTINELLE",

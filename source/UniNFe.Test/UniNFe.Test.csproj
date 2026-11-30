@@ -32,7 +32,7 @@
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.23.0" />
     <PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.0" />
     <PackageReference Include="System.Text.Json" Version="11.0.0" />
-    <PackageReference Include="Unimake.DFe" Version="20261127.852.47" />
+    <PackageReference Include="Unimake.DFe" Version="20261127.1731.10" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
       <PrivateAssets>all</PrivateAssets>
@@ -51,7 +51,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="..\..\exemplos xml\AACBS\**\*.xml" Link="AACBS\Modelos\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="NFeConvertTxt\Fixtures\000177783-valores-liquidos-ipi-nfe.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="NFeConvertTxt\Fixtures\000035333-icms51-diferimento-nfe.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\exemplos xml\NFeAbi\41260912345678000123770010000000011012345670-nfeabi.xml" Link="NFeABI\Resources\NFeABI.xml" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\exemplos xml\NFeAbi\Evento_110111-ped-eve.xml" Link="NFeABI\Resources\Evento_110111-ped-eve.xml" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\exemplos xml\NFe e NFCe 4.00\NFe\Exemplos RTC\*.txt" Link="NFeConvertTxt\Fixtures\RTC\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
