@@ -2,7 +2,7 @@
 
 Consulte as notas e os informes técnicos marcados como **SIM** na coluna **NT Vigente?** da [planilha Notas técnicas e prazos](https://docs.google.com/spreadsheets/d/1vW6Gu_joO2mvua4rGjnBQ5LccVUVljvEpUtYin30BFs/edit?gid=0#gid=0).
 
-**Conteúdo atualizado em 26/11/2026.** Esta edição reúne 42 registros da planilha em 23 fichas, consolidando duplicatas equivalentes e cronogramas por etapa.
+**Conteúdo atualizado em 30/11/2026.** Esta edição reúne 40 registros da planilha em 21 fichas, consolidando duplicatas equivalentes e cronogramas por etapa.
 
 A seleção indica vigência no acompanhamento da planilha. A presença de uma nota nesta página não confirma sua implantação em produção nem o atendimento por uma versão específica do UniNFe.
 
@@ -26,8 +26,6 @@ Selecione uma nota para abrir sua ficha. As datas de produção aparecem por eta
 | BPe | [NT 2026.005 v1.00 — Simples Nacional](#nt-bpe-2026-005-v1-00) | Todas as UFs | Em 14/12/2026; Implementação futura |
 | CTe | [NT 2026.004 v1.01 — Valores, CT-e Simplificado e multa e juros](#nt-cte-2026-004-v1-01) | Todas as UFs | Em 14/12/2026 |
 | CTe | [NT 2026.005 v1.00 — Simples Nacional](#nt-cte-2026-005-v1-00) | Todas as UFs | Em 14/12/2026; Implementação futura |
-| MDFe | [NT 2026.001 — Publicação de 29/05/2026](#nt-mdfe-2026-001-publicacao-2026-05-29) | Todas as UFs | Em 23/11/2026 |
-| MDFe | [NT 2026.001 v1.00 — Exigência de CIOT](#nt-mdfe-2026-001-v1-00) | Todas as UFs | Em 23/11/2026 |
 | NF3e | [NT 2026.004 v1.00 — Adequações da Reforma Tributária](#nt-nf3e-2026-004-v1-00) | Todas as UFs | Em 14/12/2026; Em 01/03/2027 |
 | NF3e | [NT 2026.004 v1.01 — Composição dos valores da NF3e](#nt-nf3e-2026-004-v1-01) | Todas as UFs | Em 14/12/2026 |
 | NFCom | [NT 2026.002 v1.01a — Rejeição 261](#nt-nfcom-2026-002-v1-01a) | Todas as UFs | Em 04/01/2027; Em 31/08/2026 |
@@ -36,7 +34,7 @@ Selecione uma nota para abrir sua ficha. As datas de produção aparecem por eta
 | NFCom | [NT 2026.005 v1.00 — Simples Nacional](#nt-nfcom-2026-005-v1-00) | Todas as UFs | Em 14/12/2026; Implementação futura |
 | NFGas | [NT 2026.004 v1.00 — Adequações da Reforma Tributária](#nt-nfgas-2026-004-v1-00) | Todas as UFs | Em 01/03/2027 |
 | NFGas | [NT 2026.004 v1.01 — Composição dos valores da NFGas](#nt-nfgas-2026-004-v1-01) | Todas as UFs | Em 14/12/2026 |
-| NFSe | [NT SE/CGNFS-e nº 009 v1.01 — NFS-e Nacional](#nt-nfse-009-v1-01) | Todas as UFs | Release 1: Em 07/12/2026; Release 2 — cronograma geral: Em 07/12/2026; Release 3 — previsto: Em 07/12/2026; Release 4 — previsto: Em 24/12/2026; Release 2 — procurações e alternância de perfis: Em 31/10/2026 |
+| NFSe | [NT SE/CGNFS-e nº 009 v1.01 — NFS-e Nacional](#nt-nfse-009-v1-01) | Todas as UFs | Releases 1–3: Em 07/12/2026; Release 4: Em 24/12/2026; Procurações/perfis: Em 31/10/2026; antecipações para testes: ver ficha |
 
 ## Detalhes por documento fiscal
 
@@ -84,7 +82,7 @@ Amplia a verificação da existência do GTIN no Cadastro Centralizado de GTIN (
 
 | Etapa | Homologação | Produção |
 |---|---|---|
-| Implantação | Até 01/02/2027 | Em 05/04/2027 |
+| Autorização síncrona | Até 01/02/2027 | Em 05/04/2027 |
 
 ### Principais alterações e orientações
 
@@ -444,72 +442,6 @@ O evento **412140 — Tributação do Simples Nacional** será gerado pelo Fisco
 
 </details>
 
-## MDF-e
-
-<details id="nt-mdfe-2026-001-publicacao-2026-05-29">
-<summary><strong>NT 2026.001 — Publicação de 29/05/2026</strong></summary>
-
-**Documento fiscal na planilha:** MDFe.  
-**Abrangência:** Todas as UFs.  
-**Publicação:** 29/05/2026.  
-**Análise pela Unimake:** 21/09/2026.
-
-### Prazos
-
-| Etapa | Homologação | Produção |
-|---|---|---|
-| Implantação | Em 21/09/2026 | Em 23/11/2026 |
-
-### Principais alterações e orientações
-
-Prevê o preenchimento de `infCIOT` no transporte rodoviário de cargas por conta de terceiros e mediante remuneração, conforme o Ajuste SINIEF nº 03/2026.
-
-A validação considera `modal=1` e uma das situações:
-
-- `tpEmit=1`: prestador de serviço de transporte.
-- `tpEmit=3`: transportador que emitirá CT-e globalizado.
-- `tpEmit=2`: transportador próprio com `tpTransp` informado.
-
-Quando essas condições forem atendidas e `infCIOT` não for informado, aplica-se a **Rejeição 684 — CIOT deverá ser informado**. Revise o tipo de emitente, o tipo de transportador e a geração do grupo.
-
-### Documentos e links
-
-- [Nota técnica](https://dfe-portal.svrs.rs.gov.br/MDFE/DownloadArquivoEstatico/?sistema=MDFE&tipoArquivo=3&nomeArquivo=MDFe_Nota_Tecnica_2026_001.pdf)
-
-</details>
-
-<details id="nt-mdfe-2026-001-v1-00">
-<summary><strong>NT 2026.001 v1.00 — Exigência de CIOT</strong></summary>
-
-**Documento fiscal na planilha:** MDFe.  
-**Abrangência:** Todas as UFs.  
-**Publicação:** 01/06/2026.  
-**Análise pela Unimake:** 08/06/2026.
-
-### Prazos
-
-| Etapa | Homologação | Produção |
-|---|---|---|
-| Implantação | Em 21/09/2026 | Em 23/11/2026 |
-
-### Principais alterações e orientações
-
-Prevê o preenchimento de `infCIOT` no transporte rodoviário de cargas por conta de terceiros e mediante remuneração, conforme o Ajuste SINIEF nº 03/2026.
-
-A validação considera `modal=1` e uma das situações:
-
-- `tpEmit=1`: prestador de serviço de transporte.
-- `tpEmit=3`: transportador que emitirá CT-e globalizado.
-- `tpEmit=2`: transportador próprio com `tpTransp` informado.
-
-Quando essas condições forem atendidas e `infCIOT` não for informado, aplica-se a **Rejeição 684 — CIOT deverá ser informado**. Revise o tipo de emitente, o tipo de transportador e a geração do grupo.
-
-### Documentos e links
-
-- [Nota técnica](https://www.cte.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=F9WDPRCi0Bs=)
-
-</details>
-
 ## NF3e
 
 <details id="nt-nf3e-2026-004-v1-00">
@@ -770,13 +702,15 @@ Permanecem os campos de valor líquido, `indDoacao`, IBS/CBS em processo referen
 |---|---|---|
 | Release 1 | Em 20/10/2026 | Em 07/12/2026 |
 | Release 2 — cronograma geral | Em 24/11/2026 | Em 07/12/2026 |
-| Release 3 — previsto | Em 07/12/2026 | Em 07/12/2026 |
+| Release 3 — demais evoluções previstas | Em 07/12/2026 | Em 07/12/2026 |
 | Release 4 — previsto | Em 24/12/2026 | Em 24/12/2026 |
 | Release 2 — procurações e alternância de perfis | Em 24/11/2026 | Em 31/10/2026 |
+| Release 3 — tabela cIndOp (testes antecipados) | Em 27/11/2026 | Em 07/12/2026 |
+| Calculadora — antecipação da alíquota de CBS para testes | Em 27/11/2026 | Sem prazo informado |
 
 ### Principais alterações e orientações
 
-Organiza as evoluções em quatro releases. As datas são de **disponibilização técnica**, conforme o cronograma inicial divulgado em 25/11/2026, e podem ser atualizadas. Não equivalem à obrigatoriedade fiscal de emissão ou destaque de IBS/CBS; para esta, consulte o comunicado do Ato Conjunto RFB/CGIBS nº 7/2026.
+Organiza as evoluções em quatro releases. As datas são de **disponibilização técnica**, sujeitas a atualização, e não equivalem à obrigatoriedade fiscal de emissão ou destaque de IBS/CBS. Para os prazos legais, consulte o comunicado do Ato Conjunto RFB/CGIBS nº 7/2026.
 
 **Release 1**
 
@@ -790,13 +724,21 @@ Contempla os itens 2.9 a 2.14:
 - Reorganização do destinatário na DPS, `comExt`, `vAjusteBCIBSCBSComExt` e identificação municipal de eventos.
 - Nota do tomador/intermediário para importação, consultas a serviços municipais e primeiro NSU por data, além da parametrização da retenção de ISSQN.
 
-**Procurações e alternância de perfis já têm produção em 31/10/2026**, como exceção ao cronograma geral do release.
+**Procurações e alternância de perfis têm produção em 31/10/2026**, como exceção ao cronograma geral do release.
 
 **Release 3**
 
-Prevê operações condominiais (2.15), nova tabela `cIndOp` (Anexo VII), emissão web para fatos 99.02 a 99.05 e DANFSe especial, este dependente de nova NT 008.
+Prevê operações condominiais (2.15), emissão web para fatos 99.02 a 99.05 e DANFSe especial, este dependente de nova NT 008.
 
 Também prevê série da DPS mais quatro caracteres aleatórios alfanuméricos nas nove posições hoje aleatórias da chave da NFS-e e um grupo de identificação da emissão por representantes. Essas duas mudanças dependem de nova versão da NT 009.
+
+**Antecipação da tabela e da calculadora para testes**
+
+A tabela `cIndOp` do **Anexo VII-IndOp_IBSCBS v1.03.00** foi disponibilizada em **produção restrita em 27/11/2026**, com vigência dos códigos a partir de **01/11/2026 nesse ambiente**. As demais evoluções do release 3 mantêm previsão de 07/12/2026.
+
+Na mesma atualização da Calculadora de Tributos, a alíquota de CBS prevista para 01/01/2027 foi antecipada para testes com vigência a partir de 01/11/2026. Essa antecipação não muda a vigência legal nem confirma implantação em produção. Ao comparar resultados, registre **competência, ambiente e `verCalcIBSCBS`**.
+
+A data de produção da tabela `cIndOp` segue a previsão geral do release 3; o aviso de 27/11 confirma a antecipação somente em produção restrita. O aviso da Calculadora de Tributos não informa data de implantação em produção para a antecipação da alíquota.
 
 **Release 4**
 
@@ -806,8 +748,10 @@ Prevê adequações ao Simples Nacional (2.4) nos emissores nacionais, DANFSe, l
 
 - [Comunicado oficial — release 1](https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-disponibilizadas-no-ambiente-de-testes-o-release-1-das-evolucoes-da-nota-tecnica-009/)
 - [Nota técnica](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nota-tecnica-009-se-cgnfs-e-v-1-01.pdf)
-- [Cronograma oficial — releases 1 a 4](https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-disponibilizado-no-ambiente-de-testes-o-release-2-das-evolucoes-da-nota-tecnica-009)
+- [Comunicado oficial — releases 1 a 4](https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-disponibilizado-no-ambiente-de-testes-o-release-2-das-evolucoes-da-nota-tecnica-009)
 - [Obrigatoriedade de emissão — Ato Conjunto RFB/CGIBS nº 7/2026](https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-ato-conjunto-rfb-cgibs-no-7-2026-atualiza-o-cronograma-de-obrigatoriedade-de-emissao-da-nfs-e-para-ibs-e-cbs)
+- [Cronograma oficial dos releases — atualizado em 27/11/2026](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009)
+- [Atualizações oficiais — tabela cIndOp e Calculadora de Tributos](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/atualizacoes-e-implantacoes)
 
 </details>
 
