@@ -203,6 +203,8 @@
     <Compile Include="GerenciadorPinCertificadoA3.cs" />
     <Compile Include="DiagnosticoPinCertificadoA3.cs" />
     <Compile Include="ProtecaoPinCertificado.cs" />
+    <Compile Include="ProtecaoCredencialAACBS.cs" />
+    <Compile Include="ProtecaoDpapi.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

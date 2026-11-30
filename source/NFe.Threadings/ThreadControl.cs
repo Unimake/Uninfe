@@ -1,4 +1,5 @@
-﻿using NFe.Service;
+﻿using NFe.Components;
+using NFe.Service;
 using NFe.Settings;
 using System;
 using System.Collections.Generic;
@@ -45,14 +46,23 @@ namespace NFe.Threadings
 
         #endregion Eventos
 
-        public ThreadItem(System.IO.FileInfo fi, int empresa)
+        private readonly bool? ehAACBS;
+
+        public ThreadItem(System.IO.FileInfo fi, int empresa) : this(fi, empresa, null)
+        {
+        }
+
+        internal ThreadItem(System.IO.FileInfo fi, int empresa, bool? ehAACBS)
         {
             FileInfo = fi;
             Empresa = empresa;
+            this.ehAACBS = ehAACBS;
         }
 
         public System.IO.FileInfo FileInfo { get; private set; }
         public int Empresa { get; private set; }
+        internal bool EhAACBS { get; private set; }
+        internal int VagasDisponiveisSemaforo { get; set; }
 
         /*<#8084>
          * Com a morte da classe ThreadControl, este método passou a ser responsável
@@ -65,6 +75,24 @@ namespace NFe.Threadings
         /// </summary>
         public void Run()
         {
+            if (!ehAACBS.HasValue)
+            {
+                if (!Service.Processar.TentarClassificarAACBS(Empresa, FileInfo.FullName, out var classificado))
+                {
+                    return;
+                }
+                EhAACBS = classificado;
+            }
+            else
+            {
+                EhAACBS = ehAACBS.Value;
+            }
+            if (EhAACBS)
+            {
+                Processar(this);
+                return;
+            }
+
             var empresa = Empresa >= 0 && Empresa < Empresas.Configuracoes.Count
                 ? Empresas.Configuracoes[Empresa]
                 : null;
@@ -89,14 +117,27 @@ namespace NFe.Threadings
             try
             {
                 //avisa que vai iniciar
-                if (OnStarted != null) OnStarted(item);
+                var iniciar = OnStarted;
+                if (EhAACBS && iniciar == null)
+                {
+                    FileSystemWatcher.ReconciliarPedidoAssumidoAACBS(FileInfo.FullName);
+                    return;
+                }
+                iniciar?.Invoke(item);
 
                 //avisa que vai finalizar
                 if (OnEnded != null) OnEnded(item);
             }
             catch (Exception ex)
             {
-                Auxiliar.WriteLog("Ocorreu um erro na execução da thread que está sendo executada.\r\nThreadControl.cs (1)\r\n" + ex.Message, true);
+                if (EhAACBS)
+                {
+                    FileSystemWatcher.ReconciliarPedidoAssumidoAACBS(FileInfo.FullName);
+                }
+                else
+                {
+                    Auxiliar.WriteLog("Ocorreu um erro na execução da thread que está sendo executada.\r\nThreadControl.cs (1)\r\n" + ex.Message, true);
+                }
             }
             finally
             {
@@ -108,7 +149,8 @@ namespace NFe.Threadings
                 }
                 catch (Exception ex)
                 {
-                    Auxiliar.WriteLog("Ocorreu um erro ao tentar remover o item da Thread que está sendo executada.\r\nThreadControl.cs (2)\r\n" + ex.Message, true);
+                    Auxiliar.WriteLog(EhAACBS ? "Falha local ao liberar a operação AACBS." :
+                        "Ocorreu um erro ao tentar remover o item da Thread que está sendo executada.\r\nThreadControl.cs (2)\r\n" + ex.Message, true);
                 }
             }
         }

@@ -224,6 +224,7 @@
     <Compile Include="Smf.cs" />
     <Compile Include="UniNFeUpdate.cs" />
     <Compile Include="Propriedade.cs" />
+    <Compile Include="AACBSArquivos.cs" />
     <Compile Include="DiretorioSalvarComo.cs" />
     <Compile Include="Enums.cs" />
     <Compile Include="Functions.cs" />

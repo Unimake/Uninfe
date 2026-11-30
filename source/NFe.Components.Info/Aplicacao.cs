@@ -140,7 +140,7 @@ namespace NFe.Components.Info
                     bool hasFTP = false;
                     foreach (var pT in Empresas.Configuracoes[emp].GetType().GetProperties())
                     {
-                        if (pT.CanWrite)
+                        if (pT.CanWrite && !Functions.PropriedadePrivadaAACBS(pT.Name))
                         {
                             if (pT.Name.Equals("diretorioSalvarComo")) continue;
 

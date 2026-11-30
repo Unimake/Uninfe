@@ -159,12 +159,12 @@ namespace UniNFe.Service
                 etapa = "Executar conversões de atualização";
                 Program.WriteLog("[Inicialização do serviço] " + etapa + ".");
                 Auxiliar.ConversaoNovaVersao(string.Empty);
-                etapa = "Iniciar threads de processamento";
-                Program.WriteLog("[Inicialização do serviço] " + etapa + ".");
-                ThreadService.Start();
                 etapa = "Iniciar controle de eventos";
                 Program.WriteLog("[Inicialização do serviço] " + etapa + ".");
                 new ThreadControlEvents();
+                etapa = "Iniciar threads de processamento";
+                Program.WriteLog("[Inicialização do serviço] " + etapa + ".");
+                ThreadService.Start();
                 Program.WriteLog("[Inicialização do serviço] Inicialização do processamento concluída.");
             }
             catch (Exception ex)

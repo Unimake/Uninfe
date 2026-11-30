@@ -379,6 +379,14 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="SendMessageToWhatsApp.cs" />
     <Compile Include="TaskAbst.cs" />
+    <Compile Include="AACBS\AACBSRetornos.cs" />
+    <Compile Include="AACBS\AACBSTentativa.cs" />
+    <Compile Include="AACBS\TaskAACBS.cs" />
+    <Compile Include="AACBS\TaskAACBSConsultarDebitos.cs" />
+    <Compile Include="AACBS\TaskAACBSConsultarCreditos.cs" />
+    <Compile Include="AACBS\TaskAACBSConsultarSituacaoSolicitacao.cs" />
+    <Compile Include="AACBS\TaskAACBSConsultarLinkDownload.cs" />
+    <Compile Include="AACBS\TaskAACBSBaixarArquivoRetorno.cs" />
     <Compile Include="NFe\TaskAssinarValidarNFe.cs" />
     <Compile Include="NFe\TaskCadastroContribuinte.cs" />
     <Compile Include="NFe\TaskConsultaStatus.cs" />

@@ -1,6 +1,7 @@
 ﻿using NFe.Components;
 using NFe.Settings;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -17,6 +18,8 @@ namespace NFe.Threadings
 
         public event FileChangedHandler OnFileChanged;
 
+        internal event Action<FileInfo, bool> OnFileChangedClassificado;
+
         private readonly List<string> Directorys = new List<string>();
         public string Directory { get; set; }
         public string Filter { get; set; }
@@ -25,8 +28,18 @@ namespace NFe.Threadings
 
         private bool _disposed = false;
 
-        public static System.Threading.Semaphore _pool;
+        public static System.Threading.Semaphore _pool = new System.Threading.Semaphore(20, 40);
         public static int _padding;
+
+        private static readonly ConcurrentDictionary<string, byte> PedidosAACBSAtivos =
+            new ConcurrentDictionary<string, byte>(StringComparer.OrdinalIgnoreCase);
+
+        private static readonly ConcurrentDictionary<string, DateTime> PedidosAACBSPendentes =
+            new ConcurrentDictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+
+        private static readonly TimeSpan IntervaloReconciliacaoAACBS = TimeSpan.FromSeconds(3);
+        private static readonly TimeSpan IntervaloDescobertaAACBS = TimeSpan.FromSeconds(5);
+        private const int PedidosAACBSPorVarredura = 16;
 
         #endregion Propriedades
 
@@ -86,36 +99,58 @@ namespace NFe.Threadings
         private void ProcessFiles(object empresa)
         {
             var pastaGeral = false;
-            var emp = 0;
-            foreach (var item in Directorys)
+            var pastasTemp = new Dictionary<string, Dictionary<string, ClassificacaoXml>>(StringComparer.OrdinalIgnoreCase);
+            var pastasIndisponiveis = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var diretorio in Directorys)
             {
-                var directory = item;
-                if (directory.ToLower().EndsWith("\\geral"))
+                if (string.IsNullOrWhiteSpace(diretorio))
+                {
+                    continue;
+                }
+                if (diretorio.EndsWith("\\geral", StringComparison.OrdinalIgnoreCase))
                 {
                     pastaGeral = true;
                 }
-
-                //if (!pastaGeral)
-                //{
-                //    emp = Empresas.FindEmpresaByFolder(item);
-                //}
+                try
+                {
+                    var temp = Path.GetFullPath(Path.Combine(diretorio, "Temp"));
+                    if (!pastasTemp.ContainsKey(temp))
+                    {
+                        pastasTemp.Add(temp, new Dictionary<string, ClassificacaoXml>(StringComparer.OrdinalIgnoreCase));
+                    }
+                }
+                catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is IOException)
+                {
+                    Functions.WriteLog("Não foi possível identificar a pasta Temp para a reconciliação AACBS.", false,
+                        true, string.Empty, limiteGravacaoMs: 0);
+                }
             }
-            emp = (pastaGeral ? -1 : (int)empresa);
-
+            var emp = pastaGeral ? -1 : (int)empresa;
 
             var arqTemp = "";
-
-            // Create a semaphore that can satisfy up to three
-            // concurrent requests. Use an initial count of zero,
-            // so that the entire semaphore count is initially
-            // owned by the main program thread.
-            //
-            _pool = new System.Threading.Semaphore(20, 40);
+            Thread workerSerializado = null;
+            Thread workerReconciliacao = null;
+            var proximaDescoberta = DateTime.MinValue;
+            var classificacoesXml = new Dictionary<string, ClassificacaoXml>(StringComparer.OrdinalIgnoreCase);
+            var varredura = 0;
 
             while (!CancelProcess)
             {
+                varredura++;
+                var adiouArquivoSerializado = false;
                 try
                 {
+                    if (workerReconciliacao?.IsAlive != true)
+                    {
+                        var agora = DateTime.UtcNow;
+                        var descobrir = agora >= proximaDescoberta;
+                        workerReconciliacao = ReconciliarPedidosPendentesAACBS(pastasTemp, pastasIndisponiveis, agora, descobrir, varredura);
+                        if (descobrir)
+                        {
+                            proximaDescoberta = agora + IntervaloDescobertaAACBS;
+                        }
+                    }
+
                     foreach (var item in Directorys)
                     {
                         Directory = item;
@@ -124,7 +159,7 @@ namespace NFe.Threadings
                         {
                             var dirInfo = new DirectoryInfo(Directory);
                             var files = dirInfo.GetFiles("*.*", SearchOption.TopDirectoryOnly)
-                                                                .Where(s => Filter.Contains(s.Extension.ToLower()))
+                                                                .Where(s => s.Extension.Length != 0 && Filter.Contains(s.Extension.ToLower()))
                                                                 .OrderBy(o => o.CreationTime)
                                                                 .ToArray(); //Retorna o conteúdo já ordenado por data de modificação, do menor para o maior. Wandrey 26/03/2015
 
@@ -144,7 +179,34 @@ namespace NFe.Threadings
                                         {
                                             if (!Functions.FileInUse(fi.FullName))
                                             {
-                                                arqTemp = fi.DirectoryName + "\\Temp\\" + fi.Name;
+                                                var destino = Path.Combine(fi.DirectoryName, "Temp", fi.Name);
+                                                if (!TentarClassificarAACBS(emp, fi, classificacoesXml, varredura, out var ehAACBS))
+                                                {
+                                                    continue;
+                                                }
+
+                                                if (ehAACBS)
+                                                {
+                                                    if (ProcessarAACBS(fi, destino))
+                                                    {
+                                                        classificacoesXml.Remove(fi.FullName);
+                                                    }
+                                                    continue;
+                                                }
+
+                                                if (adiouArquivoSerializado || workerSerializado?.IsAlive == true)
+                                                {
+                                                    // Os demais arquivos permanecem na origem e serão reconsiderados em ordem na próxima varredura.
+                                                    adiouArquivoSerializado = true;
+                                                    continue;
+                                                }
+
+                                                arqTemp = destino;
+                                                if (PedidosAACBSAtivos.ContainsKey(arqTemp) || PedidosAACBSPendentes.ContainsKey(arqTemp))
+                                                {
+                                                    continue;
+                                                }
+
                                                 if (File.Exists(arqTemp))
                                                 {
                                                     var tempoDesdeCriacao = DateTime.Now - fi.CreationTime;
@@ -165,7 +227,8 @@ namespace NFe.Threadings
                                                 else
                                                 {
                                                     Functions.Move(fi.FullName, arqTemp);
-                                                    RaiseFileChanged(new FileInfo(arqTemp), emp);
+                                                    classificacoesXml.Remove(fi.FullName);
+                                                    workerSerializado = RaiseFileChanged(new FileInfo(arqTemp), emp);
                                                 }
                                             }
                                         }
@@ -185,15 +248,289 @@ namespace NFe.Threadings
                 }
                 finally
                 {
+                    foreach (var item in classificacoesXml.Where(item => item.Value.Varredura != varredura).ToArray())
+                    {
+                        classificacoesXml.Remove(item.Key);
+                    }
+
                     if (!CancelProcess)
                     {
-                        Thread.Sleep(1000);
+                        if (adiouArquivoSerializado)
+                        {
+                            workerSerializado.Join(1000);
+                        }
+                        else
+                        {
+                            Thread.Sleep(1000);
+                        }
                     }
                 }
             }
         }
 
-        private void RaiseFileChanged(FileInfo fi, int emp)
+        private static bool TentarClassificarAACBS(int empresa, FileInfo arquivo,
+            Dictionary<string, ClassificacaoXml> classificacoes, int varredura, out bool ehAACBS)
+        {
+            ehAACBS = AACBSArquivos.IdentificarSufixoExplicito(arquivo.Name);
+            if (ehAACBS || !string.Equals(arquivo.Extension, ".xml", StringComparison.OrdinalIgnoreCase))
+            {
+                ehAACBS = ehAACBS || AACBSArquivos.IdentificarNome(arquivo.Name);
+                return true;
+            }
+
+            if (!classificacoes.TryGetValue(arquivo.FullName, out var classificacao) || !classificacao.MesmoArquivo(arquivo))
+            {
+                classificacao = new ClassificacaoXml(arquivo);
+                if (!Service.Processar.TentarClassificarAACBS(empresa, arquivo.FullName, out ehAACBS))
+                {
+                    return false;
+                }
+
+                arquivo.Refresh();
+                if (!arquivo.Exists || !classificacao.MesmoArquivo(arquivo))
+                {
+                    return false;
+                }
+
+                classificacao.EhAACBS = ehAACBS;
+                classificacoes[arquivo.FullName] = classificacao;
+            }
+
+            classificacao.Varredura = varredura;
+            ehAACBS = classificacao.EhAACBS;
+            return true;
+        }
+
+        private bool ProcessarAACBS(FileInfo fi, string arqTemp)
+        {
+            if (CancelProcess || (OnFileChanged == null && OnFileChangedClassificado == null) || File.Exists(arqTemp))
+            {
+                return false;
+            }
+
+            var caminho = Path.GetFullPath(arqTemp);
+            if (!PedidosAACBSAtivos.TryAdd(caminho, 0))
+            {
+                return false;
+            }
+
+            var reivindicado = false;
+            var despachoIniciado = false;
+            try
+            {
+                System.IO.Directory.CreateDirectory(Path.GetDirectoryName(caminho));
+                File.Move(fi.FullName, caminho);
+                reivindicado = true;
+
+                ControleThreads.Iniciar(() =>
+                {
+                    try
+                    {
+                        NotificarArquivo(new FileInfo(caminho), ehAACBS: true);
+                    }
+                    catch (Exception)
+                    {
+                        ReconciliarPedidoAssumidoAACBS(caminho);
+                    }
+                    finally
+                    {
+                        LiberarPedidoAACBS(caminho);
+                    }
+                });
+                despachoIniciado = true;
+            }
+            catch (Exception)
+            {
+                if (reivindicado)
+                {
+                    ReconciliarPedidoAssumidoAACBS(caminho);
+                }
+                else
+                {
+                    Functions.WriteLog("Falha temporária no ingresso de um pedido AACBS. O pedido permanece em Envio.", false,
+                        ConfiguracaoApp.GravarLogOperacoesRealizadas, string.Empty, limiteGravacaoMs: 0);
+                }
+            }
+            finally
+            {
+                if (reivindicado && !despachoIniciado)
+                {
+                    LiberarPedidoAACBS(caminho);
+                }
+                else if (!reivindicado)
+                {
+                    PedidosAACBSAtivos.TryRemove(caminho, out _);
+                }
+            }
+
+            return reivindicado;
+        }
+
+        private static void ReconciliarPedidoOrfaoAACBS(string caminho, DateTime agora)
+        {
+            if (!PedidosAACBSAtivos.TryAdd(caminho, 0))
+            {
+                return;
+            }
+
+            if (!PedidosAACBSPendentes.TryGetValue(caminho, out var proxima) || proxima > agora)
+            {
+                // Outro monitor pode ter concluído ou reagendado o pedido depois da seleção do lote.
+                PedidosAACBSAtivos.TryRemove(caminho, out _);
+                return;
+            }
+
+            try
+            {
+                ReconciliarPedidoAssumidoAACBS(caminho);
+            }
+            finally
+            {
+                LiberarPedidoAACBS(caminho);
+            }
+        }
+
+        private static void LiberarPedidoAACBS(string caminho)
+        {
+            // Registra uma entrega ainda pendente antes de liberar o mesmo caminho para outro worker.
+            try
+            {
+                if (AACBSArquivos.AusenciaConfirmada(caminho))
+                {
+                    PedidosAACBSPendentes.TryRemove(caminho, out _);
+                }
+                else
+                {
+                    PedidosAACBSPendentes[caminho] = DateTime.UtcNow + IntervaloReconciliacaoAACBS;
+                }
+            }
+            finally
+            {
+                PedidosAACBSAtivos.TryRemove(caminho, out _);
+            }
+        }
+
+        private Thread ReconciliarPedidosPendentesAACBS(Dictionary<string, Dictionary<string, ClassificacaoXml>> pastasTemp,
+            HashSet<string> pastasIndisponiveis, DateTime agora, bool descobrir, int varredura)
+        {
+            var pendentes = PedidosAACBSPendentes.Where(item => item.Value <= agora &&
+                pastasTemp.ContainsKey(Path.GetDirectoryName(item.Key)) && !PedidosAACBSAtivos.ContainsKey(item.Key));
+            if (pastasTemp.Count == 0 || (!descobrir && !pendentes.Any()))
+            {
+                return null;
+            }
+
+            // A reconciliação usa apenas o resultado local e a mesma reserva do ingresso.
+            return ControleThreads.Iniciar(() =>
+            {
+                if (descobrir)
+                {
+                    DescobrirPedidosOrfaosAACBS(pastasTemp, pastasIndisponiveis, agora, varredura);
+                }
+
+                foreach (var item in pendentes.OrderBy(pendente => pendente.Value).Take(PedidosAACBSPorVarredura))
+                {
+                    if (CancelProcess)
+                    {
+                        break;
+                    }
+                    ReconciliarPedidoOrfaoAACBS(item.Key, agora);
+                }
+            });
+        }
+
+        private void DescobrirPedidosOrfaosAACBS(Dictionary<string, Dictionary<string, ClassificacaoXml>> pastasTemp,
+            HashSet<string> pastasIndisponiveis, DateTime agora, int varredura)
+        {
+            var cadastros = Empresas.Configuracoes.ToArray();
+            foreach (var item in pastasTemp)
+            {
+                if (CancelProcess)
+                {
+                    return;
+                }
+
+                try
+                {
+                    var pasta = item.Key;
+                    var classificacoes = item.Value;
+                    var tambemRetorno = cadastros.Any(empresa => ConfiguracaoApp.CaminhosIguais(pasta, empresa?.PastaXmlRetorno));
+                    var descobertos = 0;
+                    foreach (var arquivo in new DirectoryInfo(pasta).EnumerateFiles())
+                    {
+                        if (CancelProcess)
+                        {
+                            return;
+                        }
+                        var caminho = arquivo.FullName;
+                        if (PedidosAACBSAtivos.ContainsKey(caminho) || PedidosAACBSPendentes.ContainsKey(caminho))
+                        {
+                            continue;
+                        }
+                        // Para nomes ambíguos, a classificação pode depender do cadastro e do ambiente atuais.
+                        bool ehAACBS;
+                        var classificou = AACBSArquivos.IdentificarNome(arquivo.Name)
+                            ? Service.Processar.TentarClassificarAACBS(-1, caminho, out ehAACBS)
+                            : TentarClassificarAACBS(-1, arquivo, classificacoes, varredura, out ehAACBS);
+                        if (classificou && ehAACBS &&
+                            (!tambemRetorno || (AACBSArquivos.TentarIdentificarRetornoXml(caminho, out var ehRetorno) && !ehRetorno)) &&
+                            PedidosAACBSPendentes.TryAdd(caminho, agora))
+                        {
+                            descobertos++;
+                            if (descobertos == PedidosAACBSPorVarredura)
+                            {
+                                break;
+                            }
+                        }
+                    }
+                    if (descobertos < PedidosAACBSPorVarredura)
+                    {
+                        foreach (var ausente in classificacoes.Where(c => c.Value.Varredura != varredura).ToArray())
+                        {
+                            classificacoes.Remove(ausente.Key);
+                        }
+                    }
+                    pastasIndisponiveis.Remove(pasta);
+                }
+                catch (DirectoryNotFoundException)
+                {
+                    // Temp pode ainda não existir ou ficar indisponível até a próxima varredura.
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                {
+                    if (pastasIndisponiveis.Add(item.Key))
+                    {
+                        Functions.WriteLog("Falha local ao procurar pedidos AACBS interrompidos em Temp.", false,
+                            true, string.Empty, limiteGravacaoMs: 0);
+                    }
+                }
+            }
+        }
+
+        internal static void ReconciliarPedidoAssumidoAACBS(string arquivo)
+        {
+            try
+            {
+                if (File.Exists(arquivo))
+                {
+                    // A origem também identifica a empresa quando mais de um monitor acompanha a mesma pasta.
+                    Service.Processar.ReconciliarPedidoAACBS(-1, arquivo);
+                }
+            }
+            catch (Exception)
+            {
+                Functions.WriteLog("Falha local ao reconciliar um pedido AACBS. O pedido permanece em Temp.", false,
+                    true, string.Empty, limiteGravacaoMs: 0);
+            }
+        }
+
+        private void NotificarArquivo(FileInfo arquivo, bool ehAACBS)
+        {
+            OnFileChangedClassificado?.Invoke(arquivo, ehAACBS);
+            OnFileChanged?.Invoke(arquivo);
+        }
+
+        private Thread RaiseFileChanged(FileInfo fi, int emp)
         {
             string msgError = null;
 
@@ -209,16 +546,13 @@ namespace NFe.Threadings
                     var tworker = ControleThreads.Iniciar(
                             delegate
                             {
-                                if (OnFileChanged != null)
+                                try
                                 {
-                                    try
-                                    {
-                                        OnFileChanged(fi);
-                                    }
-                                    catch (Exception ex)
-                                    {
-                                        System.Diagnostics.Debug.WriteLine(ex.ToString());
-                                    }
+                                    NotificarArquivo(fi, ehAACBS: false);
+                                }
+                                catch (Exception ex)
+                                {
+                                    System.Diagnostics.Debug.WriteLine(ex.ToString());
                                 }
                             });
 
@@ -230,12 +564,12 @@ namespace NFe.Threadings
 
                         if (Empresas.Configuracoes[emp].DeveSerializarOperacaoA3() || ehArquivoAlteracaoConfiguracao)
                         {
-                            tworker.Join();
+                            return tworker;
                         }
                     }
                     else
                     {
-                        tworker.Join();
+                        return tworker;
                     }
                 }
                 else
@@ -258,6 +592,7 @@ namespace NFe.Threadings
                     Auxiliar.WriteLog(msgError, true);
                 }
             }
+            return null;
         }
 
         /// <summary>
@@ -266,6 +601,26 @@ namespace NFe.Threadings
         public bool StopWatch
         {
             get => CancelProcess; set => CancelProcess = value;
+        }
+
+        private sealed class ClassificacaoXml
+        {
+            private readonly long tamanho;
+            private readonly DateTime criacao;
+            private readonly DateTime alteracao;
+
+            internal bool EhAACBS { get; set; }
+            internal int Varredura { get; set; }
+
+            internal ClassificacaoXml(FileInfo arquivo)
+            {
+                tamanho = arquivo.Length;
+                criacao = arquivo.CreationTimeUtc;
+                alteracao = arquivo.LastWriteTimeUtc;
+            }
+
+            internal bool MesmoArquivo(FileInfo arquivo) =>
+                tamanho == arquivo.Length && criacao == arquivo.CreationTimeUtc && alteracao == arquivo.LastWriteTimeUtc;
         }
 
         #endregion Metodos

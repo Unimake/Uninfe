@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading;
@@ -24,6 +25,10 @@ namespace NFe.Settings
     [Serializable]
     public class Empresa
     {
+        internal static readonly object BloqueioGravacaoConfiguracao = new object();
+        private readonly object configuracaoLock = new object();
+        private DateTime dataHoraUltimoEnvioNFSe;
+
         #region Propriedades
 
         #region Propriedades das pastas configuradas para utilização pelo UniNFe
@@ -326,7 +331,23 @@ namespace NFe.Settings
         /// <summary>
         /// Data e hora que a última NFSe foi enviada
         /// </summary>
-        public DateTime DataHoraUltimoEnvioNFSe { get; set; }
+        public DateTime DataHoraUltimoEnvioNFSe
+        {
+            get
+            {
+                lock (configuracaoLock)
+                {
+                    return dataHoraUltimoEnvioNFSe;
+                }
+            }
+            set
+            {
+                lock (configuracaoLock)
+                {
+                    dataHoraUltimoEnvioNFSe = value;
+                }
+            }
+        }
         /// <summary>
         /// Versão do QrCode da NFCe
         /// 2 = Versão atual 
@@ -715,6 +736,26 @@ namespace NFe.Settings
 
         #endregion Propriedades EBank uMessenger
 
+        #region AACBS
+
+        public bool AACBSHabilitado { get; set; }
+        public string AACBSCnpjMatriz { get; set; }
+        public string AACBSClientID { get; set; }
+        public int AACBSAmbiente { get; set; }
+
+        [XmlIgnore]
+        public string AACBSClientSecret { get; set; }
+
+        public string AACBSClientSecretProtegido { get; set; }
+
+        public string AACBSIdentidadeTentativas { get; set; }
+
+        [XmlIgnore]
+        public bool AACBSClientSecretInvalido =>
+            !string.IsNullOrEmpty(AACBSClientSecretProtegido) && string.IsNullOrEmpty(AACBSClientSecret);
+
+        #endregion AACBS
+
         #endregion
 
         /// <summary>
@@ -726,6 +767,136 @@ namespace NFe.Settings
             LimparPropriedades(this);
 
             threads = new List<Thread>();
+        }
+
+        public bool ConfiguracaoAACBSDiferente(Empresa anterior)
+        {
+            anterior = anterior ?? new Empresa();
+            return AACBSHabilitado != anterior.AACBSHabilitado ||
+                AACBSAmbiente != anterior.AACBSAmbiente ||
+                !TextoAACBSIgual(AACBSCnpjMatriz, anterior.AACBSCnpjMatriz) ||
+                !TextoAACBSIgual(AACBSClientID, anterior.AACBSClientID) ||
+                !TextoAACBSIgual(AACBSClientSecret, anterior.AACBSClientSecret) ||
+                !TextoAACBSIgual(AACBSClientSecretProtegido, anterior.AACBSClientSecretProtegido);
+        }
+
+        internal Empresa CapturarConfiguracaoAACBS()
+        {
+            lock (configuracaoLock)
+            {
+                return (Empresa)MemberwiseClone();
+            }
+        }
+
+        internal void CopiarConfiguracaoAACBSPara(Empresa destino)
+        {
+            lock (configuracaoLock)
+            {
+                destino.AACBSHabilitado = AACBSHabilitado;
+                destino.AACBSCnpjMatriz = AACBSCnpjMatriz;
+                destino.AACBSClientID = AACBSClientID;
+                destino.AACBSClientSecret = AACBSClientSecret;
+                destino.AACBSClientSecretProtegido = AACBSClientSecretProtegido;
+                destino.AACBSAmbiente = AACBSAmbiente;
+            }
+        }
+
+        internal static bool EhPastaOuTempAACBS(string diretorio, string pasta) =>
+            !string.IsNullOrWhiteSpace(pasta) &&
+            (ConfiguracaoApp.CaminhosIguais(diretorio, pasta) ||
+             ConfiguracaoApp.CaminhosIguais(diretorio, Path.Combine(pasta, "Temp")));
+
+        internal bool EhPastaReservadaParaOutroServicoAACBS(string diretorio) =>
+            EhPastaOuTempAACBS(diretorio, PastaValidar) || EhPastaOuTempAACBS(diretorio, PastaXmlEmLote) ||
+            (!string.IsNullOrWhiteSpace(PastaXmlEnvio) && EhPastaOuTempAACBS(diretorio, PastaContingencia));
+
+        internal bool EnvioAACBSConflitaComPastaReservada(Empresa outra) =>
+            !string.IsNullOrWhiteSpace(PastaXmlEnvio) &&
+            (outra.EhPastaReservadaParaOutroServicoAACBS(PastaXmlEnvio) ||
+             outra.EhPastaReservadaParaOutroServicoAACBS(Path.Combine(PastaXmlEnvio, "Temp")));
+
+        internal string ObterIdentidadeTentativasAACBS()
+        {
+            // Cadastros anteriores à identidade persistida localizam os registros pela chave original.
+            return string.IsNullOrEmpty(AACBSIdentidadeTentativas)
+                ? CNPJ + "|" + (int)Servico
+                : AACBSIdentidadeTentativas;
+        }
+
+        private static bool TextoAACBSIgual(string valor, string anterior)
+        {
+            return string.Equals(valor ?? string.Empty, anterior ?? string.Empty, StringComparison.Ordinal);
+        }
+
+        public string ObterErroConfiguracaoAACBS()
+        {
+            if (!AACBSHabilitado)
+            {
+                return "A integração AACBS está desabilitada para esta empresa.";
+            }
+
+            if (AACBSAmbiente != (int)TipoAmbiente.Producao)
+            {
+                return "O ambiente configurado para AACBS não é suportado. Selecione Produção Beta da Receita Federal.";
+            }
+
+            if (AACBSCnpjMatriz == null || AACBSCnpjMatriz.Length != 14 ||
+                !AACBSCnpjMatriz.All(digito => digito >= '0' && digito <= '9') ||
+                !NFe.Components.CNPJ.Validate(AACBSCnpjMatriz))
+            {
+                return "Informe um CNPJ da matriz válido com 14 dígitos nas configurações AACBS.";
+            }
+
+            if (AACBSClientSecretInvalido)
+            {
+                return "Não foi possível ler o ClientSecret protegido da integração AACBS. Informe o segredo novamente na aba AACBS.";
+            }
+
+            if (string.IsNullOrWhiteSpace(AACBSClientID) || string.IsNullOrWhiteSpace(AACBSClientSecret))
+            {
+                return "Informe o ClientID e o ClientSecret nas configurações AACBS.";
+            }
+
+            return null;
+        }
+
+        public Configuracao CriarConfiguracaoAACBS(out string cnpjBase)
+        {
+            lock (configuracaoLock)
+            {
+                var erro = ObterErroConfiguracaoAACBS();
+                if (erro != null)
+                {
+                    throw new InvalidOperationException(erro);
+                }
+
+                if (Empresas.Configuracoes.ToArray().Any(outra => outra != null &&
+                    (outra.CNPJ != CNPJ || outra.Servico != Servico) && Empresas.MesmoArquivoConfiguracao(this, outra)))
+                {
+                    throw new InvalidOperationException("O arquivo de configuração é compartilhado por mais de uma empresa. Regularize os cadastros para usar o AACBS.");
+                }
+
+                cnpjBase = AACBSCnpjMatriz.Substring(0, 8);
+                var configuracao = new Configuracao
+                {
+                    TipoDFe = TipoDFe.AACBS,
+                    TipoAmbiente = (TipoAmbiente)AACBSAmbiente,
+                    ClientID = AACBSClientID,
+                    ClientSecret = AACBSClientSecret,
+                    HasProxy = false
+                };
+                ConfiguracaoApp.AplicarConfiguracaoProxy(configuracao);
+                return configuracao;
+            }
+        }
+
+        private void DesprotegerCredencialAACBS()
+        {
+            if (ProtecaoCredencialAACBS.TryDesproteger(AACBSClientSecretProtegido, out var segredo))
+            {
+                AACBSClientSecret = segredo;
+                AACBSClientSecretProtegido = null;
+            }
         }
 
         #region BuscaConfiguracao()
@@ -809,6 +980,7 @@ namespace NFe.Settings
                     t.Secret_UMessenger = Criptografia.descriptografaSenha(t.Secret_UMessenger);
                     t.AppID_UMessenger = Criptografia.descriptografaSenha(t.AppID_UMessenger);
                     t.DescriptografarConfiguracaoEFrete();
+                    t.DesprotegerCredencialAACBS();
                     t.Nome = Nome;
                     t.CNPJ = CNPJ;
                     t.Servico = Servico;
@@ -818,7 +990,10 @@ namespace NFe.Settings
                     }
 
                     etapaConfiguracao = "Aplicar configuração da empresa";
-                    t.CopyObjectTo(this);
+                    lock (configuracaoLock)
+                    {
+                        t.CopyObjectTo(this);
+                    }
                     InvalidarEstadoPinCertificado();
 
                     if (t.UnidadeFederativaCodigo.Equals(4205407))
@@ -1312,6 +1487,14 @@ namespace NFe.Settings
             empresa.EFreteUsuario = string.Empty;
             empresa.EFreteSenha = string.Empty;
 
+            empresa.AACBSHabilitado = false;
+            empresa.AACBSAmbiente = (int)TipoAmbiente.Producao;
+            empresa.AACBSCnpjMatriz = null;
+            empresa.AACBSClientID = null;
+            empresa.AACBSClientSecret = null;
+            empresa.AACBSClientSecretProtegido = null;
+            empresa.AACBSIdentidadeTentativas = null;
+
             empresa.AmbienteCodigo = (int)TipoAmbiente.Homologacao; //2
             empresa.tpEmis = (int)TipoEmissao.Normal; //1
             empresa.UnidadeFederativaCodigo = 41;
@@ -1368,18 +1551,36 @@ namespace NFe.Settings
         #region SalvarConfiguracao()
         public void SalvarConfiguracao(bool validaCertificado, bool validarConfig)
         {
-            var empresaNova = false;
-            try
+            SalvarConfiguracao(validaCertificado, validarConfig, null);
+        }
+
+        internal void SalvarConfiguracao(bool validaCertificado, bool validarConfig, Empresa empresaSubstituida,
+            bool preservarConfiguracaoAACBS = false)
+        {
+            lock (BloqueioGravacaoConfiguracao)
             {
-                if (Empresas.FindConfEmpresaIndex(CNPJ, Servico) == -1)
+                var indice = empresaSubstituida == null
+                    ? Empresas.FindConfEmpresaIndex(CNPJ, Servico)
+                    : Empresas.Configuracoes.IndexOf(empresaSubstituida);
+                if (empresaSubstituida != null && indice < 0)
                 {
-                    empresaNova = true;
-                    Empresas.Configuracoes.Add(this);
+                    throw new InvalidOperationException("A configuração da empresa foi recarregada. Abra o cadastro novamente antes de salvar.");
                 }
-                else
+
+                var anterior = indice < 0 ? null : Empresas.Configuracoes[indice];
+                Empresas.ValidarArquivoConfiguracaoExclusivo(this, anterior);
+                if (preservarConfiguracaoAACBS)
                 {
-                    var emp = Empresas.FindConfEmpresaIndex(CNPJ, Servico);
-                    this.CopyObjectTo(Empresas.Configuracoes[emp]);
+                    // O -alt-con não edita o AACBS. O cadastro pode ter mudado após a leitura do arquivo.
+                    anterior?.CopiarConfiguracaoAACBSPara(this);
+                }
+                if (AACBSHabilitado && ConfiguracaoAACBSDiferente(anterior))
+                {
+                    var erro = ObterErroConfiguracaoAACBS();
+                    if (erro != null)
+                    {
+                        throw new InvalidOperationException(erro);
+                    }
                 }
 
                 //Se não tiver a pasta do executável do Unidanfe, significa que não usa a parte de emissão do UNIDANFE.
@@ -1391,8 +1592,7 @@ namespace NFe.Settings
                 //Criptografar a senha do certificado digital para gravar no XML. Wandrey 23/09/2014
                 if (validarConfig)
                 {
-
-                    new ConfiguracaoApp().ValidarConfig(validaCertificado, this);
+                    new ConfiguracaoApp().ValidarConfig(validaCertificado, this, anterior);
                 }
 
                 if (!Directory.Exists(PastaEmpresa))
@@ -1404,6 +1604,7 @@ namespace NFe.Settings
 
                 var dados = new Empresa();
                 this.CopyObjectTo(dados);
+                dados.AACBSIdentidadeTentativas = anterior?.ObterIdentidadeTentativasAACBS() ?? Guid.NewGuid().ToString("N");
                 if (dados.UsaCertificado)
                 {
                     dados.CertificadoSenha = Criptografia.criptografaSenha(dados.CertificadoSenha);
@@ -1420,20 +1621,87 @@ namespace NFe.Settings
                 dados.Secret_UMessenger = Criptografia.criptografaSenha(dados.Secret_UMessenger);
                 dados.CriptografarConfiguracaoEFrete();
 
-                var objObjectXMLSerializer = new ObjectXMLSerializer();
-                objObjectXMLSerializer.Save(dados, dados.NomeArquivoConfig);
-
-                Empresas.FindConfEmpresa(CNPJ, Servico).Nome = Nome;
-            }
-            catch
-            {
-                if (empresaNova)
+                if (!string.IsNullOrEmpty(dados.AACBSClientSecret))
                 {
-                    Empresas.Configuracoes.Remove(this);
+                    dados.AACBSClientSecretProtegido = ProtecaoCredencialAACBS.Proteger(dados.AACBSClientSecret);
+                    dados.AACBSClientSecret = null;
+                }
+                var empresaAtiva = anterior ?? this;
+                lock (empresaAtiva.configuracaoLock)
+                {
+                    // As tarefas de NFSe podem atualizar o horário após a abertura do rascunho.
+                    dados.DataHoraUltimoEnvioNFSe = empresaAtiva.DataHoraUltimoEnvioNFSe;
+                    GravarConfiguracaoAtomica(dados);
+
+                    DataHoraUltimoEnvioNFSe = dados.DataHoraUltimoEnvioNFSe;
+                    AACBSIdentidadeTentativas = dados.AACBSIdentidadeTentativas;
+                    if (anterior == null)
+                    {
+                        Empresas.Configuracoes.Add(this);
+                    }
+                    else if (anterior == empresaSubstituida && anterior.Servico != Servico)
+                    {
+                        Empresas.Configuracoes[indice] = this;
+                    }
+                    else if (!ReferenceEquals(this, anterior))
+                    {
+                        this.CopyObjectTo(anterior);
+                    }
+                }
+            }
+        }
+
+        private static void GravarConfiguracaoAtomica(Empresa dados)
+        {
+            var destino = dados.NomeArquivoConfig;
+            var temporario = destino + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                new ObjectXMLSerializer().Save(dados, temporario);
+                using (var arquivo = new FileStream(temporario, FileMode.Open, FileAccess.Write, FileShare.None))
+                {
+                    arquivo.Flush(true);
                 }
 
-                throw;
+                if (File.Exists(destino))
+                {
+                    for (var tentativa = 0; ; tentativa++)
+                    {
+                        try
+                        {
+                            File.Replace(temporario, destino, null);
+                            break;
+                        }
+                        catch (IOException ex) when (tentativa < 3 && ConflitoAoSubstituirConfiguracao(ex))
+                        {
+                            // Um leitor transitório pode ainda estar com o arquivo original aberto.
+                            Thread.Sleep(30);
+                        }
+                    }
+                }
+                else
+                {
+                    File.Move(temporario, destino);
+                }
             }
+            finally
+            {
+                try
+                {
+                    File.Delete(temporario);
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                {
+                    Auxiliar.WriteLog("Não foi possível remover o arquivo temporário da configuração da empresa.", false, true);
+                }
+            }
+        }
+
+        private static bool ConflitoAoSubstituirConfiguracao(IOException ex)
+        {
+            // Estes erros Win32 conservam os nomes de ambos os arquivos.
+            var codigo = ex.HResult & 0xFFFF;
+            return codigo == 32 || codigo == 33 || codigo == 1175;
         }
         #endregion
 

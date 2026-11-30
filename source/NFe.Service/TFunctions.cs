@@ -7,6 +7,7 @@ using System.IO.Compression;
 using System.Net;
 using System.Security.Authentication;
 using System.Security.Cryptography;
+using System.Text;
 using System.Xml;
 using Unimake.Business.DFe.Servicos;
 
@@ -111,7 +112,7 @@ namespace NFe.Service
                     MoveArqErro(arquivo);
                 }
 
-                File.WriteAllText(arqErro, erroMessage);
+                GravarRetornoLocal(arqErro, erroMessage);
                 Auxiliar.WriteLog("Retorno de erro gravado para o ERP. ArquivoEntrada=" + arquivo +
                     ", ArquivoRetorno=" + arqErro, false);
             }
@@ -142,10 +143,7 @@ namespace NFe.Service
             var ex = exception.GetLastException();
             var erroMessage = string.Empty;
 
-            erroMessage += "Versão UniNFe|" + versao + " - " + dataHoraAplicacao + "\r\n" +
-                "ErrorCode|" + ((int)erroPadrao).ToString("0000000000") +
-                "\r\n" +
-                "Message|" + ex.Message +
+            erroMessage += FormatarCabecalhoErro(erroPadrao, ex.Message, versao + " - " + dataHoraAplicacao) +
                 "\r\n" +
                 "StackTrace|" + ex.StackTrace +
                 "\r\n" +
@@ -199,6 +197,53 @@ namespace NFe.Service
         }
 
         #endregion MontaStringErro()
+
+        internal static string FormatarCabecalhoErro(ErroPadrao erroPadrao, string mensagem, string versao) =>
+            "Versão UniNFe|" + versao + "\r\n" +
+            "ErrorCode|" + ((int)erroPadrao).ToString("0000000000") + "\r\n" +
+            "Message|" + mensagem;
+
+        /// <summary>Grava um retorno local sem movimentar o pedido ou encaminhar o conteúdo.</summary>
+        internal static void GravarRetornoLocal(string destino, string texto, bool atomico = false)
+        {
+            if (!atomico)
+            {
+                File.WriteAllText(destino, texto);
+                return;
+            }
+
+            var temporario = Path.Combine(Path.GetDirectoryName(destino), Guid.NewGuid().ToString("N") + ".tmp");
+            try
+            {
+                using (var stream = new FileStream(temporario, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    var dados = new UTF8Encoding(false, true).GetBytes(texto);
+                    stream.Write(dados, 0, dados.Length);
+                    stream.Flush(true);
+                }
+
+                if (File.Exists(destino))
+                {
+                    try
+                    {
+                        File.Replace(temporario, destino, null);
+                        return;
+                    }
+                    catch (FileNotFoundException)
+                    {
+                        // O ERP pode ter retirado a versão anterior durante a publicação.
+                    }
+                }
+
+                File.Move(temporario, destino);
+            }
+            finally
+            {
+                try { File.Delete(temporario); }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+            }
+        }
 
         #endregion GravarArqErroServico()
 

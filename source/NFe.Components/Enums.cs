@@ -871,9 +871,19 @@ namespace NFe.Components
         /// <summary>
         /// Recepção de eventos da NF-e ABI
         /// </summary>
-        NFeABIRecepcaoEvento
+        NFeABIRecepcaoEvento,
 
         #endregion NFeABI
+
+        #region AACBS
+
+        AACBSConsultarDebitos,
+        AACBSConsultarCreditos,
+        AACBSConsultarSituacaoSolicitacao,
+        AACBSConsultarLinkDownload,
+        AACBSBaixarArquivoRetorno
+
+        #endregion AACBS
     }
 
     #endregion Servicos

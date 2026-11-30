@@ -825,6 +825,11 @@ namespace NFe.Components
             }
         }
 
+        public static bool PropriedadePrivadaAACBS(string nome)
+        {
+            return nome?.Trim().StartsWith("AACBS", StringComparison.OrdinalIgnoreCase) == true;
+        }
+
         private static bool populateClasse(object classe, string[] origem)
         {
             var allClassToProperties = classe.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public | BindingFlags.Static);
@@ -835,7 +840,7 @@ namespace NFe.Components
                 if (!string.IsNullOrEmpty(xi))
                 {
                     var xii = xi.Split(new char[] { '|' });
-                    if (xii.Length == 2)
+                    if (xii.Length == 2 && !PropriedadePrivadaAACBS(xii[0]))
                     {
                         if (xii[0].Equals("DiretorioSalvarComo", StringComparison.InvariantCultureIgnoreCase))
                         {
@@ -845,7 +850,7 @@ namespace NFe.Components
                         var pi = (from i in allClassToProperties where i.Name.Equals(xii[0], StringComparison.InvariantCultureIgnoreCase) select i).FirstOrDefault();
                         if (pi == null)
                         {
-                            Console.WriteLine(xi + ": NOT FOUND");
+                            Console.WriteLine(xii[0] + ": NOT FOUND");
                         }
                         else
                         {
@@ -866,9 +871,12 @@ namespace NFe.Components
             {
                 var temp = new List<string>();
                 var xx = (origem as XmlElement).ChildNodes;
-                foreach (var xa in xx)
+                foreach (XmlNode xa in xx)
                 {
-                    temp.Add((xa as XmlElement).Name + "|" + (xa as XmlElement).InnerText);
+                    if (xa is XmlElement elemento && !PropriedadePrivadaAACBS(elemento.LocalName))
+                    {
+                        temp.Add(elemento.Name + "|" + elemento.InnerText);
+                    }
                 }
                 lEncontrou = populateClasse(classe, temp.ToArray());
             }
@@ -908,6 +916,11 @@ namespace NFe.Components
         #region WriteLog()
 
         public static void WriteLog(string msg, bool gravarStackTrace, bool geraLog, string CNPJEmpresa)
+        {
+            WriteLog(msg, gravarStackTrace, geraLog, CNPJEmpresa, 60000);
+        }
+
+        public static void WriteLog(string msg, bool gravarStackTrace, bool geraLog, string CNPJEmpresa, int limiteGravacaoMs, string versao = null)
         {
             if (string.IsNullOrEmpty(msg))
             {
@@ -961,7 +974,7 @@ namespace NFe.Components
 #endif
 
                         arquivoWS = new StreamWriter(fileName, true, Encoding.UTF8);
-                        arquivoWS.WriteLine(instante.ToString("yyyy-MM-dd HH:mm:ss.fff") + " - [Versão UniNFe" + (versaoBeta ? " (BETA)" : "") + ": " + Propriedade.Versao + "]" + contextoThread + " - " + msg);
+                        arquivoWS.WriteLine(instante.ToString("yyyy-MM-dd HH:mm:ss.fff") + " - [Versão UniNFe" + (versaoBeta ? " (BETA)" : "") + ": " + (versao ?? Propriedade.Versao) + "]" + contextoThread + " - " + msg);
                         arquivoWS.Flush();
                         arquivoWS.Close();
                         break;
@@ -973,7 +986,7 @@ namespace NFe.Components
                             arquivoWS.Close();
                         }
 
-                        if (elapsedMillieconds >= 60000) //60.000 ms que corresponde á 60 segundos que corresponde a 1 minuto
+                        if (elapsedMillieconds >= limiteGravacaoMs)
                         {
                             break;
                         }

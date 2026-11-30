@@ -87,6 +87,12 @@ namespace NFe.Validate
 
         public static ResultadoValidacao Validar(XmlDocument xmlDoc, int emp, bool retornoArquivo, string arquivoXML = null)
         {
+            if (xmlDoc.DocumentElement?.NamespaceURI == AACBSArquivos.NamespaceXml ||
+                AACBSArquivos.IdentificarSufixoExplicito(arquivoXML))
+            {
+                throw new InvalidOperationException("AACBS: o pedido deve ser encaminhado pela pasta de envio da empresa.");
+            }
+
             #region variáveis validação
 
             var codigoConfiguracao = Empresas.Configuracoes[emp].UnidadeFederativaCodigo;

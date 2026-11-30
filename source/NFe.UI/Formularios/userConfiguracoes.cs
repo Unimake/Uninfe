@@ -37,7 +37,8 @@ namespace NFe.UI
             _tpEmpresa_ftp,
             _tpEmpresa_resptecnico,
             _tpEmpresa_outrasconfiguracoes,
-            _tpEmpresa_EbankPix;
+            _tpEmpresa_EbankPix,
+            _tpEmpresa_AACBS;
 
         private string empcnpj = "";
         private TipoAplicativo servico;
@@ -49,6 +50,7 @@ namespace NFe.UI
         private Formularios.userConfiguracao_geral uc_geral = null;
         public Formularios.UserConfiguracaoPastas uce_pastas;
         private Formularios.userConfiguracao_Integracoes uc_EbankPixUMessenger;
+        private Formularios.userConfiguracao_AACBS uce_aacbs;
         private Formularios.userConfiguracao_resptecnico uce_resptecnico;
         private Formularios.userConfiguracao_outrasconfiguracoes uce_outrasconfiguracoes;
         private Empresa currentEmpresa;
@@ -125,6 +127,14 @@ namespace NFe.UI
                     uce_outrasconfiguracoes.changeEvent += changed_Modificado;
                     tpage.Controls.Add(uce_outrasconfiguracoes);
                     break;
+
+                case 9:
+                    tpage.Text = "AACBS";
+                    tpage.AutoScroll = true;
+                    uce_aacbs = new Formularios.userConfiguracao_AACBS();
+                    uce_aacbs.changeEvent += changed_Modificado;
+                    tpage.Controls.Add(uce_aacbs);
+                    break;
             }
             tpage.Controls[tpage.Controls.Count - 1].Dock = DockStyle.Fill;
 
@@ -170,6 +180,7 @@ namespace NFe.UI
                     if (_e.TabPage == _tpEmpresa_resptecnico) uce_resptecnico.FocusFirstControl();
                     if (_e.TabPage == _tpEmpresa_outrasconfiguracoes) uce_outrasconfiguracoes.FocusFirstControl();
                     if (_e.TabPage == _tpEmpresa_EbankPix) uc_EbankPixUMessenger.FocusFirstControl();
+                    if (_e.TabPage == _tpEmpresa_AACBS) uce_aacbs.FocusFirstControl();
                 };
 
                 tc_main.SelectedIndex = 1;
@@ -205,6 +216,8 @@ namespace NFe.UI
                     DiagnosticoConfiguracoes.Executar("Criação da aba Responsável Técnico", () => createtpage(6)));
                 tc_empresa.TabPages.Add(_tpEmpresa_EbankPix =
                     DiagnosticoConfiguracoes.Executar("Criação da aba Integrações", () => createtpage(7)));
+                tc_empresa.TabPages.Add(_tpEmpresa_AACBS =
+                    DiagnosticoConfiguracoes.Executar("Criação da aba AACBS", () => createtpage(9)));
                 tc_empresa.TabPages.Add(_tpEmpresa_outrasconfiguracoes =
                     DiagnosticoConfiguracoes.Executar("Criação da aba Outras Configurações", () => createtpage(8)));
                 uc_geral = DiagnosticoConfiguracoes.Executar("Criação da aba geral",
@@ -527,6 +540,10 @@ namespace NFe.UI
             if (currentEmpresa == null || !Modificado)
                 return false;
 
+            // Cancelar ou trocar de tela só precisa saber se o rascunho foi alterado.
+            if (!exibeerro && uce_aacbs.TemAlteracoes(currentEmpresa))
+                return true;
+
             try
             {
                 uc_geral.Validar();
@@ -583,11 +600,16 @@ namespace NFe.UI
                         uc_EbankPixUMessenger.Validar();
                         break;
                 }
+
+                if (exibeerro)
+                {
+                    uce_aacbs.Validar(currentEmpresa);
+                }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 if (exibeerro)
-                    throw ex;
+                    throw;
             }
 
             if (Convert.ToInt16(btnNova.Tag) == 1) //se inclusao nao precisa verificar se mudou algo, já que nao tem classe existente
@@ -597,10 +619,13 @@ namespace NFe.UI
             if (_Empresa == null)
                 return Modificado;
 
+            if (currentEmpresa.ConfiguracaoAACBSDiferente(_Empresa))
+                return true;
+
             PropertyInfo[] allClassToProperties = _Empresa.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public);
             foreach (var pi in allClassToProperties)
             {
-                if (pi.CanWrite)
+                if (pi.CanWrite && !Functions.PropriedadePrivadaAACBS(pi.Name))
                 {
                     var pii = currentEmpresa.GetType().GetProperty(pi.Name, BindingFlags.Instance | BindingFlags.Public);
                     if (pii != null)
@@ -666,8 +691,6 @@ namespace NFe.UI
                 /// salva a lista de empresas
                 List<Empresa> temp = new List<Empresa>(Empresas.Configuracoes);
 
-                var pastaBackupValida = true;
-
                 try
                 {
                     ///
@@ -696,29 +719,16 @@ namespace NFe.UI
                             }
                         }
 
-                        if (servicoCurrent != currentEmpresa.Servico)
-                        {
-                            if (oe != null)
-                                Empresas.Configuracoes.Remove(oe);
-                        }
-
                         string _key = currentEmpresa.CNPJ + currentEmpresa.Servico.ToString();
-                        ///
-                        /// 
-                        /// salva a configuracao da empresa
-                        ///
-
-                        currentEmpresa.SalvarConfiguracao(true, true);
-
-                        pastaBackupValida = ValidarPastaBackup();
-
-                        if (!pastaBackupValida)
+                        if (!ValidarPastaBackup(oe))
                         {
                             if (MetroFramework.MetroMessageBox.Show(uninfeDummy.mainForm, "Não foi informado a pasta de backup dos XMLs autorizados. Você pode continuar sem informar, mas caso necessite do backup dos originais, não será possível recuperar. Aconselhamos informar esta pasta.\r\n\r\nContinuar?", "UniNFe", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.No)
                             {
-                                throw new Exception("Não foi informado a pasta de backup dos XML autorizados.");
+                                return;
                             }
                         }
+
+                        currentEmpresa.SalvarConfiguracao(true, true, oe);
 
                         var app = new ConfiguracaoApp();
                         ///
@@ -782,10 +792,7 @@ namespace NFe.UI
                         catch { }
                     }
 
-                    if (pastaBackupValida)
-                    {
-                        MetroFramework.MetroMessageBox.Show(uninfeDummy.mainForm, ex.Message, "UniNFe");
-                    }
+                    MetroFramework.MetroMessageBox.Show(uninfeDummy.mainForm, ex.Message, "UniNFe");
                 }
             }
         }
@@ -796,22 +803,11 @@ namespace NFe.UI
         /// Verifica se tem alguma empresa sem informar a pasta de backup.
         /// Esta verificação só ocorre quando configurado manualmente no uninfe, quando é configurado pelo ERP, a pasta é opcional.
         /// </summary>
-        private bool ValidarPastaBackup()
+        private bool ValidarPastaBackup(Empresa anterior)
         {
-            var retorna = true;
-
-            for (int i = 0; i < Empresas.Configuracoes.Count; i++)
-            {
-                if (Empresas.Configuracoes[i].Servico != TipoAplicativo.Nfse)
-                {
-                    if (string.IsNullOrEmpty(Empresas.Configuracoes[i].PastaBackup))
-                    {
-                        retorna = false;
-                    }
-                }
-            }
-
-            return retorna;
+            return (currentEmpresa.Servico == TipoAplicativo.Nfse || !string.IsNullOrEmpty(currentEmpresa.PastaBackup)) &&
+                Empresas.Configuracoes.All(empresa => empresa == anterior ||
+                    empresa.Servico == TipoAplicativo.Nfse || !string.IsNullOrEmpty(empresa.PastaBackup));
         }
 
         #endregion
@@ -911,6 +907,9 @@ namespace NFe.UI
 
         private void ConfigurarAbas(Empresa empresa, bool novaempresa)
         {
+            DiagnosticoConfiguracoes.Executar("Preenchimento da aba AACBS", () => uce_aacbs.Populate(empresa));
+            _tpEmpresa_AACBS.Parent = tc_empresa;
+
             switch (empresa.Servico)
             {
                 case TipoAplicativo.Nfse:

@@ -267,11 +267,9 @@ namespace NFe.UI.Formularios
                     throw new Exception("Não pode mudar para esse tipo de serviço (NFSe)");
                 }
 
-                var e = Empresas.FindConfEmpresa(cnpj, (TipoAplicativo)cbServico.SelectedValue);
-                if (e != null)
-                {
-                    throw new Exception("A empresa '" + e.Nome + "' já está monitorando esse tipo de serviço");
-                }
+                var anterior = Empresas.FindConfEmpresa(empresa.CNPJ, servicoCurrent);
+                Empresas.ValidarArquivoConfiguracaoExclusivo(
+                    new Empresa { CNPJ = cnpj, Servico = (TipoAplicativo)cbServico.SelectedValue }, anterior);
 
                 if (MetroFramework.MetroMessageBox.Show(uninfeDummy.mainForm, "Confirma a alteração do tipo de serviço?", "",
                                                         MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
