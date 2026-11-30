@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-26T19:07:48.147Z",
+  "generatedAt": "2026-11-30T17:40:59.712Z",
   "documents": [
     {
       "id": "introducao-o-que-e-uninfe-md",
@@ -144,6 +144,12 @@
       "title": "Tela Consulta ao Cadastro de Contribuinte",
       "path": "servicos/consulta-cadastro-contribuinte.md",
       "category": "servicos"
+    },
+    {
+      "id": "servicos-aacbs-consulta-debitos-creditos-md",
+      "title": "Apuração Assistida da CBS (AACBS)",
+      "path": "servicos/aacbs/consulta-debitos-creditos.md",
+      "category": "servicos/aacbs"
     },
     {
       "id": "servicos-bpe-autorizacao-sincrona-md",

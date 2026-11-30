@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<retBaixarArquivoRetorno xmlns="http://www.unimake.com.br/dfe/aacbs" versao="1.00">
+  <retArquivoDebitos versao="1.00">
+    <tiqueteSolicitacao>TÍQUETE-SINTÉTICO-DEBITOS-01</tiqueteSolicitacao>
+    <ni>00000001</ni>
+    <niConsumidor>00000001000136</niConsumidor>
+    <geradoEm>2028-02-29T23:59:59.123456799-03:00</geradoEm>
+    <!-- A solicitação foi concluída e o arquivo fiscal veio sem débitos. -->
+    <apuracao />
+  </retArquivoDebitos>
+</retBaixarArquivoRetorno>

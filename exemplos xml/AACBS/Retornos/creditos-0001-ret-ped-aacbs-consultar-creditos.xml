@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<retConsultarCreditos xmlns="http://www.unimake.com.br/dfe/aacbs" versao="1.00">
+  <!-- Guarde o tíquete obtido neste retorno para acompanhar a solicitação. -->
+  <tiqueteSolicitacao>TÍQUETE-SINTÉTICO-CREDITOS-01</tiqueteSolicitacao>
+  <tEASegundos>75</tEASegundos>
+</retConsultarCreditos>
