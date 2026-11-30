@@ -428,3 +428,8 @@ FodyWeavers.xsd
 /setup/send-ftp-log-iuninfe5.exe.xml
 /setup/send-ftp-log-iuninfe5_fw46_x86.exe.xml
 /planos
+
+# Configuração e retornos operacionais locais do AACBS
+/.local/aacbs/
+**/Erro/AACBS/
+*-ret-ped-aacbs-*.err
