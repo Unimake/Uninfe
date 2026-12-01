@@ -433,3 +433,7 @@ FodyWeavers.xsd
 /.local/aacbs/
 **/Erro/AACBS/
 *-ret-ped-aacbs-*.err
+
+# Diretórios temporários de validação e revisão
+/.tmp-validacao-*/
+/.tmp-revisao-*/
