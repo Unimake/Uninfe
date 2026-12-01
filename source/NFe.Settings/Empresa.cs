@@ -170,6 +170,27 @@ namespace NFe.Settings
 
         public string PastaValidado => CorrigePasta(Path.Combine(PastaValidar, "Validado"));
 
+        public List<string> ObterPastasMonitoradas(bool incluirContingenciaAusente = false)
+        {
+            var pastas = new List<string> { PastaXmlEnvio };
+            if (Servico != TipoAplicativo.Nfse && !string.IsNullOrEmpty(PastaXmlEmLote))
+            {
+                pastas.Add(PastaXmlEmLote);
+            }
+
+            pastas.Add(PastaValidar);
+            if (!string.IsNullOrWhiteSpace(PastaXmlEnvio))
+            {
+                var contingencia = PastaContingencia;
+                if (incluirContingenciaAusente || Directory.Exists(contingencia))
+                {
+                    pastas.Add(contingencia);
+                }
+            }
+
+            return pastas;
+        }
+
         #endregion
 
         #region Propriedades diversas

@@ -356,6 +356,7 @@
     <Compile Include="GerarXML.cs" />
     <Compile Include="LerXML.cs" />
     <Compile Include="NFeEmProcessamento.cs" />
+    <Compile Include="XMLSemRaiz.cs" />
     <Compile Include="NFSe\TaskConsultarNfseEmitidas.cs" />
     <Compile Include="NFSe\TaskConsultarNfseTomados.cs" />
     <Compile Include="NFSe\TaskConsultarNfseRecebidas.cs" />

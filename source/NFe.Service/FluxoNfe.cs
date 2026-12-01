@@ -109,6 +109,48 @@ namespace NFe.Service
         private string NomeXmlControleFluxo { get; set; }
         #endregion
 
+        internal FileStream AbrirControleParaRecuperacao() =>
+            new FileStream(NomeXmlControleFluxo, FileMode.Open, FileAccess.Read, FileShare.Read);
+
+        internal static bool ReferenciaArquivoPendente(Stream controle, string nomeArquivo)
+        {
+            var doc = new XmlDocument { XmlResolver = null };
+            using (var leitor = XmlReader.Create(controle, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit }))
+            {
+                doc.Load(leitor);
+            }
+
+            var raiz = doc.DocumentElement;
+            if (raiz.Name != ElementoFixo.DocumentosNFe.ToString() || raiz.NamespaceURI.Length != 0)
+            {
+                return true;
+            }
+
+            foreach (XmlNode no in raiz.ChildNodes)
+            {
+                if (no.NodeType == XmlNodeType.Comment)
+                {
+                    continue;
+                }
+
+                if (!(no is XmlElement pendente) || pendente.Name != ElementoFixo.Documento.ToString() || pendente.NamespaceURI.Length != 0)
+                {
+                    return true;
+                }
+
+                var nomePendente = pendente[ElementoFixo.ArqNFe.ToString()]?.InnerText.Trim();
+                var chave = pendente.GetAttribute(ElementoFixo.ChaveNFe.ToString());
+                if (string.IsNullOrWhiteSpace(nomePendente) || chave.Length < 44 ||
+                    string.Equals(Path.GetFileName(nomePendente), nomeArquivo, StringComparison.OrdinalIgnoreCase) ||
+                    nomeArquivo.StartsWith(chave.Substring(chave.Length - 44) + "-", StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         #region métodos gerais
 
         #region CriarXml()

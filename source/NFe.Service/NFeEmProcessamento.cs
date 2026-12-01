@@ -1,6 +1,7 @@
 ﻿using NFe.Components;
 using NFe.Settings;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -10,22 +11,28 @@ namespace NFe.Service
 {
     public class NFeEmProcessamento
     {
-        private Auxiliar oAux = null;
-        private LerXML oLerXml = null;
-        private GerarXML oGerarXml = null;
-        private FluxoNfe fluxo = null;
+        private readonly Dictionary<int, Dictionary<string, XMLSemRaiz.Arquivo>> observacoes =
+            new Dictionary<int, Dictionary<string, XMLSemRaiz.Arquivo>>();
         private const int _Minutos = 3;  //3 minutos para atender o consumo indevido da SEFAZ
 
         public void Analisar(int emp)
         {
-            oAux = new Auxiliar();
+            var oAux = new Auxiliar();
+            LerXML oLerXml = null;
+            GerarXML oGerarXml = null;
+            FluxoNfe fluxo = null;
 
             try
             {
-                if (string.IsNullOrEmpty(Empresas.Configuracoes[emp].PastaXmlEnviado) || !Directory.Exists(Empresas.Configuracoes[emp].PastaXmlEnviado)) return;
+                var empresa = Empresas.Configuracoes[emp];
+                observacoes.TryGetValue(emp, out var observacaoAnterior);
+                var observacaoAtual = new Dictionary<string, XMLSemRaiz.Arquivo>(StringComparer.OrdinalIgnoreCase);
+                observacoes[emp] = observacaoAtual;
+
+                if (string.IsNullOrEmpty(empresa.PastaXmlEnviado) || !Directory.Exists(empresa.PastaXmlEnviado)) return;
 
                 // le todos os arquivos que estão na pasta em processamento
-                string[] files = Directory.GetFiles(Empresas.Configuracoes[emp].PastaXmlEnviado + "\\" +
+                string[] files = Directory.GetFiles(empresa.PastaXmlEnviado + "\\" +
                     PastaEnviados.EmProcessamento.ToString()).Where(w => w.EndsWith(Propriedade.Extensao(Propriedade.TipoEnvio.NFe).EnvioXML, StringComparison.InvariantCultureIgnoreCase) ||
                     w.EndsWith(Propriedade.Extensao(Propriedade.TipoEnvio.CTe).EnvioXML, StringComparison.InvariantCultureIgnoreCase) ||
                     w.EndsWith(Propriedade.Extensao(Propriedade.TipoEnvio.MDFe).EnvioXML, StringComparison.InvariantCultureIgnoreCase)).ToArray<string>();
@@ -49,10 +56,12 @@ namespace NFe.Service
                                 fluxo = new FluxoNfe(emp);
                             }
 
+                            var doc = new XmlDocument();
+                            var xmlCarregado = false;
                             try
                             {
-                                XmlDocument doc = new XmlDocument();
                                 doc.Load(file);
+                                xmlCarregado = true;
 
                                 TipoAplicativo tipoArquivo = TipoAplicativo.Nfe;
                                 string extNFe = Propriedade.Extensao(Propriedade.TipoEnvio.NFe).EnvioXML;
@@ -133,15 +142,24 @@ namespace NFe.Service
                             }
                             catch (Exception ex)
                             {
+                                var nomeRetorno = Path.GetFileNameWithoutExtension(file) + ".err";
+                                string recuperacao = null;
+                                var publicarRetorno = xmlCarregado || !(ex is XmlException) ||
+                                    !TratarArquivoSemRaiz(empresa, fluxo, fi, observacaoAnterior, observacaoAtual, out recuperacao);
                                 try
                                 {
                                     // grava o arquivo com extensao .ERR
-                                    oAux.GravarArqErroERP(Path.GetFileNameWithoutExtension(file) + ".err", ex.Message);
+                                    if (publicarRetorno)
+                                    {
+                                        oAux.GravarArqErroERP(nomeRetorno, ex.Message);
+                                    }
                                 }
                                 catch
                                 {
                                     //Se deu erro na hora de gravar o erro para o ERP, infelizmente não posso fazer mais nada. Wandrey 28/04/2011
                                 }
+
+                                RegistrarFalhaArquivo(emp, fi, nomeRetorno, ex, recuperacao);
                             }
                         }
                     }
@@ -160,6 +178,244 @@ namespace NFe.Service
                 {
                     //Se deu erro na hora de gravar o erro para o ERP, infelizmente não posso fazer mais nada. Wandrey 28/04/2011
                 }
+            }
+        }
+
+        private static bool TratarArquivoSemRaiz(Empresa empresa, FluxoNfe fluxo, FileInfo arquivo,
+            Dictionary<string, XMLSemRaiz.Arquivo> observacaoAnterior, Dictionary<string, XMLSemRaiz.Arquivo> observacaoAtual,
+            out string recuperacao)
+        {
+            recuperacao = null;
+            try
+            {
+                using (var entrada = XMLSemRaiz.AbrirParaConferencia(arquivo.FullName))
+                {
+                    var estado = XMLSemRaiz.Identificar(entrada);
+                    if (!estado.PodeMover || !XMLSemRaiz.Confirmar(entrada))
+                    {
+                        return false;
+                    }
+
+                    using (var diretorioOrigem = XMLSemRaiz.AbrirDiretorio(XMLSemRaiz.DiretorioDoArquivo(entrada)))
+                    {
+                        var origem = XMLSemRaiz.IdentificarDiretorio(diretorioOrigem);
+                        var cadastros = Empresas.Configuracoes.ToArray();
+                        var pastasMonitoradas = new List<KeyValuePair<string, XMLSemRaiz.Arquivo>>();
+                        foreach (var pasta in ObterPastasMonitoradas(cadastros))
+                        {
+                            using (var diretorio = XMLSemRaiz.AbrirDiretorio(pasta, aceitarAusente: true))
+                            {
+                                if (diretorio == null)
+                                {
+                                    continue;
+                                }
+
+                                var monitorada = XMLSemRaiz.IdentificarDiretorio(diretorio);
+                                if (origem.MesmaIdentidade(monitorada))
+                                {
+                                    recuperacao = "Arquivo mantido na pasta monitorada. O retorno cabe ao monitor.\r\nPastaMonitorada|" + pasta;
+                                    return true;
+                                }
+
+                                pastasMonitoradas.Add(new KeyValuePair<string, XMLSemRaiz.Arquivo>(pasta, monitorada));
+                            }
+                        }
+
+                        var pastaErro = empresa.PastaXmlErro;
+                        if (string.IsNullOrWhiteSpace(pastaErro))
+                        {
+                            recuperacao = "Pasta de XMLs com erro indisponível para movimentação segura.";
+                            return false;
+                        }
+
+                        using (var diretorioDestino = XMLSemRaiz.AbrirDiretorio(pastaErro))
+                        {
+                            var destino = XMLSemRaiz.IdentificarDiretorio(diretorioDestino);
+                            if (origem.MesmaIdentidade(destino))
+                            {
+                                recuperacao = "A pasta de XMLs com erro e EmProcessamento apontam para o mesmo diretório físico.";
+                                return false;
+                            }
+
+                            foreach (var monitorada in pastasMonitoradas)
+                            {
+                                if (destino.MesmaIdentidade(monitorada.Value))
+                                {
+                                    recuperacao = "A pasta de XMLs com erro aponta para um diretório monitorado pelo UniNFe.\r\nPastaMonitorada|" + monitorada.Key;
+                                    return false;
+                                }
+                            }
+
+                            recuperacao = ObterConflitoEmProcessamento(cadastros, empresa, origem, destino);
+                            if (recuperacao != null)
+                            {
+                                return false;
+                            }
+
+                            var pastaConfirmada = XMLSemRaiz.ObterCaminhoFinal(diretorioDestino);
+                            var limpeza = ObterRegraDeLimpezaQueAbrangeDestino(cadastros, empresa, destino, pastaErro, pastaConfirmada);
+                            if (limpeza != null)
+                            {
+                                recuperacao = limpeza.Temporaria
+                                    ? "A pasta de XMLs com erro está em uma árvore Temp sujeita à limpeza.\r\nPastaTemporaria|" + limpeza.Caminho
+                                    : "A pasta de XMLs com erro está em uma árvore sujeita a outra regra de limpeza.\r\nPastaEmLimpeza|" + limpeza.Caminho;
+                                return false;
+                            }
+
+                            var confirmado = observacaoAnterior != null && observacaoAnterior.TryGetValue(arquivo.FullName, out var anterior) &&
+                                estado.MesmoArquivo(anterior);
+                            string arquivoMovido;
+                            lock (Smf.Fluxo)
+                            using (var controle = fluxo.AbrirControleParaRecuperacao())
+                            {
+                                if (FluxoNfe.ReferenciaArquivoPendente(controle, arquivo.Name))
+                                {
+                                    recuperacao = "Arquivo vinculado ao fluxo fiscal ou controle de fluxo inconclusivo.";
+                                    return false;
+                                }
+
+                                arquivoMovido = confirmado ? XMLSemRaiz.MoverParaErro(entrada, pastaConfirmada, pastaErro, arquivo.Name) : null;
+                            }
+
+                            if (confirmado)
+                            {
+                                recuperacao = "XML sem raiz movido para a pasta de erros. Retorno ao ERP suprimido.\r\nArquivoMovidoPara|" + arquivoMovido;
+                            }
+                            else
+                            {
+                                observacaoAtual[arquivo.FullName] = estado;
+                                recuperacao = "XML sem raiz. Retorno adiado até a próxima varredura para confirmar que o arquivo permanece inválido.";
+                            }
+
+                            return true;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is XmlException ||
+                ex is System.ComponentModel.Win32Exception || ex is ArgumentException || ex is NotSupportedException)
+            {
+                recuperacao = "Movimentação segura não confirmada.\r\nExcecaoRecuperacao|" + ex;
+                return false;
+            }
+        }
+
+        private static IEnumerable<string> ObterPastasMonitoradas(Empresa[] cadastros)
+        {
+            return new[] { Propriedade.PastaGeral }
+                .Concat(cadastros.SelectMany(configurada => configurada.ObterPastasMonitoradas(incluirContingenciaAusente: true)))
+                .Where(pasta => !string.IsNullOrWhiteSpace(pasta));
+        }
+
+        private static string ObterConflitoEmProcessamento(Empresa[] cadastros, Empresa empresa, XMLSemRaiz.Arquivo origem, XMLSemRaiz.Arquivo destino)
+        {
+            foreach (var configurada in cadastros)
+            {
+                if (ReferenceEquals(empresa, configurada) || string.IsNullOrWhiteSpace(configurada.PastaXmlEnviado))
+                {
+                    continue;
+                }
+
+                var pasta = Path.Combine(configurada.PastaXmlEnviado, PastaEnviados.EmProcessamento.ToString());
+                using (var diretorio = XMLSemRaiz.AbrirDiretorio(pasta, aceitarAusente: true))
+                {
+                    if (diretorio == null)
+                    {
+                        continue;
+                    }
+
+                    var emProcessamento = XMLSemRaiz.IdentificarDiretorio(diretorio);
+                    if (origem.MesmaIdentidade(emProcessamento))
+                    {
+                        return "O diretório físico de EmProcessamento também é utilizado por outra empresa.";
+                    }
+
+                    if (destino.MesmaIdentidade(emProcessamento))
+                    {
+                        return "A pasta de XMLs com erro aponta para o diretório físico de EmProcessamento de outra empresa.";
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        private static Processar.RegraLimpeza ObterRegraDeLimpezaQueAbrangeDestino(Empresa[] cadastros, Empresa empresa,
+            XMLSemRaiz.Arquivo destino, string pastaConfigurada, string pastaConfirmada)
+        {
+            var regras = new[] { Processar.ObterRegraLimpezaLog() }.Concat(cadastros.SelectMany(configurada =>
+                Processar.ObterRegrasLimpezaEmpresa(configurada)
+                    .Where(regra => !ReferenceEquals(empresa, configurada) || !regra.PastaDeErros)));
+            List<XMLSemRaiz.Arquivo> ancestrais = null;
+            foreach (var regra in regras)
+            {
+                using (var diretorio = XMLSemRaiz.AbrirDiretorio(regra.Caminho, aceitarAusente: true))
+                {
+                    if (diretorio == null)
+                    {
+                        continue;
+                    }
+
+                    var raiz = XMLSemRaiz.IdentificarDiretorio(diretorio);
+                    if (destino.MesmaIdentidade(raiz))
+                    {
+                        return regra;
+                    }
+
+                    // O caminho configurado também pode passar por um alias dentro da árvore da limpeza.
+                    if (ancestrais == null)
+                    {
+                        ancestrais = IdentificarAncestrais(Path.GetFullPath(pastaConfigurada))
+                            .Concat(IdentificarAncestrais(pastaConfirmada)).ToList();
+                    }
+
+                    if (ancestrais.Any(raiz.MesmaIdentidade))
+                    {
+                        return regra;
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        private static IEnumerable<XMLSemRaiz.Arquivo> IdentificarAncestrais(string pasta)
+        {
+            for (var anterior = Path.GetDirectoryName(pasta); !string.IsNullOrEmpty(anterior); anterior = Path.GetDirectoryName(anterior))
+            {
+                using (var diretorio = XMLSemRaiz.AbrirDiretorio(anterior))
+                {
+                    yield return XMLSemRaiz.IdentificarDiretorio(diretorio);
+                }
+            }
+        }
+
+        private static void RegistrarFalhaArquivo(int emp, FileInfo arquivo, string nomeRetorno, Exception excecao, string recuperacao)
+        {
+            try
+            {
+                string metadados;
+                try
+                {
+                    metadados = "TamanhoBytes|" + arquivo.Length +
+                        "\r\nUltimaModificacaoUTC|" + arquivo.LastWriteTimeUtc.ToString("O");
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                {
+                    metadados = "MetadadosArquivo|Indisponíveis: " + ex.Message;
+                }
+
+                var empresa = Empresas.Configuracoes[emp];
+                Functions.WriteLog("Falha na recuperação de documento em EmProcessamento.\r\nArquivoEntrada|" + arquivo.FullName +
+                    "\r\nNomeRetornoPrevisto|" + nomeRetorno +
+                    "\r\n" + metadados +
+                    "\r\nExcecaoCompleta|" + excecao +
+                    (recuperacao == null ? string.Empty : "\r\nRecuperacao|" + recuperacao),
+                    false, true, empresa.CNPJ + "_" + empresa.Servico, limiteGravacaoMs: 250);
+            }
+            catch
+            {
+                // Uma falha ao gravar o diagnóstico não deve interromper a análise dos próximos arquivos.
             }
         }
     }

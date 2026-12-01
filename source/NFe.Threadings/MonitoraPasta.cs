@@ -70,28 +70,7 @@ namespace NFe.Threadings
 
             for (var i = 0; i < Empresas.Configuracoes.Count; i++)
             {
-                var pastas = new List<string>
-                {
-                    Empresas.Configuracoes[i].PastaXmlEnvio
-                };
-
-                if (!string.IsNullOrEmpty(Empresas.Configuracoes[i].PastaXmlEmLote) &&
-                    Empresas.Configuracoes[i].Servico != Components.TipoAplicativo.Nfse)
-                {
-                    pastas.Add(Empresas.Configuracoes[i].PastaXmlEmLote);
-                }
-
-                pastas.Add(Empresas.Configuracoes[i].PastaValidar);
-
-                #region Pasta impressão dfe em contingência
-
-                if (Directory.Exists(Empresas.Configuracoes[i].PastaContingencia))
-                {
-                    pastas.Add(Empresas.Configuracoes[i].PastaContingencia);
-                }
-
-                #endregion Pasta impressão dfe em contingência
-
+                var pastas = Empresas.Configuracoes[i].ObterPastasMonitoradas();
                 fsw.Add(new FileSystemWatcher(pastas, "*.xml,*.txt"));
                 fsw[fsw.Count - 1].OnFileChangedClassificado += fsw_OnFileChanged;
                 fsw[fsw.Count - 1].StartWatch(i);

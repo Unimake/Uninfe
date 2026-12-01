@@ -2053,6 +2053,7 @@ namespace NFe.Service
         public void EmProcessamento()
         {
             var hasAll = false;
+            var nfe = new NFeEmProcessamento();
 
             while (!ControleEncerramento.Solicitado)
             {
@@ -2067,7 +2068,6 @@ namespace NFe.Service
                         continue;
                     }
 
-                    var nfe = new NFeEmProcessamento();
                     nfe.Analisar(i);
 
                     hasAll = true;
@@ -2438,34 +2438,64 @@ namespace NFe.Service
         {
             lock (this)
             {
-                //Limpar conteúdo da pasta de LOG, mas manter 60 dias de informação
-                Limpar(-1, Propriedade.PastaLog, "", 60);
+                var regraLog = ObterRegraLimpezaLog();
+                Limpar(-1, regraLog.Diretorio, regraLog.Subpasta, regraLog.Dias);
                 AACBSTentativa.LimparEntregasConcluidas(Empresas.Configuracoes.ToArray(), DateTime.UtcNow.AddDays(-10));
 
                 for (var i = 0; i < Empresas.Configuracoes.Count; i++)
                 {
-                    //Limpar conteúdo da pasta temp que fica dentro da pasta de envio de cada empresa a cada 10 dias
-                    Limpar(i, Empresas.Configuracoes[i].PastaXmlEnvio, "temp", 10);
-                    Limpar(i, Empresas.Configuracoes[i].PastaValidar, "temp", 10);   //danasa 12/8/2011
-                    Limpar(i, Empresas.Configuracoes[i].PastaXmlEmLote, "temp", 10);   //Wandrey 05/10/2011
-
-                    if (Empresas.Configuracoes[i].DiasLimpeza == 0)
+                    foreach (var regra in ObterRegrasLimpezaEmpresa(Empresas.Configuracoes[i]))
                     {
-                        continue;
+                        Limpar(i, regra.Diretorio, regra.Subpasta, regra.Dias);
                     }
-
-                    #region temporario
-
-                    Limpar(i, Empresas.Configuracoes[i].PastaXmlErro, "", Empresas.Configuracoes[i].DiasLimpeza);
-
-                    #endregion temporario
-
-                    #region retorno
-
-                    Limpar(i, Empresas.Configuracoes[i].PastaXmlRetorno, "", Empresas.Configuracoes[i].DiasLimpeza);
-
-                    #endregion retorno
                 }
+            }
+        }
+
+        internal static RegraLimpeza ObterRegraLimpezaLog() => new RegraLimpeza(Propriedade.PastaLog, string.Empty, 60);
+
+        internal static IEnumerable<RegraLimpeza> ObterRegrasLimpezaEmpresa(Empresa empresa)
+        {
+            foreach (var pasta in new[] { empresa.PastaXmlEnvio, empresa.PastaValidar, empresa.PastaXmlEmLote })
+            {
+                if (!string.IsNullOrEmpty(pasta))
+                {
+                    yield return new RegraLimpeza(pasta, "temp", 10);
+                }
+            }
+
+            var dias = empresa.DiasLimpeza;
+            if (dias == 0)
+            {
+                yield break;
+            }
+
+            if (!string.IsNullOrEmpty(empresa.PastaXmlErro))
+            {
+                yield return new RegraLimpeza(empresa.PastaXmlErro, string.Empty, dias, pastaDeErros: true);
+            }
+
+            if (!string.IsNullOrEmpty(empresa.PastaXmlRetorno))
+            {
+                yield return new RegraLimpeza(empresa.PastaXmlRetorno, string.Empty, dias);
+            }
+        }
+
+        internal sealed class RegraLimpeza
+        {
+            internal string Diretorio { get; }
+            internal string Subpasta { get; }
+            internal int Dias { get; }
+            internal bool PastaDeErros { get; }
+            internal bool Temporaria => !string.IsNullOrEmpty(Subpasta);
+            internal string Caminho => Temporaria ? Path.Combine(Diretorio, Subpasta) : Diretorio;
+
+            internal RegraLimpeza(string diretorio, string subpasta, int dias, bool pastaDeErros = false)
+            {
+                Diretorio = diretorio;
+                Subpasta = subpasta;
+                Dias = dias;
+                PastaDeErros = pastaDeErros;
             }
         }
 
