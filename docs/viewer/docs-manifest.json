@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T20:56:04.365Z",
+  "generatedAt": "2026-12-01T14:55:29.858Z",
   "documents": [
     {
       "id": "introducao-o-que-e-uninfe-md",
@@ -149,6 +149,36 @@
       "id": "servicos-aacbs-consulta-debitos-creditos-md",
       "title": "Apuração Assistida da CBS (AACBS)",
       "path": "servicos/aacbs/consulta-debitos-creditos.md",
+      "category": "servicos/aacbs"
+    },
+    {
+      "id": "servicos-aacbs-baixar-arquivo-retorno-md",
+      "title": "Baixar o arquivo de débitos ou créditos da CBS",
+      "path": "servicos/aacbs/baixar-arquivo-retorno.md",
+      "category": "servicos/aacbs"
+    },
+    {
+      "id": "servicos-aacbs-consultar-creditos-md",
+      "title": "Consultar créditos da CBS",
+      "path": "servicos/aacbs/consultar-creditos.md",
+      "category": "servicos/aacbs"
+    },
+    {
+      "id": "servicos-aacbs-consultar-debitos-md",
+      "title": "Consultar débitos da CBS",
+      "path": "servicos/aacbs/consultar-debitos.md",
+      "category": "servicos/aacbs"
+    },
+    {
+      "id": "servicos-aacbs-consultar-link-download-md",
+      "title": "Consultar link de download do AACBS",
+      "path": "servicos/aacbs/consultar-link-download.md",
+      "category": "servicos/aacbs"
+    },
+    {
+      "id": "servicos-aacbs-consultar-situacao-solicitacao-md",
+      "title": "Consultar situação da solicitação AACBS",
+      "path": "servicos/aacbs/consultar-situacao-solicitacao.md",
       "category": "servicos/aacbs"
     },
     {

@@ -50,6 +50,11 @@ Este indice organiza a documentacao Markdown do UniNFe. As paginas devem ser cri
 ## Servicos
 
 - [Apuração Assistida da CBS (AACBS)](servicos/aacbs/consulta-debitos-creditos.md)
+  - [Consultar débitos da CBS](servicos/aacbs/consultar-debitos.md)
+  - [Consultar créditos da CBS](servicos/aacbs/consultar-creditos.md)
+  - [Consultar situação da solicitação AACBS](servicos/aacbs/consultar-situacao-solicitacao.md)
+  - [Consultar link de download do AACBS](servicos/aacbs/consultar-link-download.md)
+  - [Baixar o arquivo de débitos ou créditos da CBS](servicos/aacbs/baixar-arquivo-retorno.md)
 - [Consulta status de serviço](servicos/consulta-status-servico.md)
 - [Consulta cadastro de contribuinte](servicos/consulta-cadastro-contribuinte.md)
 - [Serviços gerais do UniNFe](servicos/uninfe/)

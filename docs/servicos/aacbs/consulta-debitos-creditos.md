@@ -1,81 +1,101 @@
 # Apuração Assistida da CBS (AACBS)
 
-A integração AACBS permite ao ERP solicitar os dados de débitos ou de créditos da CBS à Receita Federal. O ERP recebe um tíquete na abertura, acompanha o processamento e, depois de obter o link, recebe os dados fiscais em XML.
+A integração AACBS permite ao ERP solicitar à Receita Federal os dados de débitos ou créditos da CBS. A Receita prepara o resultado de forma assíncrona. O ERP recebe um tíquete na abertura, acompanha esse tíquete e obtém os dados fiscais em XML na etapa de download.
+
+<a id="configuracao-da-empresa"></a>
 
 ## Configuração da empresa
 
-Na configuração de uma empresa cadastrada no UniNFe, abra a aba **AACBS**, marque **Habilitar integração AACBS** e preencha os campos abaixo. A aba está disponível para todos os tipos de empresa existentes. A integração vem desabilitada por padrão.
+No menu principal, abra **Configurações > Empresas**, selecione a empresa e abra a aba **AACBS**. Marque **Habilitar integração AACBS**, preencha os campos e clique em **Salvar**. A integração vem desabilitada por padrão e está disponível para todos os tipos de empresa cadastrados.
 
 | Campo | Como preencher |
 |---|---|
 | CNPJ da matriz (14 dígitos) | Informe o CNPJ da matriz com acesso autorizado pela Receita para essa integração. Nos pedidos de abertura e download, use os oito dígitos iniciais e preserve os zeros à esquerda. |
-| ClientID | Informe o identificador da credencial AACBS da empresa. |
-| ClientSecret | Informe o segredo da mesma credencial. O campo é mascarado e o valor é armazenado protegido na máquina. Restrinja as permissões de acesso aos arquivos de configuração. |
+| ClientID | Informe o identificador da credencial AACBS da empresa exatamente como fornecido. |
+| ClientSecret | Informe o segredo do mesmo par de credenciais. O campo é mascarado e o UniNFe armazena o segredo protegido na máquina. |
 | Ambiente | Selecione **Produção Beta da Receita Federal**. O ambiente do AACBS é independente do ambiente fiscal principal da empresa. |
 
-Use as pastas de envio e retorno da própria empresa. Cada operação usa a configuração da empresa dona da pasta. As pastas Geral, Lote e Contingência ficam fora do fluxo de envio AACBS.
+Na aba **Pastas** da empresa, confira as pastas de envio, retorno e erro. Cada pedido usa a configuração da empresa dona da pasta de envio. Se a rede exigir proxy, a integração usa o proxy da configuração geral do UniNFe. [Tela Configurações](../../configuracao/telas-cadastros-configuracoes.md)
 
-A biblioteca obtém e reutiliza o token de acesso em memória no processo do UniNFe. A aba e os arquivos do ERP dispensam qualquer operação explícita de autenticação. O download usa a autorização contida na URL assinada, sem encaminhar o token da Receita ao armazenamento.
+A autenticação usa `ClientID` e `ClientSecret`. O UniNFe obtém e reutiliza o token automaticamente nas chamadas autenticadas. O ERP começa pela abertura de uma consulta. No download, a própria URL assinada autoriza o acesso ao arquivo no armazenamento.
+
+## Operações
+
+| Operação | O que o ERP envia | O que o UniNFe devolve quando a operação é bem-sucedida |
+|---|---|---|
+| [Consultar débitos](consultar-debitos.md) | A base de oito dígitos do CNPJ da matriz. | O tíquete da solicitação de débitos e a estimativa de processamento. |
+| [Consultar créditos](consultar-creditos.md) | A base de oito dígitos do CNPJ da matriz. | O tíquete da solicitação de créditos e a estimativa de processamento. |
+| [Consultar situação da solicitação](consultar-situacao-solicitacao.md) | O tíquete. | A situação do processamento. |
+| [Consultar link de download](consultar-link-download.md) | O tíquete de uma solicitação concluída. | A URL assinada do arquivo e, quando informada, sua expiração. |
+| [Baixar arquivo de retorno](baixar-arquivo-retorno.md) | O tipo de consulta, a base do CNPJ, o tíquete e a URL assinada. | O XML fiscal com a apuração da família solicitada. |
 
 ## Contrato de arquivos
 
-Use XML UTF-8 com o namespace `http://www.unimake.com.br/dfe/aacbs` e o atributo `versao="1.00"`. Coloque um identificador único e opaco atribuído pelo ERP antes do sufixo. O UniNFe preserva esse identificador no retorno. Mantenha CNPJ, tíquete, URL e credenciais fora do nome do arquivo.
+Use XML UTF-8 com o namespace `http://www.unimake.com.br/dfe/aacbs` e o atributo `versao="1.00"`. Atribua um identificador único a cada pedido e acrescente o sufixo específico da operação. O UniNFe preserva o identificador no retorno. Use identificadores internos do ERP e mantenha CNPJ, tíquete, URL e credenciais fora do nome do arquivo.
 
-| Operação | Sufixo de envio | Raiz de envio | Sufixo de retorno XML | Raiz do retorno | Sufixo de erro |
-|---|---|---|---|---|---|
-| Consultar débitos | `-ped-aacbs-consultar-debitos.xml` | `consultarDebitos` | `-ret-ped-aacbs-consultar-debitos.xml` | `retConsultarDebitos` | `-ret-ped-aacbs-consultar-debitos.err` |
-| Consultar créditos | `-ped-aacbs-consultar-creditos.xml` | `consultarCreditos` | `-ret-ped-aacbs-consultar-creditos.xml` | `retConsultarCreditos` | `-ret-ped-aacbs-consultar-creditos.err` |
-| Consultar situação | `-ped-aacbs-consultar-situacao-solicitacao.xml` | `consultarSituacaoSolicitacao` | `-ret-ped-aacbs-consultar-situacao-solicitacao.xml` | `retConsultarSituacaoSolicitacao` | `-ret-ped-aacbs-consultar-situacao-solicitacao.err` |
-| Consultar link | `-ped-aacbs-consultar-link-download.xml` | `consultarLinkDownload` | `-ret-ped-aacbs-consultar-link-download.xml` | `retConsultarLinkDownload` | `-ret-ped-aacbs-consultar-link-download.err` |
-| Baixar arquivo | `-ped-aacbs-baixar-arquivo.xml` | `baixarArquivoRetorno` | `-ret-ped-aacbs-baixar-arquivo.xml` | `retBaixarArquivoRetorno` | `-ret-ped-aacbs-baixar-arquivo.err` |
-
-O pedido `pedido-0001-ped-aacbs-consultar-debitos.xml` gera `pedido-0001-ret-ped-aacbs-consultar-debitos.xml` ou o `.err` correspondente.
+O pedido `debito-0001-ped-aacbs-consultar-debitos.xml`, por exemplo, gera `debito-0001-ret-ped-aacbs-consultar-debitos.xml` ou `debito-0001-ret-ped-aacbs-consultar-debitos.err`. As referências de cada operação mostram o sufixo e o XML completos.
 
 | Pasta | Arquivo | Uso |
 |---|---|---|
 | Envio | `<identificador>-ped-aacbs-*.xml` | Pedido gerado pelo ERP para executar uma operação. |
 | `Temp` do envio | Pedido em processamento | Pasta de trabalho do UniNFe. Para submeter pedidos, use a pasta de envio. |
-| Retorno | `<identificador>-ret-ped-aacbs-*.xml` | Resposta XML da operação, inclusive quando a Receita devolve uma situação de erro. |
+| Retorno | `<identificador>-ret-ped-aacbs-*.xml` | Resposta da operação. Leia os elementos do XML para distinguir sucesso, processamento em andamento e erro retornado pela Receita. |
 | Retorno | `<identificador>-ret-ped-aacbs-*.err` | Falha de arquivo, configuração, autenticação, transporte ou validação do retorno. |
+| Erro | XML original do pedido rejeitado com `.err` | O UniNFe arquiva o pedido após publicar o `.err`. Pedidos de abertura com resultado indeterminado são preservados em `Erro\AACBS`. |
 
 ## Fluxo pelo ERP
 
-1. Grave um pedido de débitos ou créditos na pasta de envio. Quando a abertura for aceita, o retorno informa o `tiqueteSolicitacao` e a estimativa de processamento. Associe o tíquete à mesma empresa, credencial e ambiente para as etapas seguintes.
-2. Quando decidir acompanhar a solicitação, grave um pedido de situação contendo somente o tíquete. Cada arquivo executa uma consulta. Para `PENDENTE` ou `EM_PROCESSAMENTO`, mantenha o tíquete e programe outro pedido de situação no ERP.
+1. Grave um pedido de débitos ou créditos na pasta de envio. Quando a abertura for aceita, guarde o `tiqueteSolicitacao` e a estimativa de processamento. Associe o tíquete à empresa, ao ambiente e ao tipo da consulta e prossiga com a mesma credencial.
+2. Grave um pedido de situação com o tíquete. Para `PENDENTE` ou `EM_PROCESSAMENTO`, programe outra consulta no ERP com o mesmo tíquete e um novo identificador de arquivo. Cada XML de situação corresponde a uma consulta.
 3. Depois de `CONCLUIDA`, grave um pedido de link contendo somente o tíquete. Guarde a `urlAssinada` e, quando disponível, a expiração.
 4. Grave um pedido de download com `tipoConsulta` igual a `DEBITOS` ou `CREDITOS`, a mesma base de CNPJ, o mesmo tíquete e a URL assinada completa. Preserve parâmetros e escapes da URL, representando `&` como `&amp;` no XML.
-5. Leia o XML do download na pasta de retorno. O envelope `retBaixarArquivoRetorno` contém `retArquivoDebitos` ou `retArquivoCreditos`. Uma apuração vazia pode ser um resultado válido.
+5. Leia o XML do download na pasta de retorno. O envelope `retBaixarArquivoRetorno` contém `retArquivoDebitos` ou `retArquivoCreditos`. Trate `<apuracao />` como uma consulta concluída com resultado vazio para aquele tíquete.
 
 ```mermaid
 flowchart TD
-    A["ERP grava pedido<br/>na pasta de envio"] --> B["UniNFe executa<br/>uma operação"]
-    B --> C["UniNFe grava XML<br/>ou .err em Retorno"]
-    C --> D["ERP lê a resposta"]
-    D -->|Abertura aceita| E["ERP guarda o tíquete<br/>e pede a situação"]
-    D -->|Em andamento| E
-    D -->|CONCLUIDA| F["ERP solicita o link"]
-    D -->|Link obtido| G["ERP pede o download"]
-    D -->|Download concluído| H["ERP lê o XML fiscal"]
+    A["ERP grava XML em Envio"] --> B["UniNFe processa<br/>o pedido"]
+    B --> C["ERP lê o arquivo<br/>em Retorno"]
+    C -->|Abertura aceita| D["Guardar tíquete e<br/>consultar situação"]
+    C -->|Em andamento| D
+    C -->|CONCLUIDA| E["Pedir o link"]
+    C -->|Link obtido| F["Pedir o download"]
+    C -->|Download concluído| G["Ler o XML fiscal"]
+    C -->|Erro ou expiração| H["Tratar o XML ou .err"]
+    D --> A
     E --> A
     F --> A
-    G --> A
 ```
+
+<a id="erros-e-retomada"></a>
 
 ## Erros e retomada
 
-- `ERRO` e `EXPIRADA` são situações finais da solicitação. Trate o código e a mensagem recebidos no XML.
-- Em uma falha local, leia o `.err` e verifique o pedido, a configuração e o acesso às pastas.
-- Em uma falha de autenticação, `HttpStatusCode` indica o status recebido do emissor do token, quando conhecido. O campo `CodigoOAuth` aparece quando o emissor devolve um código OAuth reconhecido. Um status HTTP sem esse campo indica que o retorno disponível não permite identificar o código OAuth.
-- Se houver uma falha temporária ao mover um pedido para `Envio\Temp`, ele permanece na pasta de envio. O UniNFe volta a tentar a movimentação nas próximas verificações da pasta.
-- Durante o monitoramento, o UniNFe verifica os pedidos AACBS interrompidos em `Envio\Temp`, inclusive quando a pasta volta a ficar acessível após a inicialização. Publica em Retorno o XML válido ou o `.err` preservado no registro local. Se a interrupção deixou o pedido sem resultado recuperável, grava um `.err`. A recuperação é local e dispensa outra chamada à Receita.
-- O campo `ResultadoIndeterminado` no `.err` indica que a Receita pode ter recebido a abertura antes da falha. Verifique o desfecho antes de decidir por uma nova abertura. Para abrir a operação novamente, gere um pedido explícito com outro identificador.
-- Se Envio, Retorno ou Erro estiver indisponível, o UniNFe mantém o resultado já registrado para a retomada local. O monitor tenta publicar novamente durante a execução, e o log local registra um diagnóstico sem os dados do pedido. Uma reapresentação do mesmo pedido recupera o resultado já registrado mesmo após uma alteração nas credenciais ou na configuração AACBS do cadastro.
-- Após confirmar a entrega e a retirada do pedido, o UniNFe descarta o registro temporário das consultas e a cópia auxiliar do XML, quando houver. A limpeza também descarta esses arquivos quando a entrega tiver confirmação de pelo menos dez dias e o pedido já tiver saído de Envio e de `Envio\Temp`.
-- Identifique no ERP os retornos já lidos pelo identificador do pedido. Uma interrupção entre a publicação do arquivo e o registro local da entrega pode fazer o mesmo retorno reaparecer.
-- Preserve os registros internos em `Erro\AACBS` enquanto houver pedidos que possam reaparecer na fila. As tentativas continuam vinculadas ao cadastro quando o tipo fiscal da empresa muda. Ao mudar a pasta de erros da empresa, transfira também a subpasta `AACBS` com seus registros.
-- Limite o acesso às pastas de envio, retorno e erro às contas que processam a integração. Guarde apenas pelo período necessário. A URL assinada dá acesso temporário ao arquivo fiscal. Mantenha URLs, tíquetes e XMLs fiscais fora de logs, chamados e mensagens.
+No retorno XML, leia `codigoErro` e `mensagemErro` quando presentes. Na consulta de situação, `ERRO` e `EXPIRADA` encerram o acompanhamento daquele tíquete. Em um `.err`, consulte `Message` e `Categoria` para identificar a falha. Os campos adicionais aparecem conforme a causa.
 
-O AACBS usa exclusivamente XML local. Consultas de pagamentos e recolhimentos e a geração de DARFs do adquirente e do contribuinte ficam fora desta integração, assim como TXT, FTP e impressão pelo UniDANFE. Os recursos do documento principal continuam disponíveis conforme sua configuração.
+| Campo do `.err` | Como interpretar |
+|---|---|
+| `HttpStatusCode` | Status HTTP, quando disponível. Com `Categoria` igual a `Autenticação`, refere-se ao emissor do token. |
+| `CodigoOAuth` | Código de erro OAuth reconhecido. Para `invalid_client`, confira na aba **AACBS** se o `ClientID` e o `ClientSecret` salvos pertencem ao mesmo par e correspondem ao ambiente. Após corrigir e salvar, use um novo identificador para testar a abertura. |
+| `ResultadoIndeterminado` | Quando `true`, a Receita pode ter recebido a abertura antes da falha. Verifique o desfecho antes de decidir por outra abertura. |
+
+Trecho de um `.err` de abertura com falha de autenticação.
+
+```text
+Message|AACBS ConsultarCreditos - Falha na autenticação interna da integração.
+Categoria|Autenticação
+HttpStatusCode|400
+CodigoOAuth|invalid_client
+```
+
+Se houver uma falha temporária ao mover um pedido para `Envio\Temp`, ele permanece em Envio para a próxima verificação. Com um resultado já registrado, o UniNFe tenta publicar o XML ou `.err` quando as pastas voltam a ficar acessíveis. A retomada usa o registro local. Se um pedido interrompido ficar sem resultado recuperável, o UniNFe publica um `.err`.
+
+Uma reapresentação com o mesmo identificador pode recuperar um resultado já registrado, inclusive após uma alteração nas credenciais. Controle os retornos já consumidos pelo identificador, pois uma interrupção durante a publicação pode fazer o mesmo arquivo reaparecer. Preserve os registros em `Erro\AACBS` enquanto os pedidos puderem reaparecer na fila e transfira a subpasta ao mudar o caminho de Erro.
+
+O UniNFe limpa registros temporários de consulta e cópias auxiliares após a confirmação da entrega e a retirada do pedido. A limpeza automática também alcança esses arquivos quando a entrega foi confirmada há pelo menos dez dias e o pedido já saiu de Envio e de `Envio\Temp`.
+
+Limite o acesso às pastas de integração. A URL assinada dá acesso temporário ao arquivo fiscal. Mantenha as credenciais, URLs assinadas, tíquetes e XMLs fiscais em canais e pastas com acesso controlado.
+
+O AACBS opera por XML local na pasta de envio da empresa e cobre as operações de débitos e créditos descritas neste guia.
 
 ## Exemplos
 

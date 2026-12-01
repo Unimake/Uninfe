@@ -29,6 +29,7 @@ Na aba **Empresas**, as configurações da empresa selecionada são separadas em
 | Responsável Técnico | Configura os dados do responsável técnico e CSRT. |
 | Integrações | Configura credenciais e alertas de integrações como e-bank e u-Messenger. |
 | Outras Configurações | Configura opções adicionais conforme o serviço da empresa. |
+| AACBS | Habilita a Apuração Assistida da CBS e configura o CNPJ da matriz, as credenciais e o ambiente. [Configuração da empresa para AACBS](../servicos/aacbs/consulta-debitos-creditos.md#configuracao-da-empresa) |
 
 Algumas abas e campos aparecem ou ficam ocultos conforme o serviço selecionado para a empresa.
 
