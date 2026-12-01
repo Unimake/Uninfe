@@ -1,3 +1,4 @@
+using NFe.Components;
 using NFe.Service.NFeABI;
 using System;
 using System.IO;
@@ -92,6 +93,32 @@ namespace UniNFe.Test.NFeABI
                 Assert.Contains(mensagem, File.ReadAllText(Path.Combine(contexto.PastaRetorno, NomeErro)));
                 Assert.True(File.Exists(Path.Combine(contexto.Empresa.PastaXmlErro, NomePedido)));
                 Assert.False(File.Exists(contexto.Destino(NomeProcessado)));
+            }
+        }
+
+        [Fact]
+        public void GravaXmlBrutoNoLogQuandoOrgaoDoRetornoNaoENumerico()
+        {
+            using(var contexto = new Contexto(NomePedido, Pedido()))
+            {
+                contexto.UsarCertificado();
+                string retornoBruto = null;
+                TaskNFeABIEventos.ExecutarRecepcao = recepcao =>
+                {
+                    Responder(recepcao, 573);
+                    recepcao.RetornoWSXML.DocumentElement["infEvento", Namespace]["cOrgao", Namespace].InnerText = "PR";
+                    retornoBruto = recepcao.RetornoWSXML.OuterXml;
+                    recepcao.RetornoWSString = retornoBruto;
+                };
+
+                Processar(contexto);
+
+                var log = File.ReadAllText(Assert.Single(Directory.GetFiles(Propriedade.PastaLog, "uninfe_12345678000123_NFeABI_*.log")));
+                Assert.Contains("Retorno XML bruto da recepção de evento da NF-e ABI. Arquivo=" + NomePedido, log);
+                Assert.Contains(retornoBruto, log);
+                Assert.Contains("FormatException", File.ReadAllText(Path.Combine(contexto.PastaRetorno, NomeErro)));
+                Assert.False(File.Exists(Path.Combine(contexto.PastaRetorno, NomeRetorno)));
+                Assert.True(File.Exists(Path.Combine(contexto.Empresa.PastaXmlErro, NomePedido)));
             }
         }
 
