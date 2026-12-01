@@ -1,13 +1,23 @@
-ECHO OFF
+@ECHO OFF
+SETLOCAL
 CHCP 65001
 ::Variáveis
-SET filesDir=D:\projetos\github\Unimake.DFe\source\Unimake.DFe\Compilacao\INTEROP_Release\
+FOR %%I IN ("%~dp0..\..\Unimake.DFe") DO SET "dfeRepoDir=%%~fI"
+SET "filesDir=%dfeRepoDir%\source\Unimake.DFe\Compilacao\INTEROP_Release"
+FOR %%I IN ("%dfeRepoDir%\..\..\instaladores") DO SET "setupOutputDir=%%~fI"
 SET istool="c:\Program Files (x86)\Inno Setup 6\ISCC.exe"
 SET "caminhoAssinar=\\192.168.0.48\assinar"
 
+IF NOT EXIST "%dfeRepoDir%\source\Unimake.DFe.sln" (
+   ECHO ERRO: checkout Unimake.DFe nao encontrado ao lado do UniNFe.
+   EXIT /B 1
+)
+PUSHD "%~dp0"
+IF ERRORLEVEL 1 EXIT /B 1
+
 ::Prepara
-DEL /S /Q %cd%\err
-RD /S /Q %filesDir%
+DEL /S /Q "%cd%\err"
+RD /S /Q "%filesDir%"
 
 if /i "%1"=="windev" goto setupWindev
 
@@ -28,7 +38,8 @@ goto compilarDLL
 goto compilarDLL
 
 :compilarDLL
-dotnet build D:\projetos\github\Unimake.DFe\source\Unimake.DFe.sln --configuration INTEROP_Release --force
+dotnet build "%dfeRepoDir%\source\Unimake.DFe.sln" --configuration INTEROP_Release --force
+IF ERRORLEVEL 1 GOTO erroGeracao
 
 pause
 
@@ -42,35 +53,32 @@ pause
 @ECHO ----------------------------------------------------------------------------------
 
 ::Apaga os arquivos desnecessários
-DEL /S /Q %filesDir%\*.xml
-DEL /S /Q %filesDir%\*.pdb
-DEL /S /Q %filesDir%\*.json
-DEL /S /Q %filesDir%\App.config
-DEL /S /Q %filesDir%\TesteDLL_Unimake.Business.DFe.exe
-DEL /S /Q %filesDir%\Microsoft.VisualStudio.QualityTools.UnitTestFramework.dll
-DEL /S /Q %filesDir%\TesteDLL_Unimake.Business.DFe.exe.config
+DEL /S /Q "%filesDir%\*.xml"
+DEL /S /Q "%filesDir%\*.pdb"
+DEL /S /Q "%filesDir%\*.json"
+DEL /S /Q "%filesDir%\App.config"
+DEL /S /Q "%filesDir%\TesteDLL_Unimake.Business.DFe.exe"
+DEL /S /Q "%filesDir%\Microsoft.VisualStudio.QualityTools.UnitTestFramework.dll"
+DEL /S /Q "%filesDir%\TesteDLL_Unimake.Business.DFe.exe.config"
 
 ::Apaga os arquivos desnecessários
-DEL /S /Q %filesDir%\net462\*.xml
-DEL /S /Q %filesDir%\net462\*.pdb
-DEL /S /Q %filesDir%\net462\*.json
-DEL /S /Q %filesDir%\net462\App.config
+DEL /S /Q "%filesDir%\net462\*.xml"
+DEL /S /Q "%filesDir%\net462\*.pdb"
+DEL /S /Q "%filesDir%\net462\*.json"
+DEL /S /Q "%filesDir%\net462\App.config"
 
 ::Apaga os arquivos desnecessários
-DEL /S /Q %filesDir%\net472\*.xml
-DEL /S /Q %filesDir%\net472\*.pdb
-DEL /S /Q %filesDir%\net472\*.json
-DEL /S /Q %filesDir%\net472\App.config
-DEL /S /Q %filesDir%\net472\Unimake.Business.DFe.dll
+DEL /S /Q "%filesDir%\net472\*.xml"
+DEL /S /Q "%filesDir%\net472\*.pdb"
+DEL /S /Q "%filesDir%\net472\*.json"
+DEL /S /Q "%filesDir%\net472\App.config"
+DEL /S /Q "%filesDir%\net472\Unimake.Business.DFe.dll"
 
-::Copia a Unimake.Utils
-copy C:\projetos\github\Unimake.DFe\source\Unimake.DFe.Test\bin\Release\netcoreapp3.1\Unimake.Utils.dll %filesDir%\netstandard2.0
-copy C:\projetos\github\Unimake.DFe\source\Unimake.DFe.Test\bin\Release\netcoreapp3.1\Unimake.Cryptography.dll %filesDir%\netstandard2.0
-copy C:\projetos\github\Unimake.DFe\source\Unimake.DFe.Test\bin\Release\netcoreapp3.1\Unimake.Extensions.dll %filesDir%\netstandard2.0
+::As dependencias Unimake.* sao as produzidas pelo build atual, sem sobrescrita por testes antigos.
 
-::Valida as DLLs necessárias para geração do CIOT em produção
+::Valida as DLLs de runtime da Unimake.DFe (CIOT, AACBS e demais servicos)
 @ECHO ----------------------------------------------------------------------------------
-@ECHO Validando DLLs do gerador de CIOT em produção
+@ECHO Validando DLLs de runtime da Unimake.DFe
 @ECHO ----------------------------------------------------------------------------------
 
 Goto validarDllsCIOT
@@ -87,14 +95,31 @@ Goto validarDllsCIOT
    if not exist "%filesDir%\netstandard2.0\System.Text.Json.dll" goto erroDllsCIOT
    if not exist "%filesDir%\netstandard2.0\System.Threading.Tasks.Extensions.dll" goto erroDllsCIOT
    if not exist "%filesDir%\netstandard2.0\System.Net.Http.WinHttpHandler.dll" goto erroDllsCIOT
+   if not exist "%filesDir%\netstandard2.0\Unimake.Business.DFe.dll" goto erroDllsCIOT
+   if not exist "%filesDir%\netstandard2.0\Unimake.Utils.dll" goto erroDllsCIOT
+   if not exist "%filesDir%\netstandard2.0\Unimake.Cryptography.dll" goto erroDllsCIOT
+   if not exist "%filesDir%\netstandard2.0\Unimake.Extensions.dll" goto erroDllsCIOT
+   if not exist "%filesDir%\netstandard2.0\Newtonsoft.Json.dll" goto erroDllsCIOT
+   if not exist "%filesDir%\netstandard2.0\System.Security.Cryptography.Xml.dll" goto erroDllsCIOT
+   if not exist "%filesDir%\net472\Unimake.Security.Platform.dll" goto erroDllsCIOT
+   if not exist "%filesDir%\netstandard2.0\BouncyCastle.Cryptography.dll" goto erroDllsCIOT
+   if not exist "%filesDir%\netstandard2.0\Microsoft.Bcl.Cryptography.dll" goto erroDllsCIOT
+   if not exist "%filesDir%\netstandard2.0\Microsoft.CSharp.dll" goto erroDllsCIOT
+   if not exist "%filesDir%\netstandard2.0\System.Formats.Asn1.dll" goto erroDllsCIOT
+   if not exist "%filesDir%\netstandard2.0\System.IO.Pipelines.dll" goto erroDllsCIOT
+   if not exist "%filesDir%\netstandard2.0\System.Security.AccessControl.dll" goto erroDllsCIOT
+   if not exist "%filesDir%\netstandard2.0\System.Security.Cryptography.Cng.dll" goto erroDllsCIOT
+   if not exist "%filesDir%\netstandard2.0\System.Security.Cryptography.Pkcs.dll" goto erroDllsCIOT
+   if not exist "%filesDir%\netstandard2.0\System.Security.Principal.Windows.dll" goto erroDllsCIOT
    goto assinarDlls
 
 :erroDllsCIOT
    @ECHO ----------------------------------------------------------------------------------
-   @ECHO ERRO: DLLs necessárias para geração do CIOT em produção não foram encontradas.
+   @ECHO ERRO: DLLs de runtime da Unimake.DFe (CIOT, AACBS e demais servicos) não foram encontradas.
    @ECHO Verifique a compilação INTEROP_Release antes de gerar o setup.
    @ECHO ----------------------------------------------------------------------------------
    pause
+   POPD
    exit /B 1
 
 :assinarDlls
@@ -103,7 +128,7 @@ Goto validarDllsCIOT
 @ECHO ----------------------------------------------------------------------------------
 @ECHO Assinando executáveis e dlls
 @ECHO ----------------------------------------------------------------------------------
-copy %filesDir%\netstandard2.0 \\192.168.0.48\assinar\arquivos
+copy "%filesDir%\netstandard2.0" \\192.168.0.48\assinar\arquivos
 
 echo. > "%caminhoAssinar%\assinar.txt"
 
@@ -118,10 +143,10 @@ Goto loopAssinarStandard
 
 :copiarStandard
 
-   copy \\192.168.0.48\assinar\arquivos %filesDir%\netstandard2.0
+   copy \\192.168.0.48\assinar\arquivos "%filesDir%\netstandard2.0"
    del \\192.168.0.48\assinar\arquivos\*.dll
 
-   copy %filesDir%\net472 \\192.168.0.48\assinar\arquivos
+   copy "%filesDir%\net472" \\192.168.0.48\assinar\arquivos
    
    echo. > "%caminhoAssinar%\assinar.txt"
    
@@ -135,7 +160,7 @@ Goto loopAssinarStandard
    goto copiarNet472
    
 :copiarNet472   
-   copy \\192.168.0.48\assinar\arquivos %filesDir%\net472
+   copy \\192.168.0.48\assinar\arquivos "%filesDir%\net472"
    del \\192.168.0.48\assinar\arquivos\*.dll
 	
 	goto gerarSetup
@@ -147,12 +172,14 @@ Goto loopAssinarStandard
 
  if /i "%1"=="windev" goto windev
 
- CALL %istool% Unimake.DFe.iss
+ CALL %istool% /DDFeRoot="%dfeRepoDir%" /O"%setupOutputDir%" Unimake.DFe.iss
+ IF ERRORLEVEL 1 GOTO erroGeracao
  
  Goto gerarSetupFim
  
 :windev 
- CALL %istool% Unimake.DFe_For_WINDEV.iss
+ CALL %istool% /DDFeRoot="%dfeRepoDir%" /O"%setupOutputDir%" Unimake.DFe_For_WINDEV.iss
+ IF ERRORLEVEL 1 GOTO erroGeracao
  Goto gerarSetupFim
 
 :gerarSetupFim
@@ -171,7 +198,7 @@ Goto loopAssinarStandard
 @ECHO Assinando o instalador
 @ECHO ----------------------------------------------------------------------------------
 
-copy d:\projetos\instaladores\Install_Unimake.DFe.exe \\192.168.0.48\assinar\arquivos\Install_Unimake.DFe.exe
+copy "%setupOutputDir%\Install_Unimake.DFe.exe" \\192.168.0.48\assinar\arquivos\Install_Unimake.DFe.exe
 echo. > "%caminhoAssinar%\assinar.txt"
 
 :loopAssinarSetup
@@ -180,20 +207,25 @@ echo. > "%caminhoAssinar%\assinar.txt"
    if not exist "%caminhoAssinar%\assinado.txt" goto loopAssinarSetup
    del "%caminhoAssinar%\assinado.txt" /q
 
-   copy \\192.168.0.48\assinar\arquivos\Install_Unimake.DFe.exe d:\projetos\instaladores\Install_Unimake.DFe.exe
+   copy \\192.168.0.48\assinar\arquivos\Install_Unimake.DFe.exe "%setupOutputDir%\Install_Unimake.DFe.exe"
    del \\192.168.0.48\assinar\arquivos\Install_Unimake.DFe.exe
    
    if /i "%1"=="windev" goto fimWindev
    
-   python "c:\program files (x86)\s3cmd\s3cmd" put "D:\projetos\instaladores\Install_Unimake.DFe.exe" s3://unimakedownload/Install_Unimake.DFe.exe --acl-public
+   python "c:\program files (x86)\s3cmd\s3cmd" put "%setupOutputDir%\Install_Unimake.DFe.exe" s3://unimakedownload/Install_Unimake.DFe.exe --acl-public
    call sendftp.bat "Install_Unimake.DFe.exe"
   
    goto ok
    
 :fimWindev
- del d:\projetos\instaladores\Install_Unimake.DFe_for_windev.exe
- ren d:\projetos\instaladores\Install_Unimake.DFe.exe Install_Unimake.DFe_for_windev.exe
+ del "%setupOutputDir%\Install_Unimake.DFe_for_windev.exe"
+ ren "%setupOutputDir%\Install_Unimake.DFe.exe" Install_Unimake.DFe_for_windev.exe
  goto ok
 
 :ok
+ POPD
  exit /B 0
+:erroGeracao
+ ECHO ERRO: build ou compilacao do instalador falhou. Geracao interrompida antes da proxima etapa.
+ POPD
+ EXIT /B 1
