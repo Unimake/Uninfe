@@ -19,10 +19,10 @@ Este indice organiza a documentacao Markdown do UniNFe. As paginas devem ser cri
 
 ## Configuracao
 
-- [Configuracao](configuracao/)
-- [Telas de cadastros e configurações](configuracao/telas-cadastros-configuracoes.md)
+- [Tela Configurações](configuracao/telas-cadastros-configuracoes.md)
 - [Cadastro de Nova Empresa](configuracao/cadastro-nova-empresa.md)
-- [Configuração automática do UniNFe por arquivo](configuracao/configuracao-automatica-por-arquivo.md)
+- [Configuração automática pelo ERP em XML ou TXT](configuracao/configuracao-automatica-por-arquivo.md)
+- [Configuração da empresa para AACBS](servicos/aacbs/consulta-debitos-creditos.md#configuracao-da-empresa)
 - PENDENTE DE VALIDAÇÃO: criar `configuracao/configuracao-geral.md`
 - PENDENTE DE VALIDAÇÃO: criar `configuracao/empresas.md`
 - PENDENTE DE VALIDAÇÃO: criar `configuracao/certificado-digital.md`

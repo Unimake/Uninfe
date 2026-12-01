@@ -1,7 +1,9 @@
-# Configuracao
+# Configuração
 
-Pasta reservada para paginas sobre configuracoes gerais, empresas, certificados, ambientes, webservices e pastas de trabalho. Crie conteudo somente com base em evidencias do repositorio.
+Use a tela **Configurações** para ajustar as opções gerais do UniNFe e os dados de cada empresa. Use os arquivos de configuração automática quando o ERP precisar cadastrar, alterar ou excluir empresas ou ajustar opções gerais compatíveis.
 
-- [Telas de cadastros e configurações](telas-cadastros-configuracoes.md)
+- [Tela Configurações](telas-cadastros-configuracoes.md)
 - [Cadastro de Nova Empresa](cadastro-nova-empresa.md)
-- [Configuração automática do UniNFe por arquivo](configuracao-automatica-por-arquivo.md)
+- [Configuração automática pelo ERP em XML ou TXT](configuracao-automatica-por-arquivo.md)
+- [Configuração da empresa para AACBS](../servicos/aacbs/consulta-debitos-creditos.md#configuracao-da-empresa)
+- [Consultar informações do UniNFe pelo ERP](../servicos/uninfe/consulta-informacoes.md)

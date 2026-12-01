@@ -15,6 +15,8 @@ No menu principal, abra **Configurações > Empresas**, selecione a empresa e ab
 | ClientSecret | Informe o segredo do mesmo par de credenciais. O campo é mascarado e o UniNFe armazena o segredo protegido na máquina. |
 | Ambiente | Selecione **Produção Beta da Receita Federal**. O ambiente do AACBS é independente do ambiente fiscal principal da empresa. |
 
+Use a aba **AACBS** também para renovar o par de credenciais. Os pedidos de configuração automática `-alt-con.xml` e `-alt-con.txt` ignoram os campos AACBS e preservam a configuração da empresa já cadastrada. [Configuração automática pelo ERP](../../configuracao/configuracao-automatica-por-arquivo.md)
+
 Na aba **Pastas** da empresa, confira as pastas de envio, retorno e erro. Cada pedido usa a configuração da empresa dona da pasta de envio. Se a rede exigir proxy, a integração usa o proxy da configuração geral do UniNFe. [Tela Configurações](../../configuracao/telas-cadastros-configuracoes.md)
 
 A autenticação usa `ClientID` e `ClientSecret`. O UniNFe obtém e reutiliza o token automaticamente nas chamadas autenticadas. O ERP começa pela abertura de uma consulta. No download, a própria URL assinada autoriza o acesso ao arquivo no armazenamento.
