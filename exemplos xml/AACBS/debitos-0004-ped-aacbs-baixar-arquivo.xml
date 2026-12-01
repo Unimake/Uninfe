@@ -6,4 +6,11 @@
   <tiqueteSolicitacao>TÍQUETE-SINTÉTICO-DEBITOS-01</tiqueteSolicitacao>
   <!-- Substitua pela URL assinada devolvida pelo serviço de consulta de link. -->
   <urlAssinada>https://example.com/a%2Fb/debitos?teste=a%2Bb&amp;v=2</urlAssinada>
+  <!--
+    A tag urlAssinadaExpiraEm é opcional. Se vier no XML retConsultarLinkDownload
+    (*-ret-ped-aacbs-consultar-link-download.xml), recomenda-se copiar o mesmo valor
+    para este pedido de baixarArquivoRetorno.
+    Preencha e descomente a tag abaixo somente quando esse campo vier no retorno:
+    <urlAssinadaExpiraEm>VALOR_RECEBIDO_NO_RETORNO</urlAssinadaExpiraEm>
+  -->
 </baixarArquivoRetorno>
