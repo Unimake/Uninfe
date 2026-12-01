@@ -58,10 +58,20 @@ namespace NFe.Service.NFeABI
                         throw new InvalidOperationException("O serviço de recepção de eventos da NF-e ABI não retornou XML.");
                     }
 
-                    var info = recepcao.Result.InfEvento;
-                    if(info == null || info.CStat <= 0)
+                    InfRetEventoNFeABI info;
+                    try
                     {
-                        throw new InvalidOperationException("O retorno da recepção de eventos da NF-e ABI não contém um status válido.");
+                        info = recepcao.Result.InfEvento;
+                        if(info == null || info.CStat <= 0)
+                        {
+                            throw new InvalidOperationException("O retorno da recepção de eventos da NF-e ABI não contém um status válido.");
+                        }
+                    }
+                    catch(Exception)
+                    {
+                        Auxiliar.WriteLog("Retorno XML bruto da recepção de evento da NF-e ABI. Arquivo=" +
+                            Path.GetFileName(NomeArquivoXML) + Environment.NewLine + vStrXmlRetorno, false, forceLog: true);
+                        throw;
                     }
 
                     if(info.CStat == 135 || info.CStat == 136)
