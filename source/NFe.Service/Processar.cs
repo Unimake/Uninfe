@@ -18,6 +18,7 @@ using NFe.Service.BPe;
 using NFe.Settings;
 using NFe.Validate;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -2468,6 +2469,39 @@ namespace NFe.Service
             }
         }
 
+        internal static List<string> EnumerarArquivosParaLimpeza(string raiz, Func<string, FileAttributes> lerAtributos)
+        {
+            var arquivos = new List<string>();
+            var pendentes = new Stack<string>();
+            pendentes.Push(raiz);
+            while (pendentes.Count > 0)
+            {
+                var pasta = pendentes.Pop();
+                try
+                {
+                    // A regra autoriza a raiz configurada. Uma junção descoberta abaixo dela pode levar a outra árvore.
+                    if (pasta != raiz && (lerAtributos(pasta) & FileAttributes.ReparsePoint) != 0)
+                    {
+                        continue;
+                    }
+
+                    var arquivosDaPasta = Directory.GetFiles(pasta, "*.*", SearchOption.TopDirectoryOnly);
+                    var subpastas = Directory.GetDirectories(pasta, "*", SearchOption.TopDirectoryOnly);
+                    arquivos.AddRange(arquivosDaPasta);
+                    foreach (var subpasta in subpastas)
+                    {
+                        pendentes.Push(subpasta);
+                    }
+                }
+                catch (Exception ex) when (pasta != raiz && (ex is FileNotFoundException || ex is DirectoryNotFoundException))
+                {
+                    // A subpasta desapareceu depois de ser descoberta. As outras ainda podem ser percorridas.
+                }
+            }
+
+            return arquivos;
+        }
+
         private void Limpar(int empresa, string diretorio, string subdir, int diasLimpeza)
         {
             // danasa 27-2-2011
@@ -2493,8 +2527,7 @@ namespace NFe.Service
 
             try
             {
-                //recupera os arquivos da pasta temporario
-                var files = Directory.GetFiles(diretorio, "*.*", SearchOption.AllDirectories);
+                var files = EnumerarArquivosParaLimpeza(diretorio, File.GetAttributes);
                 var UltimaData = DateTime.Today.AddDays(-diasLimpeza);
                 var cadastros = Empresas.Configuracoes.ToArray();
 
