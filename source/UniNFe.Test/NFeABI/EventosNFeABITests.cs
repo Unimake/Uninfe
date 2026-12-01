@@ -76,6 +76,35 @@ namespace UniNFe.Test.NFeABI
             }
         }
 
+        [Fact]
+        public void DevolveAoErpRejeicao491ComSiglaDoOrgaoNoRetorno()
+        {
+            const string motivo = "O tpEvento informado invalido";
+            using(var contexto = new Contexto(NomePedido, Pedido()))
+            {
+                contexto.UsarCertificado();
+                TaskNFeABIEventos.ExecutarRecepcao = recepcao =>
+                {
+                    var retorno = new XmlDocument();
+                    retorno.LoadXml(@"<retEventoNFeABI xmlns=""http://www.portalfiscal.inf.br/nfeabi"" versao=""1.00"">
+                        <infEvento><tpAmb>2</tpAmb><verAplic>PR-v0.0.43</verAplic><cOrgao>PR</cOrgao>
+                        <cStat>491</cStat><xMotivo>O tpEvento informado invalido</xMotivo></infEvento></retEventoNFeABI>");
+                    recepcao.RetornoWSXML = retorno;
+                    recepcao.RetornoWSString = retorno.OuterXml;
+                };
+
+                Processar(contexto);
+
+                var retornoErp = Ler(Path.Combine(contexto.PastaRetorno, NomeRetorno)).DocumentElement["infEvento", Namespace];
+                Assert.Equal("PR", retornoErp["cOrgao", Namespace].InnerText);
+                Assert.Equal("491", retornoErp["cStat", Namespace].InnerText);
+                Assert.Equal(motivo, retornoErp["xMotivo", Namespace].InnerText);
+                Assert.False(File.Exists(Path.Combine(contexto.PastaRetorno, NomeErro)));
+                Assert.True(File.Exists(Path.Combine(contexto.Empresa.PastaXmlErro, NomePedido)));
+                Assert.False(File.Exists(contexto.Destino(NomeProcessado)));
+            }
+        }
+
         [Theory]
         [InlineData(135, 2, ProtocoloEvento, "não corresponde ao evento")]
         [InlineData(135, 1, null, "está incompleto")]
@@ -96,8 +125,10 @@ namespace UniNFe.Test.NFeABI
             }
         }
 
-        [Fact]
-        public void GravaXmlBrutoNoLogQuandoOrgaoDoRetornoNaoENumerico()
+        [Theory]
+        [InlineData("XX")]
+        [InlineData("SP, PR")]
+        public void GravaXmlBrutoNoLogQuandoOrgaoDoRetornoNaoEReconhecido(string codigoOrgao)
         {
             using(var contexto = new Contexto(NomePedido, Pedido()))
             {
@@ -106,7 +137,7 @@ namespace UniNFe.Test.NFeABI
                 TaskNFeABIEventos.ExecutarRecepcao = recepcao =>
                 {
                     Responder(recepcao, 573);
-                    recepcao.RetornoWSXML.DocumentElement["infEvento", Namespace]["cOrgao", Namespace].InnerText = "PR";
+                    recepcao.RetornoWSXML.DocumentElement["infEvento", Namespace]["cOrgao", Namespace].InnerText = codigoOrgao;
                     retornoBruto = recepcao.RetornoWSXML.OuterXml;
                     recepcao.RetornoWSString = retornoBruto;
                 };
