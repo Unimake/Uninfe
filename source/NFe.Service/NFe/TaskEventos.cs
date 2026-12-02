@@ -595,7 +595,14 @@ namespace NFe.Service
                             break;
 
                         case "dhevento":
-                            this.dadosEnvEvento.eventos[this.dadosEnvEvento.eventos.Count - 1].dhEvento = dados[1].Trim();
+                            var dataHoraEvento = dados[1].Trim();
+                            if (dados.Length > 2 && !string.IsNullOrWhiteSpace(dados[2]) &&
+                                DateTime.TryParseExact(dataHoraEvento, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+                                    System.Globalization.DateTimeStyles.None, out _))
+                            {
+                                dataHoraEvento += "T" + dados[2].Trim();
+                            }
+                            this.dadosEnvEvento.eventos[this.dadosEnvEvento.eventos.Count - 1].dhEvento = dataHoraEvento;
                             break;
 
                         case "tpevento":
@@ -949,11 +956,7 @@ namespace NFe.Service
                         evento.cOrgao = Convert.ToInt32(evento.chNFe.Substring(0, 2));
                     }
 
-                    if (evento.tpEmis == 0 && (tpe != ConvertTxt.tpEventos.tpEvConciliacaoFinanceiraNFe && tpe != ConvertTxt.tpEventos.tpEvCancelamentoConciliacaoFinanceiraNFe))
-                    {
-                        evento.tpEmis = Convert.ToInt32(evento.chNFe.Substring(34, 1));
-                    }
-
+                    // O processamento do XML recupera o tipo de emissão pela chave quando o TXT não informa tpEmis.
                     if (string.IsNullOrEmpty(evento.Id))
                     {
                         evento.Id = TpcnResources.ID.ToString() + evento.tpEvento + evento.chNFe + evento.nSeqEvento.ToString("00");
