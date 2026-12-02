@@ -3,4 +3,5 @@
 	<NSU>1</NSU>
 	<tipoNSU>DISTRIBUICAO</tipoNSU>
 	<lote>false</lote>
+	<cnpjConsulta>12345678901234</cnpjConsulta>
 </distribuicaoNFSe>
