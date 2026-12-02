@@ -88,7 +88,6 @@ Goto validarDllsCIOT
    if not exist "%filesDir%\netstandard2.0\Microsoft.Bcl.AsyncInterfaces.dll" goto erroDllsCIOT
    if not exist "%filesDir%\netstandard2.0\System.Buffers.dll" goto erroDllsCIOT
    if not exist "%filesDir%\netstandard2.0\System.Memory.dll" goto erroDllsCIOT
-   if not exist "%filesDir%\netstandard2.0\System.Net.Http.Json.dll" goto erroDllsCIOT
    if not exist "%filesDir%\netstandard2.0\System.Numerics.Vectors.dll" goto erroDllsCIOT
    if not exist "%filesDir%\netstandard2.0\System.Runtime.CompilerServices.Unsafe.dll" goto erroDllsCIOT
    if not exist "%filesDir%\netstandard2.0\System.Text.Encodings.Web.dll" goto erroDllsCIOT
@@ -106,7 +105,6 @@ Goto validarDllsCIOT
    if not exist "%filesDir%\netstandard2.0\Microsoft.Bcl.Cryptography.dll" goto erroDllsCIOT
    if not exist "%filesDir%\netstandard2.0\Microsoft.CSharp.dll" goto erroDllsCIOT
    if not exist "%filesDir%\netstandard2.0\System.Formats.Asn1.dll" goto erroDllsCIOT
-   if not exist "%filesDir%\netstandard2.0\System.IO.Pipelines.dll" goto erroDllsCIOT
    if not exist "%filesDir%\netstandard2.0\System.Security.AccessControl.dll" goto erroDllsCIOT
    if not exist "%filesDir%\netstandard2.0\System.Security.Cryptography.Cng.dll" goto erroDllsCIOT
    if not exist "%filesDir%\netstandard2.0\System.Security.Cryptography.Pkcs.dll" goto erroDllsCIOT
