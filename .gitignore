@@ -434,6 +434,12 @@ FodyWeavers.xsd
 **/Erro/AACBS/
 *-ret-ped-aacbs-*.err
 
+# Retornos de NFS-e copiados para diagnóstico na raiz do repositório
+/*-ret-loterps.xml
+/*-ret-loterps.err
+/*-ret-loterps.ftp
+/*-procnfse.xml
+
 # Diretórios temporários de validação e revisão
 /.tmp-validacao-*/
 /.tmp-revisao-*/
