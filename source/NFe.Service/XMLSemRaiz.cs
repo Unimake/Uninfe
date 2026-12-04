@@ -116,8 +116,9 @@ namespace NFe.Service
             return informacoes;
         }
 
-        internal static bool Confirmar(Stream arquivo)
+        internal static bool Confirmar(Stream arquivo, out string impedimento)
         {
+            impedimento = null;
             // Um fragmento bem formado permite reconhecer o fim sem raiz sem depender do idioma da exceção.
             var ajustes = new XmlReaderSettings { ConformanceLevel = ConformanceLevel.Fragment, DtdProcessing = DtdProcessing.Prohibit };
             try
@@ -134,6 +135,9 @@ namespace NFe.Service
                             case XmlNodeType.ProcessingInstruction:
                                 continue;
                             default:
+                                impedimento = leitor.NodeType == XmlNodeType.Element
+                                    ? "A segunda leitura encontrou um elemento XML."
+                                    : "A segunda leitura encontrou conteúdo fora dos tipos permitidos para um XML sem raiz.\r\nTipoNoXML|" + leitor.NodeType;
                                 return false;
                         }
                     }
@@ -141,8 +145,11 @@ namespace NFe.Service
 
                 return true;
             }
-            catch (XmlException)
+            catch (XmlException ex)
             {
+                impedimento = "O leitor recusou o XML na segunda leitura, antes de confirmar que está sem raiz.\r\n" +
+                    "MensagemConfirmacaoXML|" + ex.Message + "\r\nLinhaConfirmacaoXML|" + ex.LineNumber +
+                    "\r\nPosicaoConfirmacaoXML|" + ex.LinePosition;
                 return false;
             }
         }
@@ -208,8 +215,20 @@ namespace NFe.Service
 
             internal bool TemIdentidade => IdAlto != 0 || IdBaixo != 0;
 
-            internal bool PodeMover => TotalVinculos == 1 && TemIdentidade &&
-                (Atributos & (FileAttributes.Directory | FileAttributes.ReparsePoint)) == 0;
+            internal string ObterImpedimentoDeMovimentacao()
+            {
+                if ((Atributos & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0)
+                {
+                    return "O caminho aponta para um diretório ou ponto de reanálise.\r\nAtributosEntrada|" + Atributos;
+                }
+
+                if (!TemIdentidade)
+                {
+                    return "O sistema de arquivos não forneceu uma identidade válida para confirmar que é o mesmo arquivo.";
+                }
+
+                return TotalVinculos == 1 ? null : "A quantidade de vínculos do arquivo é diferente de um.\r\nVinculosEntrada|" + TotalVinculos;
+            }
 
             internal bool MesmaIdentidade(Arquivo outro) => Volume == outro.Volume && IdAlto == outro.IdAlto && IdBaixo == outro.IdBaixo;
 

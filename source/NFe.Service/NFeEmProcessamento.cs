@@ -143,9 +143,20 @@ namespace NFe.Service
                             catch (Exception ex)
                             {
                                 var nomeRetorno = Path.GetFileNameWithoutExtension(file) + ".err";
-                                string recuperacao = null;
-                                var publicarRetorno = xmlCarregado || !(ex is XmlException) ||
-                                    !TratarArquivoSemRaiz(empresa, fluxo, fi, observacaoAnterior, observacaoAtual, out recuperacao);
+                                string recuperacao;
+                                var publicarRetorno = true;
+                                if (xmlCarregado)
+                                {
+                                    recuperacao = "Recuperação automática não aplicada. A falha ocorreu após o carregamento do XML.";
+                                }
+                                else if (!(ex is XmlException))
+                                {
+                                    recuperacao = "Recuperação automática não aplicada. A leitura falhou com uma exceção diferente de XmlException.";
+                                }
+                                else
+                                {
+                                    publicarRetorno = !TratarArquivoSemRaiz(empresa, fluxo, fi, observacaoAnterior, observacaoAtual, out recuperacao);
+                                }
                                 try
                                 {
                                     // grava o arquivo com extensao .ERR
@@ -186,16 +197,28 @@ namespace NFe.Service
             out string recuperacao)
         {
             recuperacao = null;
+            var etapa = "abertura exclusiva do XML de entrada";
             try
             {
                 using (var entrada = XMLSemRaiz.AbrirParaConferencia(arquivo.FullName))
                 {
+                    etapa = "identificação do arquivo de entrada";
                     var estado = XMLSemRaiz.Identificar(entrada);
-                    if (!estado.PodeMover || !XMLSemRaiz.Confirmar(entrada))
+                    var impedimento = estado.ObterImpedimentoDeMovimentacao();
+                    if (impedimento != null)
                     {
+                        recuperacao = "Arquivo não movido. " + impedimento;
                         return false;
                     }
 
+                    etapa = "confirmação do XML sem elemento raiz";
+                    if (!XMLSemRaiz.Confirmar(entrada, out impedimento))
+                    {
+                        recuperacao = "Arquivo não movido. " + impedimento;
+                        return false;
+                    }
+
+                    etapa = "identificação da origem e das pastas monitoradas";
                     using (var diretorioOrigem = XMLSemRaiz.AbrirDiretorio(XMLSemRaiz.DiretorioDoArquivo(entrada)))
                     {
                         var origem = XMLSemRaiz.IdentificarDiretorio(diretorioOrigem);
@@ -228,6 +251,7 @@ namespace NFe.Service
                             return false;
                         }
 
+                        etapa = "identificação da pasta de XMLs com erro";
                         using (var diretorioDestino = XMLSemRaiz.AbrirDiretorio(pastaErro))
                         {
                             var destino = XMLSemRaiz.IdentificarDiretorio(diretorioDestino);
@@ -246,12 +270,14 @@ namespace NFe.Service
                                 }
                             }
 
+                            etapa = "verificação das pastas EmProcessamento das empresas";
                             recuperacao = ObterConflitoEmProcessamento(cadastros, empresa, origem, destino);
                             if (recuperacao != null)
                             {
                                 return false;
                             }
 
+                            etapa = "verificação das regras de limpeza do destino";
                             var pastaConfirmada = XMLSemRaiz.ObterCaminhoFinal(diretorioDestino);
                             var limpeza = ObterRegraDeLimpezaQueAbrangeDestino(cadastros, empresa, destino, pastaErro, pastaConfirmada);
                             if (limpeza != null)
@@ -265,6 +291,7 @@ namespace NFe.Service
                             var confirmado = observacaoAnterior != null && observacaoAnterior.TryGetValue(arquivo.FullName, out var anterior) &&
                                 estado.MesmoArquivo(anterior);
                             string arquivoMovido;
+                            etapa = "verificação do controle de fluxo fiscal";
                             lock (Smf.Fluxo)
                             using (var controle = fluxo.AbrirControleParaRecuperacao())
                             {
@@ -274,6 +301,7 @@ namespace NFe.Service
                                     return false;
                                 }
 
+                                etapa = "movimentação para a pasta de XMLs com erro";
                                 arquivoMovido = confirmado ? XMLSemRaiz.MoverParaErro(entrada, pastaConfirmada, pastaErro, arquivo.Name) : null;
                             }
 
@@ -295,7 +323,7 @@ namespace NFe.Service
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is XmlException ||
                 ex is System.ComponentModel.Win32Exception || ex is ArgumentException || ex is NotSupportedException)
             {
-                recuperacao = "Movimentação segura não confirmada.\r\nExcecaoRecuperacao|" + ex;
+                recuperacao = "Movimentação segura não confirmada.\r\nEtapaRecuperacao|" + etapa + "\r\nExcecaoRecuperacao|" + ex;
                 return false;
             }
         }
@@ -410,7 +438,7 @@ namespace NFe.Service
                     "\r\nNomeRetornoPrevisto|" + nomeRetorno +
                     "\r\n" + metadados +
                     "\r\nExcecaoCompleta|" + excecao +
-                    (recuperacao == null ? string.Empty : "\r\nRecuperacao|" + recuperacao),
+                    "\r\nRecuperacao|" + recuperacao,
                     false, true, empresa.CNPJ + "_" + empresa.Servico, limiteGravacaoMs: 250);
             }
             catch
