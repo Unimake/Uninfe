@@ -24,8 +24,13 @@ namespace UniNFe.Test.Abstractions
         #region Protected Constructors
 
         protected TaskTestContextBase(string nomeArquivoEnvio, string xmlEnvio)
+            : this(nomeArquivoEnvio, xmlEnvio, Path.Combine(Path.GetTempPath(), "UniNFe.Test", Guid.NewGuid().ToString("N")))
         {
-            PastaTemporaria = Path.Combine(Path.GetTempPath(), "UniNFe.Test", Guid.NewGuid().ToString("N"));
+        }
+
+        protected TaskTestContextBase(string nomeArquivoEnvio, string xmlEnvio, string pastaTemporaria)
+        {
+            PastaTemporaria = pastaTemporaria;
             PastaRetorno = Path.Combine(PastaTemporaria, "retorno");
             Directory.CreateDirectory(PastaRetorno);
 
