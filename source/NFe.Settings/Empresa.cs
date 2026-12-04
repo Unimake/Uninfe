@@ -1786,7 +1786,8 @@ namespace NFe.Settings
                     }
                     catch (Exception ex)
                     {
-                        Auxiliar.WriteLog("Ocorreu um erro ao tentar conectar no FTP: " + ex.Message, false);
+                        Auxiliar.WriteLog($"Falha ao enviar o arquivo por FTP. ArquivoLocal={fileName}, PastaFTP={folderName}, " +
+                            $"TipoExcecao={ex.GetType().FullName}, Erro={ex.Message}", false);
                         ///
                         /// gravado o log de ftp aqui, pq o 'chamador' nao o trataria
                         /// 

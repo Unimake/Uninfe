@@ -1277,28 +1277,32 @@ namespace NFe.Service
         /// Autor: Wandrey Mundin Ferreira
         /// Data: 25/11/2010
         /// </remarks>
-        public void XmlRetorno(string finalArqEnvio, string finalArqRetorno, string conteudoXMLRetorno, string pastaGravar, string nomeXMLDadosMsg)
+        public void XmlRetorno(string finalArqEnvio, string finalArqRetorno, string conteudoXMLRetorno, string pastaGravar, string nomeXMLDadosMsg) =>
+            XmlRetorno(finalArqEnvio, finalArqRetorno, conteudoXMLRetorno, pastaGravar, nomeXMLDadosMsg, null);
+
+        internal void XmlRetorno(string finalArqEnvio, string finalArqRetorno, string conteudoXMLRetorno, string pastaGravar, string nomeXMLDadosMsg,
+            Action<string> aposPublicarRetorno)
         {
             var emp = Empresas.FindEmpresaByThread();
+            var arqXMLRetorno = pastaGravar + "\\" +
+                Functions.ExtrairNomeArq(nomeXMLDadosMsg, finalArqEnvio) +
+                finalArqRetorno;
+
+            File.WriteAllText(arqXMLRetorno, conteudoXMLRetorno);
+
             try
             {
-                //Gravar o arquivo XML de retorno
-                var arqXMLRetorno = pastaGravar + "\\" +
-                    Functions.ExtrairNomeArq(nomeXMLDadosMsg, finalArqEnvio) +
-                    finalArqRetorno;
-
-                File.WriteAllText(arqXMLRetorno, conteudoXMLRetorno);
-
-                //gravar o conteudo no FTP
                 XmlParaFTP(emp, arqXMLRetorno);
 
-                //Gravar o XML de retorno também no formato TXT
                 if (Empresas.Configuracoes[emp].GravarRetornoTXTNFe)
                 {
                     TXTRetorno(finalArqEnvio, finalArqRetorno, conteudoXMLRetorno);
                 }
             }
-            finally { }
+            finally
+            {
+                aposPublicarRetorno?.Invoke(arqXMLRetorno);
+            }
         }
 
         #endregion XmlRetorno()
@@ -4622,7 +4626,16 @@ namespace NFe.Service
             var vFolder = "";
             ///
             /// exclui o arquivo de erro de FTP
-            Functions.DeletarArquivo(Path.Combine(Empresas.Configuracoes[emp].PastaXmlRetorno, Path.GetFileName(Path.ChangeExtension(vNomeDoArquivo, ".ftp"))));
+            var arquivoErroFtp = Path.Combine(Empresas.Configuracoes[emp].PastaXmlRetorno, Path.GetFileName(Path.ChangeExtension(vNomeDoArquivo, ".ftp")));
+            try
+            {
+                Functions.DeletarArquivo(arquivoErroFtp);
+            }
+            catch (Exception ex)
+            {
+                Auxiliar.WriteLogComEsperaLimitada($"Falha ao remover o arquivo de erro do FTP. ArquivoLocal={vNomeDoArquivo}, ArquivoErroFTP={arquivoErroFtp}.\r\nExcecaoCompleta|{ex}");
+                throw;
+            }
             ///
             /// o arquivo é Autorizado ou Denegado?
             if (vNomeDoArquivo.Contains(PastaEnviados.Autorizados.ToString()) ||
@@ -4676,6 +4689,7 @@ namespace NFe.Service
                     {
                         ///
                         /// grava um arquivo de erro com extensao "FTP" para diferenciar dos arquivos de erro
+                        Auxiliar.WriteLogComEsperaLimitada($"Falha ao iniciar o envio por FTP. ArquivoLocal={vNomeDoArquivo}, PastaFTP={vFolder}.\r\nExcecaoCompleta|{ex}");
                         oAux.GravarArqErroERP(Path.ChangeExtension(vNomeDoArquivo, ".ftp"), ex.Message);
                     }
                 }
