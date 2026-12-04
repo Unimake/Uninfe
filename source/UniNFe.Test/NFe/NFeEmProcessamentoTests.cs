@@ -88,11 +88,13 @@ namespace UniNFe.Test.Autorizacao
         }
 
         [Theory]
-        [InlineData("<DocumentosNFe><Documento ChaveNFe=\"NFe11111111111111111111111111111111111111111111\"><ArqNFe>NOTA-NFE.XML</ArqNFe></Documento></DocumentosNFe>", "")]
-        [InlineData("<DocumentosNFe", "")]
-        [InlineData(null, "")]
-        [InlineData("<DocumentosNFe/>", "<NFe><infNFe>")]
-        public void MantemArquivoEEmiteRetornoQuandoNaoHaConfirmacaoSegura(string controle, string conteudo)
+        [InlineData("<DocumentosNFe><Documento ChaveNFe=\"NFe11111111111111111111111111111111111111111111\"><ArqNFe>NOTA-NFE.XML</ArqNFe></Documento></DocumentosNFe>", "", "Recuperacao|Arquivo vinculado ao fluxo fiscal")]
+        [InlineData("<DocumentosNFe", "", "EtapaRecuperacao|verificação do controle de fluxo fiscal")]
+        [InlineData(null, "", "EtapaRecuperacao|verificação do controle de fluxo fiscal")]
+        [InlineData("<DocumentosNFe/>", "<NFe><infNFe>", "A segunda leitura encontrou um elemento XML.")]
+        [InlineData("<DocumentosNFe/>", "<!-- comentário interrompido", "LinhaConfirmacaoXML|1")]
+        [InlineData("<DocumentosNFe/>", "<![CDATA[trecho sem raiz]]>", "TipoNoXML|CDATA")]
+        public void MantemArquivoEEmiteRetornoQuandoNaoHaConfirmacaoSegura(string controle, string conteudo, string motivoEsperado)
         {
             using (var contexto = new NFeRecepcaoTestContext(quantidade: 0))
             {
@@ -109,7 +111,21 @@ namespace UniNFe.Test.Autorizacao
                 Assert.True(File.Exists(entrada));
                 Assert.Empty(Directory.GetFiles(contexto.Empresa.PastaXmlErro));
                 Assert.NotEmpty(File.ReadAllText(Path.Combine(contexto.PastaRetorno, "nota-nfe.err")));
+                File.Delete(entrada);
+                Assert.Contains(motivoEsperado, contexto.LerLogs());
             }
+        }
+
+        [Theory]
+        [InlineData(FileAttributes.ReparsePoint, 1, 1, "AtributosEntrada|ReparsePoint")]
+        [InlineData(FileAttributes.Normal, 1, 0, "identidade válida")]
+        [InlineData(FileAttributes.Normal, 0, 1, "VinculosEntrada|0")]
+        [InlineData(FileAttributes.Normal, 2, 1, "VinculosEntrada|2")]
+        public void IdentidadeDoArquivoInformaOMotivoParaImpedirMovimentacao(FileAttributes atributos, uint vinculos, uint id, string motivo)
+        {
+            var arquivo = new XMLSemRaiz.Arquivo { Atributos = atributos, TotalVinculos = vinculos, IdBaixo = id };
+
+            Assert.Contains(motivo, arquivo.ObterImpedimentoDeMovimentacao());
         }
 
         [Fact]
@@ -458,7 +474,7 @@ namespace UniNFe.Test.Autorizacao
 
                 Assert.True(File.Exists(entrada));
                 Assert.True(File.Exists(Path.Combine(contexto.PastaRetorno, "nota-nfe.err")));
-                Assert.Contains("Movimentação segura não confirmada", contexto.LerLogs());
+                Assert.Contains("EtapaRecuperacao|identificação da pasta de XMLs com erro", contexto.LerLogs());
             }
         }
 
