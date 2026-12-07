@@ -32,6 +32,7 @@ Escolha um modo antes de editar:
 - `MODO_DOCUMENTAR_TELA`: documentar uma tela/formulario especifico.
 - `MODO_DOCUMENTAR_CONFIGURACAO`: documentar uma configuracao especifica.
 - `MODO_DOCUMENTAR_INTEGRACAO_ARQUIVOS`: documentar integracao por troca de arquivos.
+- `MODO_DOCUMENTAR_LAYOUT_TXT_NFE`: criar ou atualizar a referência detalhada dos segmentos TXT de NF-e/NFC-e mantida a partir da DLL Unimake.DFe.
 - `MODO_DOCUMENTAR_SERVICO`: documentar um servico especifico, como NFe, NFCe, CTe, MDFe, NFCom, NF3e, BPe, CIOT, GNRE ou outro encontrado no codigo.
 - `MODO_DOCUMENTAR_FAQ`: criar ou atualizar perguntas frequentes com perguntas e respostas fornecidas pelo usuario, refinando a redacao e validando no repositorio quando a resposta depender de comportamento tecnico.
 - `MODO_DOCUMENTAR_ERROS_SOLUCOES`: criar ou atualizar a seção separada de erros e soluções, preservando mensagens reconhecíveis, explicando causas prováveis e oferecendo procedimentos seguros e verificáveis de diagnóstico e correção.
@@ -82,6 +83,14 @@ Quando houver manuais sobre a Reforma Tributária, mantenha-os em `docs/referenc
 - `reforma-tributaria-nfse.md`, exibido como `Reforma Tributária - NFSe`.
 
 O visualizador cria automaticamente as opções dentro da categoria `referencias` a partir dos arquivos Markdown. Para novos materiais, preserve o prefixo `reforma-tributaria-`, use um título visível no formato `Reforma Tributária - <assunto>`, atualize `docs/referencias/README.md`, `docs/index.md` e `docs/_catalogo-documentacao.md`, e regenere o índice do visualizador.
+
+### Referência detalhada do TXT de NF-e/NFC-e
+
+Quando o usuário pedir para criar, recriar, atualizar ou explicar **cada bloco/campo do TXT de NF-e/NFC-e ligado ao XML**, use `MODO_DOCUMENTAR_LAYOUT_TXT_NFE`. Não peça novamente o caminho nem use o conversor legado do UniNFe como fonte. A referência pública fica em `docs/servicos/nfe/layout-txt/README.md` e nas quatro páginas numeradas da mesma pasta. A página `docs/servicos/nfe/conversao-txt-para-xml.md` continua explicando o fluxo operacional e deve apontar para a referência detalhada.
+
+A fonte do layout e da ordem dos pipes é `C:\projetos\github\Unimake.DFe\source\.NET Standard\Unimake.Business.DFe\Xml\NFe\Txt\NFeTxtLayoutCatalog.cs`. As descrições técnicas vêm dos XSDs `leiauteNFe_v4.00.xsd` e `DFeTiposBasicos_v1.00.xsd` incorporados à DLL, complementados pelo MOC/NT oficial. A geração mecânica das quatro páginas deve ser feita **no repositório da DLL** com `scripts/Generate-NFeTxtDeveloperGuide.ps1 -OutputDirectory 'C:\projetos\github\UniNFe\docs\servicos\nfe\layout-txt'`. Execute depois o mesmo comando com `-Check`, confira variantes, grupos e campos auxiliares e revise manualmente descrições ambíguas no contexto do XML. Se o catálogo mudar e o gerador apontar uma quantidade diferente, atualize o gerador após conferir o diff; nunca publique cobertura parcial.
+
+Mantenha `README.md` como guia de navegação e de interpretação; o gerador não o substitui. Ao atualizar as páginas, confira os links em `docs/servicos/nfe/README.md`, `docs/index.md` e o registro em `docs/_catalogo-documentacao.md`. Regenere o viewer com `node viewer/build-docs-index.js` a partir de `docs`. Não altere a DLL, o catálogo ou o conversor legado apenas para ajustar a documentação.
 
 ### Recursos para desenvolvedores
 
