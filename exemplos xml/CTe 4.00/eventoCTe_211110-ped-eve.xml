@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dados e alíquotas sintéticos. Use o CT-e autorizado e os dados da operação efetiva. -->
+<eventoCTe xmlns="http://www.portalfiscal.inf.br/cte" versao="4.00">
+	<infEvento Id="ID21111043270188888888888888570010000000431100000436001">
+		<cOrgao>43</cOrgao>
+		<tpAmb>2</tpAmb>
+		<CNPJ>77777777777777</CNPJ>
+		<chCTe>43270188888888888888570010000000431100000436</chCTe>
+		<dhEvento>2027-01-15T10:00:00-03:00</dhEvento>
+		<tpEvento>211110</tpEvento>
+		<nSeqEvento>1</nSeqEvento>
+		<detEvento versaoEvento="4.00">
+			<evApropriaCredPres>
+				<descEvento>Apropriacao Credito Presumido</descEvento>
+				<vBCCredPres>1500.00</vBCCredPres>
+				<cCredPres>02</cCredPres>
+				<gIBSCredPres>
+					<pCredPres>1.2000</pCredPres>
+					<vCredPres>18.00</vCredPres>
+				</gIBSCredPres>
+				<gCBSCredPres>
+					<pCredPres>2.5000</pCredPres>
+					<vCredPres>37.50</vCredPres>
+				</gCBSCredPres>
+				<xDecPag>Declaro, para fins de apropriação do crédito presumido solicitado, relativo à operação registrada no documento fiscal eletrônico a que se refere este evento: I – já ter efetuado o pagamento integral do valor da prestação do serviço ao transportador, nos termos do art. 126, § 5º, II, da Lei Complementar nº 214, de 16 de janeiro de 2025; II – estar ciente de que a prestação de declaração falsa sujeita-me às penalidades administrativas e sanções penais previstas na legislação, sem prejuízo do estorno do crédito indevidamente apropriado com os acréscimos legais.</xDecPag>
+			</evApropriaCredPres>
+		</detEvento>
+	</infEvento>
+</eventoCTe>

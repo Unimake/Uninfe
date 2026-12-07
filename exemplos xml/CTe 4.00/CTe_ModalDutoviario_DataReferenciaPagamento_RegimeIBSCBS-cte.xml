@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exemplo com dados sintéticos. Substitua os dados pela operação real antes de assinar e transmitir. -->
+<CTe xmlns="http://www.portalfiscal.inf.br/cte">
+	<infCte versao="4.00" Id="CTe43261299999999999999570010000000421100000429">
+		<ide>
+			<cUF>43</cUF>
+			<cCT>10000042</cCT>
+			<CFOP>5353</CFOP>
+			<natOp>PRESTACAO DE SERVICO DE TRANSPORTE</natOp>
+			<mod>57</mod>
+			<serie>1</serie>
+			<nCT>42</nCT>
+			<dhEmi>2026-12-15T10:00:00-03:00</dhEmi>
+			<tpImp>1</tpImp>
+			<tpEmis>1</tpEmis>
+			<cDV>9</cDV>
+			<tpAmb>2</tpAmb>
+			<tpCTe>0</tpCTe>
+			<procEmi>0</procEmi>
+			<verProc>EXEMPLO 1.0</verProc>
+			<cMunEnv>4314902</cMunEnv>
+			<xMunEnv>PORTO ALEGRE</xMunEnv>
+			<UFEnv>RS</UFEnv>
+			<modal>05</modal>
+			<tpServ>0</tpServ>
+			<cMunIni>4314902</cMunIni>
+			<xMunIni>PORTO ALEGRE</xMunIni>
+			<UFIni>RS</UFIni>
+			<cMunFim>4304606</cMunFim>
+			<xMunFim>CANOAS</xMunFim>
+			<UFFim>RS</UFFim>
+			<retira>0</retira>
+			<indIEToma>9</indIEToma>
+			<toma3>
+				<toma>0</toma>
+			</toma3>
+		</ide>
+		<emit>
+			<CNPJ>99999999999999</CNPJ>
+			<IE>0000000000</IE>
+			<xNome>TRANSPORTADORA TESTE</xNome>
+			<enderEmit>
+				<xLgr>RUA EXEMPLO</xLgr>
+				<nro>100</nro>
+				<xBairro>CENTRO</xBairro>
+				<cMun>4314902</cMun>
+				<xMun>PORTO ALEGRE</xMun>
+				<CEP>90000000</CEP>
+				<UF>RS</UF>
+			</enderEmit>
+			<CRT>1</CRT>
+			<tpRegimeIBSCBS>1</tpRegimeIBSCBS>
+		</emit>
+		<rem>
+			<CNPJ>00000000000000</CNPJ>
+			<xNome>REMETENTE TESTE</xNome>
+			<enderReme>
+				<xLgr>RUA EXEMPLO</xLgr>
+				<nro>200</nro>
+				<xBairro>CENTRO</xBairro>
+				<cMun>4314902</cMun>
+				<xMun>PORTO ALEGRE</xMun>
+				<CEP>90000000</CEP>
+				<UF>RS</UF>
+				<cPais>1058</cPais>
+				<xPais>BRASIL</xPais>
+			</enderReme>
+			<email>remetente@example.com</email>
+		</rem>
+		<dest>
+			<CNPJ>77777777777777</CNPJ>
+			<xNome>DESTINATARIO TESTE</xNome>
+			<enderDest>
+				<xLgr>RUA EXEMPLO</xLgr>
+				<nro>300</nro>
+				<xBairro>CENTRO</xBairro>
+				<cMun>4304606</cMun>
+				<xMun>CANOAS</xMun>
+				<CEP>92000000</CEP>
+				<UF>RS</UF>
+				<cPais>1058</cPais>
+				<xPais>BRASIL</xPais>
+			</enderDest>
+			<email>destinatario@example.com</email>
+		</dest>
+		<vPrest>
+			<vTPrest>1250.00</vTPrest>
+			<vTPrestLiq>1250.00</vTPrestLiq>
+			<vRec>1250.00</vRec>
+		</vPrest>
+		<imp>
+			<ICMS>
+				<ICMSSN>
+					<CST>90</CST>
+					<indSN>1</indSN>
+				</ICMSSN>
+			</ICMS>
+			<IBSCBS>
+				<CST>000</CST>
+				<cClassTrib>000001</cClassTrib>
+				<gIBSCBS>
+					<vBC>1250.00</vBC>
+					<gIBSUF>
+						<pIBSUF>0.1000</pIBSUF>
+						<vIBSUF>1.25</vIBSUF>
+					</gIBSUF>
+					<gIBSMun>
+						<pIBSMun>0.0000</pIBSMun>
+						<vIBSMun>0.00</vIBSMun>
+					</gIBSMun>
+					<vIBS>1.25</vIBS>
+					<gCBS>
+						<pCBS>0.9000</pCBS>
+						<vCBS>11.25</vCBS>
+					</gCBS>
+				</gIBSCBS>
+			</IBSCBS>
+			<vTotDFe>1250.00</vTotDFe>
+		</imp>
+		<infCTeNorm>
+			<infCarga>
+				<proPred>GAS NATURAL</proPred>
+				<infQ>
+					<cUnid>00</cUnid>
+					<tpMed>VOLUME</tpMed>
+					<qCarga>2500.0000</qCarga>
+				</infQ>
+			</infCarga>
+			<infModal versaoModal="4.00">
+				<duto>
+					<vTar>0.500000</vTar>
+					<dIni>2026-12-14</dIni>
+					<dFim>2026-12-15</dFim>
+					<dRefPgto>2026-12-20</dRefPgto>
+					<classDuto>1</classDuto>
+					<tpContratacao>0</tpContratacao>
+					<codPontoEntrada>ENTRADA01</codPontoEntrada>
+					<codPontoSaida>SAIDA01</codPontoSaida>
+					<nContrato>TESTE0001</nContrato>
+				</duto>
+			</infModal>
+		</infCTeNorm>
+		<infRespTec>
+			<CNPJ>66666666666666</CNPJ>
+			<xContato>SUPORTE TESTE</xContato>
+			<email>suporte+cte@fiscal.example.com</email>
+			<fone>5130000000</fone>
+		</infRespTec>
+	</infCte>
+</CTe>

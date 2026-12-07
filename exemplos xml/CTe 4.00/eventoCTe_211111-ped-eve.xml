@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dados e protocolos sintéticos. Substitua pelos retornos de autorização da operação efetiva. -->
+<eventoCTe xmlns="http://www.portalfiscal.inf.br/cte" versao="4.00">
+	<infEvento Id="ID21111143270188888888888888570010000000431100000436001">
+		<cOrgao>43</cOrgao>
+		<tpAmb>2</tpAmb>
+		<CNPJ>77777777777777</CNPJ>
+		<chCTe>43270188888888888888570010000000431100000436</chCTe>
+		<dhEvento>2027-01-16T10:00:00-03:00</dhEvento>
+		<tpEvento>211111</tpEvento>
+		<nSeqEvento>1</nSeqEvento>
+		<detEvento versaoEvento="4.00">
+			<evEstornoApropCredPres>
+				<descEvento>Estorno da Apropriação do Crédito Presumido</descEvento>
+				<nProt>143270000000043</nProt>
+				<nProtApropCredPres>143270000000044</nProtApropCredPres>
+				<idEvento>43270188888888888888570010000000431100000436211110001</idEvento>
+				<vCredPresIBS>5.00</vCredPresIBS>
+				<vCredPresCBS>0.00</vCredPresCBS>
+			</evEstornoApropCredPres>
+		</detEvento>
+	</infEvento>
+</eventoCTe>
