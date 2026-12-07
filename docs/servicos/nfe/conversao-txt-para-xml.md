@@ -74,6 +74,8 @@ Campos principais do exemplo:
 
 O arquivo TXT pode conter uma ou mais notas, conforme o leiaute aceito pelo conversor.
 
+Para localizar todos os segmentos, posições, tags XML e finalidade de cada campo, consulte a [referência detalhada dos blocos TXT de NF-e/NFC-e](layout-txt/README.md).
+
 ## Fluxo de processamento
 
 1. O ERP grava `<identificador>-nfe.txt` na pasta de envio da empresa.

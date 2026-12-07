@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T18:51:28.158Z",
+  "generatedAt": "2026-12-07T20:23:22.788Z",
   "documents": [
     {
       "id": "introducao-o-que-e-uninfe-md",
@@ -606,6 +606,30 @@
       "title": "Inutilização de numeração de NFe e NFCe",
       "path": "servicos/nfe/inutilizacao-numeracao.md",
       "category": "servicos/nfe"
+    },
+    {
+      "id": "servicos-nfe-layout-txt-01-identificacao-e-partes-md",
+      "title": "Identificação, partes e locais — referência do TXT de NF-e/NFC-e",
+      "path": "servicos/nfe/layout-txt/01-identificacao-e-partes.md",
+      "category": "servicos/nfe/layout-txt"
+    },
+    {
+      "id": "servicos-nfe-layout-txt-02-itens-e-produtos-md",
+      "title": "Itens, produtos e detalhes específicos — referência do TXT de NF-e/NFC-e",
+      "path": "servicos/nfe/layout-txt/02-itens-e-produtos.md",
+      "category": "servicos/nfe/layout-txt"
+    },
+    {
+      "id": "servicos-nfe-layout-txt-04-totais-e-fechamento-md",
+      "title": "Totais, transporte, cobrança e informações adicionais — referência do TXT de NF-e/NFC-e",
+      "path": "servicos/nfe/layout-txt/04-totais-e-fechamento.md",
+      "category": "servicos/nfe/layout-txt"
+    },
+    {
+      "id": "servicos-nfe-layout-txt-03-tributos-do-item-md",
+      "title": "Tributos do item — referência do TXT de NF-e/NFC-e",
+      "path": "servicos/nfe/layout-txt/03-tributos-do-item.md",
+      "category": "servicos/nfe/layout-txt"
     },
     {
       "id": "servicos-nfeabi-autorizacao-sincrona-md",

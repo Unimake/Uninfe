@@ -66,6 +66,7 @@ Este indice organiza a documentacao Markdown do UniNFe. As paginas devem ser cri
 - [NFe - Consulta de situação por arquivo](servicos/nfe/consulta-situacao-arquivo.md)
 - [NFe - Consulta status de serviço por arquivo](servicos/nfe/consulta-status-servico-arquivo.md)
 - [NFe - Conversão de TXT para XML de NFe e NFCe](servicos/nfe/conversao-txt-para-xml.md)
+- [NFe/NFCe - Referência detalhada dos blocos TXT e tags XML](servicos/nfe/layout-txt/README.md)
 - [NFe - Eventos por arquivo](servicos/nfe/eventos.md)
 - [NFe - Inutilização de numeração de NFe e NFCe](servicos/nfe/inutilizacao-numeracao.md)
 - [NFCe](servicos/nfce/)
