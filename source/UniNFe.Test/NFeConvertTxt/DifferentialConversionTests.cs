@@ -54,6 +54,26 @@ namespace UniNFe.Test.NFeConvertTxt
                     }
                     novo = xmlNovo.OuterXml;
                 }
+                if (string.Equals(Path.GetFileName(arquivoOrigem), "NFe_Reforma_Tributaria-nfe.txt", StringComparison.OrdinalIgnoreCase))
+                {
+                    // A competência da transferência de crédito foi acrescentada ao schema atual.
+                    // O gerador XML legado não a conhece; compare as tags comuns sem perder
+                    // a verificação explícita de que a DLL gera o novo campo na ordem correta.
+                    var xmlLegado = new XmlDocument();
+                    xmlLegado.LoadXml(legado);
+                    Assert.Null(xmlLegado.SelectSingleNode("//*[local-name()='gTransfCred']/*[local-name()='competApur']"));
+
+                    var xmlNovo = new XmlDocument();
+                    xmlNovo.LoadXml(novo);
+                    var transferencia = xmlNovo.SelectSingleNode("//*[local-name()='gTransfCred']");
+                    Assert.NotNull(transferencia);
+                    var competencia = transferencia.SelectSingleNode("*[local-name()='competApur']");
+                    Assert.NotNull(competencia);
+                    Assert.Equal("2026-12", competencia.InnerText);
+                    Assert.Equal("competApur", transferencia.FirstChild.LocalName);
+                    transferencia.RemoveChild(competencia);
+                    novo = xmlNovo.OuterXml;
+                }
                 var diferenca = NFeConvertTxtXmlComparer.CompararComTotaisOpcionais(legado, novo, File.ReadLines(arquivoOrigem));
                 Assert.True(diferenca == null, Path.GetFileName(arquivoOrigem) + ": " + diferenca);
             }
