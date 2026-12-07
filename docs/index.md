@@ -192,6 +192,7 @@ Este indice organiza a documentacao Markdown do UniNFe. As paginas devem ser cri
   - [Documentação e modelos XML da NFS-e Nacional](referencias/perguntas-frequentes.md#faq-documentacao-modelos-xml-nfse-nacional)
   - [Retenção de PIS, COFINS e CSLL na NFS-e de São Paulo — layout 2](referencias/perguntas-frequentes.md#faq-retencao-pis-cofins-csll-nfse-sp-layout-2)
 - [Reforma Tributária - NFe/NFCe](referencias/reforma-tributaria-nfe-nfce.md)
+  - [NF-e e NFC-e na RTC — modelos XML, eventos e TXT (NT 2025.002 v1.60 e NT 2026.011 v1.00)](https://github.com/Unimake/Uninfe/blob/main/exemplos%20xml/NFe%20e%20NFCe%204.00/NFe/Exemplos%20RTC/NFe-NFCe-Mudancas-RTC-NT-2025.002-v1.60-e-2026.011.md)
 - [Reforma Tributária - NFSe](referencias/reforma-tributaria-nfse.md) — inclui tabelas de alíquotas do ISSQN por município e UF.
 - PENDENTE DE VALIDAÇÃO: criar `referencias/estrutura-de-pastas.md`
 - PENDENTE DE VALIDAÇÃO: criar `referencias/tipos-de-retorno.md`

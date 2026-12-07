@@ -2,18 +2,18 @@
 <envEvento versao="1.00" xmlns="http://www.portalfiscal.inf.br/nfe">
 	<idLote>000000000000001</idLote>
 	<evento versao="1.00" xmlns="http://www.portalfiscal.inf.br/nfe">
-		<infEvento Id="ID2121204111250611747300015000000000000000000000000001">
+		<infEvento Id="ID2121204127059999999900019155001000032014150032014901">
 			<cOrgao>92</cOrgao>
 			<tpAmb>2</tpAmb>
-			<CNPJ>06117473000150</CNPJ>
-			<chNFe>41112506117473000150000000000000000000000000</chNFe>
-			<dhEvento>2025-11-03T14:00:00-03:00</dhEvento>
+			<CNPJ>00000000000191</CNPJ>
+			<chNFe>41270599999999000191550010000320141500320149</chNFe>
+			<dhEvento>2027-05-11T14:00:00-03:00</dhEvento>
 			<tpEvento>212120</tpEvento>
 			<nSeqEvento>1</nSeqEvento>
 			<verEvento>1.00</verEvento>
 			<detEvento versao="1.00">
-				<descEvento>Manifestação sobre Pedido de Transferência de Crédito de CBS em Operação de Sucessão</descEvento>
-				<cOrgaoAutor>11</cOrgaoAutor>
+				<descEvento>Manifestação sobre Pedido de Transferência de Crédito de CBS em Operações de Sucessão</descEvento>
+				<cOrgaoAutor>41</cOrgaoAutor>
 				<tpAutor>8</tpAutor>
 				<verAplic>verAplic1</verAplic>
 				<indAceitacao>0</indAceitacao>

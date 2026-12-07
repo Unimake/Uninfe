@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<envEvento versao="1.00" xmlns="http://www.portalfiscal.inf.br/nfe">
+	<idLote>000000000000001</idLote>
+	<evento versao="1.00">
+		<infEvento Id="ID2111224127059999999900019155001000026007150026007301">
+			<cOrgao>91</cOrgao>
+			<tpAmb>2</tpAmb>
+			<CNPJ>99999999000191</CNPJ>
+			<chNFe>41270599999999000191550010000260071500260073</chNFe>
+			<dhEvento>2027-05-11T09:00:00-03:00</dhEvento>
+			<tpEvento>211122</tpEvento>
+			<nSeqEvento>1</nSeqEvento>
+			<verEvento>1.00</verEvento>
+			<detEvento versao="1.00">
+				<descEvento>Solicitação de Apropriação de Crédito de CBS relativo a bens recebidos em devolução de vendas anteriores a janeiro/2027</descEvento>
+				<cOrgaoAutor>41</cOrgaoAutor>
+				<tpAutor>1</tpAutor>
+				<verAplic>TESTE 1.0</verAplic>
+				<gCreditoCBS nItem="1">
+					<vCredCBS>3.25</vCredCBS>
+				</gCreditoCBS>
+				<gCreditoCBS nItem="2">
+					<vCredCBS>5.10</vCredCBS>
+				</gCreditoCBS>
+			</detEvento>
+		</infEvento>
+	</evento>
+</envEvento>
