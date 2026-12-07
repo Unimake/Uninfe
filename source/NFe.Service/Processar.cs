@@ -2444,7 +2444,9 @@ namespace NFe.Service
 
                 for (var i = 0; i < Empresas.Configuracoes.Count; i++)
                 {
-                    foreach (var regra in ObterRegrasLimpezaEmpresa(Empresas.Configuracoes[i]))
+                    var empresa = Empresas.Configuracoes[i];
+                    TFunctions.LimparTemporariosXmlRetorno(empresa.PastaXmlRetorno, DateTime.UtcNow.AddDays(-1));
+                    foreach (var regra in ObterRegrasLimpezaEmpresa(empresa))
                     {
                         Limpar(i, regra.Diretorio, regra.Subpasta, regra.Dias);
                     }

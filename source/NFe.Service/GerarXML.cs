@@ -1288,7 +1288,7 @@ namespace NFe.Service
                 Functions.ExtrairNomeArq(nomeXMLDadosMsg, finalArqEnvio) +
                 finalArqRetorno;
 
-            File.WriteAllText(arqXMLRetorno, conteudoXMLRetorno);
+            TFunctions.GravarXmlRetornoLocal(arqXMLRetorno, conteudoXMLRetorno, Empresas.Configuracoes[emp].PastaXmlRetorno);
 
             try
             {
