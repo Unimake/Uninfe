@@ -115,7 +115,57 @@ Os eventos `211134`, `412150` e `412154` são autorizados pela SVRS conforme a N
 
 ## Alterações na conversão de TXT para XML
 
-Os arquivos abaixo contêm segmentos para inserir no item de um TXT completo. Use exatamente a ordem dos campos e preserve o `|` final. Execute a conversão numa versão do UniNFe com a DLL que implementa estas alterações.
+Os trechos abaixo são exemplos para inserir em um **TXT completo**; não substituem os demais segmentos obrigatórios da nota. Use exatamente a ordem dos campos, preserve as posições vazias com `||` e termine cada linha com `|`. Esses segmentos são implementados no conversor da DLL; use uma versão do UniNFe que consuma essa DLL. O conversor legado não recebeu os campos novos. Consulte o [layout TXT completo da DLL](https://github.com/Unimake/DFe/blob/main/LAYOUT-TXT-NFE-NFCE.md) para as demais posições.
+
+| Segmento | Onde aparece no XML | Campos na ordem do TXT |
+| --- | --- | --- |
+| `C22` | `emit/gIdentificacaoAdicional` | `CPFAdicional`, `CNPJAdicional` |
+| `C23` | `emit/gContranotaPR` | `cIndOpCN` |
+| `E06` | `dest/cCIBObra` | `cCIBObra` |
+| `E07` | `dest/gIdentificacaoAdicional` | `CPFAdicional`, `CNPJAdicional` |
+| `I11B` | `det/prod/nDPI` | `nDPI` |
+| `I17B` | `det/prod/identProd` | `tpIdentProd`, `cIdentProd`, `indAutomotor` |
+| `UB15A` | `det/imposto/IBSCBS/gIBSCBS/gRedBC` | `vRedBCIBS`, `vRedBCCBS` |
+| `UB55A` | `det/imposto/IBSCBS/gIBSCBS/gCBS/indTransicao408` | `indTransicao408` |
+| `UB106` | `det/imposto/IBSCBS/gTransfCred` | `vIBS`, `vCBS`, `competApur` |
+| `UB116A` | `det/imposto/IBSCBS/gEstornoCred/dPerda` | `dPerda` |
+| `UB120A` | `det/imposto/IBSCBS/gCredPresOper/xDecPag` | `xDecPag` |
+| `VC02` | Último `det/DFeReferenciado/indRefPerda` | `indRefPerda` |
+| `VC03` | `det/gPagAntecipado/gRefNFe/refNFe` | `refNFe` |
+
+`C22`, `C23`, `E06` e `E07` pertencem à nota; os segmentos `I`, `UB` e `VC` desta tabela pertencem ao **item atual** (`H|nItem|...`). A ordem física dos segmentos auxiliares no TXT não altera a ordem das tags no XML: o modelo oficial as serializa na posição do XSD. Há, porém, dependências entre segmentos indicadas abaixo.
+
+### Emitente e destinatário — C22, C23, E06 e E07
+
+`C22` e `E07` exigem **exatamente um** documento adicional: CPF com 11 dígitos ou CNPJ com 14 dígitos. Deixe a outra posição vazia. A identificação principal da parte continua em `C02`/`C02a` ou `E02`/`E03`; o documento adicional não a substitui. `C23` aceita `cIndOpCN` de `1` a `5`. `E06` exige 12 caracteres para o CIB-Obras ou CNO.
+
+```text
+C22|00000000191||
+C23|2|
+E06|123456789012|
+E07||00000000000191|
+```
+
+Neste exemplo, o emitente tem `CPFAdicional`, o destinatário tem `CNPJAdicional` e a contranota usa `cIndOpCN=2`. Use documentos e enquadramento fiscal reais na nota efetiva.
+
+### Produto — I11B, I17 e I17B
+
+`I11B` gera `nDPI` com 15 dígitos, começando por `20`; preserve zeros à esquerda. O `I17` existente recebe `indBemMovelUsado`, inclusive os códigos `2` e `3` para os novos cenários de bens de capital usados. `I17B` gera o grupo `identProd`: `tpIdentProd` aceita `01` a `05`, `90`, `91` ou `99`; `cIdentProd` tem de 2 a 50 caracteres; `indAutomotor` aceita `0` ou `1`. Informe ao menos um campo de `I17B`.
+
+```text
+I11B|202600000000001|
+I17|2|
+I17B|01|00123456789|0|
+```
+
+### Redução da base e transição da CBS — UB15A e UB55A
+
+Use `UB15A` no item com `UB12` e `UB15` quando houver `gIBSCBS` e redução da base. As duas posições são independentes: campo vazio omite a respectiva tag; `0.00` informado a gera. O XSD relaciona esse grupo a `indBemMovelUsado=2` ou `3`. `UB55A` acrescenta `indTransicao408=1` ao grupo CBS criado por `UB55`; informe `UB55` antes de `UB55A`. Não calcule a redução automaticamente no conversor: os valores vêm do ERP.
+
+```text
+UB15A|0.00|1.25|
+UB55A|1|
+```
 
 ### UB106 — competência da transferência de crédito
 
@@ -133,18 +183,38 @@ UB106|12.34|45.67|2027-04|
 </gTransfCred>
 ```
 
-Preencha a competência em cada `UB106` que gerar `gTransfCred`. Mesmo quando o conversor lê um registro antigo de dois campos, o XSD atualizado exige `competApur` no XML. Antecipe a validação no ERP para evitar gerar uma nota incompleta.
+Preencha `competApur` em cada `UB106`. O conversor novo critica competência ausente ou fora do formato `AAAA-MM`, pois o XSD a exige. `gTransfCred` é uma alternativa de tributação do item: não combine `UB106` com os segmentos que formam `gIBSCBS` no mesmo item. Os valores informados pelo ERP não são recalculados.
 
-### VC01 — mais de uma referência no mesmo item
+### Estorno e declaração — UB116A e UB120A
 
-Repita `VC01|chaveAcesso|nItem|` para cada documento/item referenciado, dentro do mesmo item da nota atual. As duas linhas geram dois grupos `DFeReferenciado` naquele `det`, na ordem informada. Se a situação permitir omitir o número do item de origem, mantenha a posição vazia com `VC01|chaveAcesso||`. [Baixar trecho VC01](CST_410_CLASSTRIB_410030_MultiplasReferencias_VC01-rtc-trecho.txt)
+Informe `UB116` com os valores de estorno antes de `UB116A`. A data `dPerda` usa `AAAA-MM-DD` e pertence ao **item**, não ao total. `UB120` recebe `vBCCredPres` e `cCredPres` com **dois dígitos**, preservando o zero à esquerda. Depois dele, `UB120A|0|` seleciona o texto oficial da declaração **com acentuação**; `UB120A|1|`, o texto oficial **sem acentuação**. O código `0`/`1` é apenas a forma abreviada no TXT: no XML será emitida a declaração integral prevista no XSD, não o número. Use a declaração somente quando cabível à operação.
+
+```text
+UB116|1.23|4.56|
+UB116A|2027-04-15|
+UB120|10.00|04|
+UB120A|0|
+```
+
+### Referências do item — VC01, VC02 e VC03
+
+Repita `VC01|chaveAcesso|nItem|` para cada documento/item referenciado, dentro do mesmo item da nota atual. Cada linha cria um `DFeReferenciado`. `VC02|indRefPerda|` atribui o indicador **ao último `VC01` daquele item**: `1` = IBS/CBS, `2` = ICMS, `3` = ambos. Se a situação permitir omitir o número do item de origem, mantenha a posição vazia com `VC01|chaveAcesso||`. [Baixar trecho VC01](CST_410_CLASSTRIB_410030_MultiplasReferencias_VC01-rtc-trecho.txt)
 
 ```text
 VC01|41270400000000000191550010000260031500260038|1|
+VC02|1|
 VC01|41270400000000000191550010000260041500260043|2|
+VC02|3|
 ```
 
-A implementação TXT desta atualização acrescenta `competApur` em `UB106` e permite acumular as linhas de `VC01`. O `tpNFDebito` já tem posição própria no segmento `B`. Informe `09` nessa posição quando usar o novo tipo de nota. Os demais campos novos, como `indRefPerda`, `dPerda`, `nDPI`, `identProd`, identificação adicional, `gRedBC`, `xDecPag` e o pagamento antecipado **por item**, exigem geração ou complementação do XML antes da assinatura. O `BC01` existente continua associado à antecipação no cabeçalho. O `UB116` existente recebe apenas os valores de estorno e o `UB14a` continua recebendo `indDoacao`.
+Para antecipação **por item**, repita `VC03` com uma chave de NF-e de 44 dígitos por linha, até 99 referências no mesmo item. Ele gera `det/gPagAntecipado/gRefNFe/refNFe`. Não confunda com o `BC01` já existente, que gera o grupo de antecipação em `ide`.
+
+```text
+VC03|41270400000000000191550010000260031500260038|
+VC03|41270400000000000191550010000260041500260043|
+```
+
+O `tpNFDebito` já tem posição própria no segmento `B`: informe `09` com dois dígitos para o novo tipo de débito. O `UB14a` existente continua recebendo `indDoacao`. Essas duas informações não ganharam segmentos novos. Confira sempre o XML final no XSD vigente antes de assinar e enviar; o conversor não substitui as regras fiscais do ERP ou do autorizador.
 
 ## Conferência antes de integrar
 
