@@ -224,20 +224,16 @@ namespace NFe.Settings
         /// <returns></returns>
         public static void CanRun(Empresa empresaX)
         {
-            if (Empresas.Configuracoes == null || Empresas.Configuracoes.Count == 0)
+            var empresas = empresaX == null ? Empresas.Configuracoes : new List<Empresa> { empresaX };
+            if (empresas == null)
             {
                 return;
             }
 
             //se no diretório de envio existir o arquivo "nome da máquina.locked" o diretório já está sendo atendido por alguma instancia do UniNFe
 
-            foreach (var emp in Empresas.Configuracoes)
+            foreach (var emp in empresas)
             {
-                if (empresaX != null && (!empresaX.CNPJ.Equals(emp.CNPJ) || !empresaX.Servico.Equals(emp.Servico)))
-                {
-                    continue;
-                }
-
                 if (string.IsNullOrEmpty(emp.PastaBase))
                 {
                     throw new Components.Exceptions.ProblemaExecucaoUniNFe("Pasta de envio da empresa '" + emp.Nome + "' não está definida.");
@@ -797,6 +793,21 @@ namespace NFe.Settings
             return retorna;
         }
         #endregion
+
+        /// <summary>Verifica a titularidade do XML de configuração, inclusive entre tipos fiscais diferentes.</summary>
+        public static void ValidarArquivoConfiguracaoExclusivo(Empresa empresa, Empresa anterior = null)
+        {
+            var conflito = Configuracoes.FirstOrDefault(cadastrada =>
+                !ReferenceEquals(cadastrada, anterior) && MesmoArquivoConfiguracao(empresa, cadastrada));
+            if (conflito != null)
+            {
+                throw new InvalidOperationException("A empresa '" + conflito.Nome + "' já utiliza o mesmo arquivo de configuração.");
+            }
+        }
+
+        internal static bool MesmoArquivoConfiguracao(Empresa primeira, Empresa segunda) =>
+            string.Equals(Path.GetFullPath(primeira.NomeArquivoConfig), Path.GetFullPath(segunda.NomeArquivoConfig),
+                StringComparison.OrdinalIgnoreCase);
 
         #region FindConfEmpresaIndex()
         /// <summary>

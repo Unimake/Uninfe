@@ -1,7 +1,8 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net481</TargetFramework>
+    <Configurations>Debug;Beta;Release</Configurations>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <IsPackable>false</IsPackable>
@@ -21,17 +22,17 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="coverlet.collector" Version="10.1.0">
+    <PackageReference Include="coverlet.collector" Version="10.1.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.13" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
     <PackageReference Include="System.ComponentModel.Annotations" Version="5.0.0" />
-    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.23.0" />
-    <PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.13" />
-    <PackageReference Include="System.Text.Json" Version="10.0.13" />
-    <PackageReference Include="Unimake.DFe" Version="20261021.810.33" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
+    <PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.0" />
+    <PackageReference Include="System.Text.Json" Version="11.0.0" />
+    <PackageReference Include="Unimake.DFe" Version="20261207.1832.22" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
       <PrivateAssets>all</PrivateAssets>
@@ -40,6 +41,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
     <ProjectReference Include="..\NFe.Service\NFe.Service.csproj" />
     <ProjectReference Include="..\NFe.ConvertTxt\NFe.ConvertTxt.csproj" />
     <ProjectReference Include="..\NFe.Settings\NFe.Settings.csproj" />
@@ -48,7 +51,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="..\..\exemplos xml\AACBS\**\*.xml" Link="AACBS\Modelos\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="NFeConvertTxt\Fixtures\000177783-valores-liquidos-ipi-nfe.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="NFeConvertTxt\Fixtures\000035333-icms51-diferimento-nfe.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\exemplos xml\NFeAbi\41260912345678000123770010000000011012345670-nfeabi.xml" Link="NFeABI\Resources\NFeABI.xml" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\exemplos xml\NFeAbi\Evento_110111-ped-eve.xml" Link="NFeABI\Resources\Evento_110111-ped-eve.xml" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\exemplos xml\NFe e NFCe 4.00\NFe\Exemplos RTC\*.txt" Link="NFeConvertTxt\Fixtures\RTC\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\exemplos xml\NFe e NFCe 4.00\NFe\99999999999999999999999999999999999999999991-nfe.txt" Link="NFeConvertTxt\Fixtures\NFe\NFe-4.00.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\exemplos xml\NFe e NFCe 4.00\NFCe\99999999999999999999999999999999999999999999-nfe.txt" Link="NFeConvertTxt\Fixtures\NFCe\NFCe-4.00.txt" CopyToOutputDirectory="PreserveNewest" />
@@ -108,6 +115,9 @@
     <Content Include="NFeConvertTxt\Fixtures\Regressions\000000001-rtc-zerado-nfe.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="NFeConvertTxt\Fixtures\Regressions\000000011-devolucao-rtc-nfe.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="NFeConvertTxt\Fixtures\Regressions\000000011-devolucao-rtc-referenciada-nfe.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="NFeConvertTxt\Fixtures\Regressions\001157999-entrega-sem-documento-nfe.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="NFeConvertTxt\Fixtures\Regressions\001045277-icms70-sem-desoneracao-nfe.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="NFeConvertTxt\Fixtures\Regressions\000034435-icms70-motivo-ausente-nfe.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="NFeConvertTxt\Fixtures\Regressions\NFe_RTC_CST200_Reducao100_TribRegular-nfe.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="NFeConvertTxt\Fixtures\Regressions\RTC2026-NFe621-nfe.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="NFeConvertTxt\Fixtures\Regressions\RTC2026-NFe622-nfe.txt" CopyToOutputDirectory="PreserveNewest" />

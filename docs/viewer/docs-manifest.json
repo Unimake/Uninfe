@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-17T19:44:55.522Z",
+  "generatedAt": "2026-12-07T20:23:22.788Z",
   "documents": [
     {
       "id": "introducao-o-que-e-uninfe-md",
@@ -92,6 +92,12 @@
       "category": "referencias"
     },
     {
+      "id": "referencias-notas-tecnicas-vigentes-md",
+      "title": "Notas técnicas vigentes e prazos",
+      "path": "referencias/notas-tecnicas-vigentes.md",
+      "category": "referencias"
+    },
+    {
       "id": "referencias-perguntas-frequentes-md",
       "title": "Perguntas frequentes",
       "path": "referencias/perguntas-frequentes.md",
@@ -138,6 +144,42 @@
       "title": "Tela Consulta ao Cadastro de Contribuinte",
       "path": "servicos/consulta-cadastro-contribuinte.md",
       "category": "servicos"
+    },
+    {
+      "id": "servicos-aacbs-consulta-debitos-creditos-md",
+      "title": "Apuração Assistida da CBS (AACBS)",
+      "path": "servicos/aacbs/consulta-debitos-creditos.md",
+      "category": "servicos/aacbs"
+    },
+    {
+      "id": "servicos-aacbs-baixar-arquivo-retorno-md",
+      "title": "Baixar o arquivo de débitos ou créditos da CBS",
+      "path": "servicos/aacbs/baixar-arquivo-retorno.md",
+      "category": "servicos/aacbs"
+    },
+    {
+      "id": "servicos-aacbs-consultar-creditos-md",
+      "title": "Consultar créditos da CBS",
+      "path": "servicos/aacbs/consultar-creditos.md",
+      "category": "servicos/aacbs"
+    },
+    {
+      "id": "servicos-aacbs-consultar-debitos-md",
+      "title": "Consultar débitos da CBS",
+      "path": "servicos/aacbs/consultar-debitos.md",
+      "category": "servicos/aacbs"
+    },
+    {
+      "id": "servicos-aacbs-consultar-link-download-md",
+      "title": "Consultar link de download do AACBS",
+      "path": "servicos/aacbs/consultar-link-download.md",
+      "category": "servicos/aacbs"
+    },
+    {
+      "id": "servicos-aacbs-consultar-situacao-solicitacao-md",
+      "title": "Consultar situação da solicitação AACBS",
+      "path": "servicos/aacbs/consultar-situacao-solicitacao.md",
+      "category": "servicos/aacbs"
     },
     {
       "id": "servicos-bpe-autorizacao-sincrona-md",
@@ -564,6 +606,30 @@
       "title": "Inutilização de numeração de NFe e NFCe",
       "path": "servicos/nfe/inutilizacao-numeracao.md",
       "category": "servicos/nfe"
+    },
+    {
+      "id": "servicos-nfe-layout-txt-01-identificacao-e-partes-md",
+      "title": "Identificação, partes e locais — referência do TXT de NF-e/NFC-e",
+      "path": "servicos/nfe/layout-txt/01-identificacao-e-partes.md",
+      "category": "servicos/nfe/layout-txt"
+    },
+    {
+      "id": "servicos-nfe-layout-txt-02-itens-e-produtos-md",
+      "title": "Itens, produtos e detalhes específicos — referência do TXT de NF-e/NFC-e",
+      "path": "servicos/nfe/layout-txt/02-itens-e-produtos.md",
+      "category": "servicos/nfe/layout-txt"
+    },
+    {
+      "id": "servicos-nfe-layout-txt-04-totais-e-fechamento-md",
+      "title": "Totais, transporte, cobrança e informações adicionais — referência do TXT de NF-e/NFC-e",
+      "path": "servicos/nfe/layout-txt/04-totais-e-fechamento.md",
+      "category": "servicos/nfe/layout-txt"
+    },
+    {
+      "id": "servicos-nfe-layout-txt-03-tributos-do-item-md",
+      "title": "Tributos do item — referência do TXT de NF-e/NFC-e",
+      "path": "servicos/nfe/layout-txt/03-tributos-do-item.md",
+      "category": "servicos/nfe/layout-txt"
     },
     {
       "id": "servicos-nfeabi-autorizacao-sincrona-md",

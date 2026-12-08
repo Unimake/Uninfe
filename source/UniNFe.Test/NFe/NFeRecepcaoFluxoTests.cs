@@ -3,6 +3,7 @@ using NFe.Service;
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Xml;
 using Unimake.Exceptions;
 using Xunit;
@@ -158,6 +159,128 @@ namespace UniNFe.Test.Autorizacao
                 var retorno = Path.Combine(contexto.PastaRetorno, "000000000000201" + Propriedade.Extensao(Propriedade.TipoEnvio.PedRec).RetornoXML);
                 Assert.Contains("<cStat>539</cStat>", File.ReadAllText(retorno));
                 VerificarEncerramentoLocal(contexto);
+            }
+        }
+
+        [Theory]
+        [InlineData(FileShare.ReadWrite)]
+        [InlineData(FileShare.ReadWrite | FileShare.Delete)]
+        public async Task RejeicaoSincronaPublicaXmlETxtComRetornoAnteriorAberto(FileShare compartilhamento)
+        {
+            using(var contexto = new NFeRecepcaoTestContext(gravarTXT: true))
+            {
+                var arquivoXml = Path.Combine(contexto.PastaRetorno, "000000000000201" + Propriedade.Extensao(Propriedade.TipoEnvio.PedRec).RetornoXML);
+                var retornoAnterior = RetornoProcessado(contexto, 100);
+                var retornoRejeitado = RetornoProcessado(contexto, 182);
+                File.WriteAllText(arquivoXml, retornoAnterior);
+
+                var alteracao = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                // Simula o ERP com a versão anterior aberta durante a publicação.
+                using(var monitor = new FileSystemWatcher(contexto.PastaRetorno, Path.GetFileName(arquivoXml)))
+                using(var stream = File.Open(arquivoXml, FileMode.Open, FileAccess.Read, compartilhamento))
+                using(var leitor = new StreamReader(stream))
+                {
+                    monitor.NotifyFilter = NotifyFilters.LastWrite;
+                    monitor.Changed += (_, evento) => alteracao.TrySetResult(true);
+                    monitor.EnableRaisingEvents = true;
+
+                    fixture.Executar(contexto, (task, xml) => task.CriarAutorizacao = (lote, configuracao) =>
+                        new AutorizacaoNFeFake(lote, xml, () => { }, retornoRejeitado));
+
+                    Assert.Equal(retornoRejeitado, leitor.ReadToEnd());
+                    Assert.Equal(retornoRejeitado, File.ReadAllText(arquivoXml));
+                    Assert.Same(alteracao.Task, await Task.WhenAny(alteracao.Task, Task.Delay(TimeSpan.FromSeconds(5))));
+                }
+
+                VerificarRetornoRejeitado(contexto, arquivoXml);
+            }
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task RejeicaoSincronaPublicaXmlCompletoNoEventoCreated(bool incluirSubpastas)
+        {
+            using(var contexto = new NFeRecepcaoTestContext(gravarTXT: true))
+            {
+                var arquivoXml = Path.Combine(contexto.PastaRetorno, "000000000000201" + Propriedade.Extensao(Propriedade.TipoEnvio.PedRec).RetornoXML);
+                var retornoRejeitado = RetornoProcessado(contexto, 182);
+                var leitura = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+                using(var monitor = new FileSystemWatcher(contexto.PastaRetorno, Path.GetFileName(arquivoXml)))
+                {
+                    monitor.IncludeSubdirectories = incluirSubpastas;
+                    monitor.NotifyFilter = NotifyFilters.FileName;
+                    monitor.Created += (_, evento) =>
+                    {
+                        try
+                        {
+                            leitura.TrySetResult(File.ReadAllText(evento.FullPath));
+                        }
+                        catch(Exception ex)
+                        {
+                            leitura.TrySetException(ex);
+                        }
+                    };
+                    monitor.EnableRaisingEvents = true;
+
+                    fixture.Executar(contexto, (task, xml) => task.CriarAutorizacao = (lote, configuracao) =>
+                        new AutorizacaoNFeFake(lote, xml, () => { }, retornoRejeitado));
+
+                    Assert.Same(leitura.Task, await Task.WhenAny(leitura.Task, Task.Delay(TimeSpan.FromSeconds(5))));
+                    Assert.Equal(retornoRejeitado, await leitura.Task);
+                }
+
+                VerificarRetornoRejeitado(contexto, arquivoXml);
+            }
+        }
+
+        [Fact]
+        public async Task LimpezaRepeteExclusaoAposLeitorLiberarTemporario()
+        {
+            using(var contexto = new NFeRecepcaoTestContext(quantidade: 0))
+            {
+                var temporario = Path.Combine(contexto.PastaRetorno, TFunctions.PrefixoTemporarioXmlRetorno + Guid.NewGuid().ToString("N") + ".tmp");
+                File.WriteAllText(temporario, "<retEnviNFe />");
+
+                Task exclusao;
+                using(File.Open(temporario, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                {
+                    exclusao = TFunctions.ExcluirTemporarioXmlRetorno(temporario);
+                    Assert.False(exclusao.IsCompleted);
+                    Assert.True(File.Exists(temporario));
+                }
+
+                Assert.Same(exclusao, await Task.WhenAny(exclusao, Task.Delay(TimeSpan.FromSeconds(5))));
+                await exclusao;
+                Assert.False(File.Exists(temporario));
+            }
+        }
+
+        [Fact]
+        public void LimpezaDeRetornoRemoveSomenteTemporariosAntigosDoUniNFe()
+        {
+            using(var contexto = new NFeRecepcaoTestContext(quantidade: 0))
+            {
+                var nomeBase = Path.Combine(contexto.PastaRetorno, TFunctions.PrefixoTemporarioXmlRetorno);
+                var antigo = nomeBase + Guid.NewGuid().ToString("N") + ".tmp";
+                var recente = nomeBase + Guid.NewGuid().ToString("N") + ".tmp";
+                var outroSufixo = nomeBase + Guid.NewGuid().ToString("N") + ".tmpx";
+                var naoGerenciado = nomeBase + "erp.tmp";
+                var retorno = Path.Combine(contexto.PastaRetorno, "nota-pro-rec.xml");
+                var agora = DateTime.UtcNow;
+                foreach(var arquivo in new[] { antigo, recente, outroSufixo, naoGerenciado, retorno })
+                {
+                    File.WriteAllText(arquivo, "<retEnviNFe />");
+                    File.SetCreationTimeUtc(arquivo, arquivo == recente ? agora : agora.AddDays(-2));
+                }
+
+                TFunctions.LimparTemporariosXmlRetorno(contexto.PastaRetorno, agora.AddDays(-1));
+
+                Assert.False(File.Exists(antigo));
+                Assert.True(File.Exists(recente));
+                Assert.True(File.Exists(outroSufixo));
+                Assert.True(File.Exists(naoGerenciado));
+                Assert.True(File.Exists(retorno));
             }
         }
 
@@ -390,6 +513,16 @@ namespace UniNFe.Test.Autorizacao
             }
         }
 
+        private void VerificarRetornoRejeitado(NFeRecepcaoTestContext contexto, string arquivoXml)
+        {
+            var retornoTxt = File.ReadAllLines(Path.ChangeExtension(arquivoXml, ".txt"));
+            Assert.Equal(";104;Lote processado;", retornoTxt[0]);
+            Assert.EndsWith(";0;182;Resultado fiscal teste;", retornoTxt[1]);
+            Assert.Empty(Directory.GetFiles(contexto.PastaRetorno, "*.tmp", SearchOption.AllDirectories));
+            Assert.False(File.Exists(contexto.ArquivoErroLote));
+            VerificarEncerramentoLocal(contexto);
+        }
+
         private void VerificarEncerramentoLocal(NFeRecepcaoTestContext contexto)
         {
             for(var i = 0; i < contexto.Notas.Count; i++)
@@ -404,10 +537,11 @@ namespace UniNFe.Test.Autorizacao
 
         private static string RetornoProcessado(NFeRecepcaoTestContext contexto, int cStatNota)
         {
+            var dadosAutorizacao = cStatNota == 100 ? "<nProt>141260000000001</nProt><digVal>dGVzdGU=</digVal>" : string.Empty;
             var protocolos = string.Join(string.Empty, Enumerable.Range(0, contexto.Notas.Count).Select(i =>
                 "<protNFe versao=\"4.00\"><infProt><tpAmb>2</tpAmb><verAplic>TESTE</verAplic><chNFe>" +
                 contexto.Chave(i).Substring(3) + "</chNFe><dhRecbto>2026-10-07T10:01:00-03:00</dhRecbto>" +
-                "<nProt>141260000000001</nProt><digVal>dGVzdGU=</digVal><cStat>" + cStatNota + "</cStat>" +
+                dadosAutorizacao + "<cStat>" + cStatNota + "</cStat>" +
                 "<xMotivo>Resultado fiscal teste</xMotivo></infProt></protNFe>"));
             return "<retEnviNFe xmlns=\"http://www.portalfiscal.inf.br/nfe\" versao=\"4.00\"><tpAmb>2</tpAmb><verAplic>TESTE</verAplic>" +
                 "<cStat>104</cStat><xMotivo>Lote processado</xMotivo><cUF>41</cUF>" + protocolos + "</retEnviNFe>";

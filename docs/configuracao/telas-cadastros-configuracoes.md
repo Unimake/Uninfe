@@ -1,6 +1,6 @@
 # Tela Configurações
 
-A tela **Configurações** centraliza as opções gerais do UniNFe e o cadastro das empresas monitoradas. Nela são definidos proxy, senha de acesso, atualização automática, empresa, serviço fiscal, ambiente, pastas de trabalho, certificado digital, FTP, impressão, responsável técnico, integrações e outras opções operacionais.
+A tela **Configurações** centraliza as opções gerais do UniNFe e o cadastro das empresas monitoradas. Nela são definidos proxy, senha de acesso, atualização automática, empresa, serviço fiscal, ambiente, pastas de trabalho, certificado digital, FTP, impressão, responsável técnico, AACBS e outras integrações e opções operacionais.
 
 ## Acesso
 
@@ -28,6 +28,7 @@ Na aba **Empresas**, as configurações da empresa selecionada são separadas em
 | DANFE | Configura integração com UniDANFE e DANFE Mon. |
 | Responsável Técnico | Configura os dados do responsável técnico e CSRT. |
 | Integrações | Configura credenciais e alertas de integrações como e-bank e u-Messenger. |
+| AACBS | Habilita a Apuração Assistida da CBS e configura o CNPJ da matriz, as credenciais e o ambiente. [Configuração da empresa para AACBS](../servicos/aacbs/consulta-debitos-creditos.md#configuracao-da-empresa) |
 | Outras Configurações | Configura opções adicionais conforme o serviço da empresa. |
 
 Algumas abas e campos aparecem ou ficam ocultos conforme o serviço selecionado para a empresa.
@@ -42,6 +43,8 @@ Algumas abas e campos aparecem ou ficam ocultos conforme o serviço selecionado 
 | Cancelar | Cancela as alterações pendentes. O botão **Excluir** muda para **Cancelar** quando há alterações pendentes. |
 | Voltar | Retorna ao menu anterior. Se houver alterações não salvas, o UniNFe pede confirmação antes de abandonar a tela. |
 
+<a id="aba-geral"></a>
+
 ## Aba Geral
 
 A aba **Geral** reúne opções que valem para o aplicativo como um todo.
@@ -51,8 +54,8 @@ A aba **Geral** reúne opções que valem para o aplicativo como um todo.
 | Usar um servidor proxy | Ativa o uso de proxy para comunicações externas do UniNFe, como serviços fiscais e atualização do aplicativo. |
 | Servidor | Endereço do servidor proxy. Fica habilitado quando o uso de proxy está ativo e a detecção automática não está marcada. |
 | Porta | Porta do servidor proxy. Fica habilitada quando o uso de proxy está ativo e a detecção automática não está marcada. |
-| Usuário | Usuário para autenticação no proxy, quando exigido. |
-| Senha | Senha do usuário do proxy, quando exigida. |
+| Usuário | Usuário para autenticação no proxy. O preenchimento é obrigatório quando o proxy está ativo. |
+| Senha | Senha do usuário do proxy. O preenchimento é obrigatório quando o proxy está ativo. |
 | Detectar configuração de proxy automaticamente | Faz o UniNFe usar a detecção automática de proxy, desabilitando o preenchimento manual de servidor e porta. |
 | Senha de acesso a tela de configurações | Define uma senha para proteger o acesso à tela de configurações. |
 | Repetir a senha | Confirma a senha de acesso à tela de configurações. As duas senhas devem ser idênticas. |
@@ -67,6 +70,8 @@ A aba **Geral** reúne opções que valem para o aplicativo como um todo.
 Na aba **Empresas**, o campo **Empresas** lista as empresas cadastradas. Ao selecionar uma empresa, o UniNFe carrega suas configurações nas abas internas.
 
 Ao criar uma empresa nova, o UniNFe abre a tela [Cadastro de Nova Empresa](cadastro-nova-empresa.md) para coletar documento, nome e serviço. Depois da confirmação, as abas da empresa ficam disponíveis para completar a configuração.
+
+Ao trocar o serviço de uma empresa já cadastrada, o UniNFe pede confirmação. Para um mesmo documento, os serviços **NF-e** e **Todos** usam o mesmo arquivo de configuração, de modo que o UniNFe impede a duplicidade também na troca de serviço.
 
 ## Aba Principal
 
@@ -85,8 +90,8 @@ A aba **Principal** identifica a empresa e define as opções básicas do servi�
 | Tipo de emissão | Define o tipo de emissão usado para os documentos fiscais quando o serviço selecionado utiliza essa opção. |
 | Formatação pastas | Define o formato de organização das pastas de armazenamento, quando aplicável ao serviço. |
 | Quantidade em segundos p/efetuar a consultar da autorização da NFe/NFCe/MDFe | Intervalo usado para consultar a autorização após o envio. O valor deve ficar entre 2 e 15 segundos. |
-| Quantos dias devem ser mantidos os arquivos na pasta temporário e retorno? | Define por quantos dias os arquivos permanecem nas pastas temporárias e de retorno antes da limpeza. Use `0` para não aplicar limpeza automática por quantidade de dias. |
-| Gravar os retornos dos webservices também no formato texto (TXT) | Gera retorno em TXT além do XML para os retornos dos webservices. |
+| Quantos dias devem ser mantidos os arquivos na pasta temporário e retorno? | Define a retenção configurável dos arquivos nas pastas de erro e retorno. Use `0` para desativar a limpeza por esse prazo. Os arquivos de trabalho nas subpastas **Temp** têm uma rotina de limpeza própria. |
+| Gravar os retornos dos webservices também no formato texto (TXT) | Gera retorno em TXT além do XML para as operações que oferecem esse formato. |
 | Gravar os eventos na mesma pasta dos arquivos de NFe/NFCe/MDFe/CTe autorizados/denegados | Grava eventos junto aos documentos autorizados ou denegados. |
 | Gravar os eventos de cancelamento na mesma pasta dos arquivos da NFe/NFCe/MDFe/CTe autorizados/denegados | Grava eventos de cancelamento junto aos documentos correspondentes. |
 | Gravar os eventos na consulta de NFe/NFCe/MDFe/CTe de terceiros? | Grava eventos retornados em consultas de documentos de terceiros. |
@@ -94,8 +99,8 @@ A aba **Principal** identifica a empresa e define as opções básicas do servi�
 | Comparar Digest Value do DFe em processamento com o retornado pela SEFAZ? | Compara o Digest Value do documento em processamento com o valor retornado pela SEFAZ. |
 | Gravar avisos na pasta retorno (não impeditivo) | Grava avisos não impeditivos na pasta de retorno. |
 | Ativar envio RPS síncrono (THEMA) | Ativa o envio síncrono de RPS para o padrão THEMA, quando disponível. |
-| WS-Usuário | Usuário de webservice usado em alguns padrões de NFS-e. |
-| WS-Senha | Senha de webservice usada em alguns padrões de NFS-e. |
+| WS-Usuário | Usuário de webservice exibido em alguns padrões de NFS-e, incluindo SIGCORP. Preencha conforme as exigências do município. |
+| WS-Senha | Senha de webservice exibida junto ao campo **WS-Usuário**. |
 | ClientID | Identificador de cliente exigido por algumas integrações de NFS-e. |
 | Client Secret | Segredo do cliente exigido por algumas integrações de NFS-e. |
 | ID Token | Identificador do CSC usado na NFC-e. Quando informado, o CSC também deve ser informado. |
@@ -119,6 +124,8 @@ A aba **Pastas** define onde o UniNFe lê arquivos de entrada e grava retornos, 
 
 Ao alterar a pasta de envio, o UniNFe pode perguntar se deve redefinir os demais diretórios para manter a mesma estrutura. A tela também impede o uso da mesma pasta em empresas diferentes quando isso poderia causar conflito.
 
+Para usar AACBS, mantenha a pasta de envio e a subpasta **Temp** dela separadas das pastas de Validação, Lote e Contingência e de suas respectivas subpastas **Temp**.
+
 ## Aba Certificado Digital
 
 A aba **Certificado digital** configura o certificado usado pela empresa.
@@ -130,10 +137,16 @@ A aba **Certificado digital** configura o certificado usado pela empresa.
 | Informações do certificado digital selecionado | Mostra sujeito, validade, dias restantes para vencimento e thumbprint do certificado selecionado. Se o certificado instalado não for detectado na estação, a tela mostra um alerta. |
 | Local de armazenamento do Certificado Digital | Caminho do arquivo do certificado quando a opção de certificado instalado no Windows não está marcada. |
 | Senha do Certificado | Senha do arquivo de certificado. |
-| PIN Certificado A3 (opcional) | PIN do certificado A3, exibido quando o certificado selecionado é A3. |
-| Testar PIN | Testa o PIN informado para certificado A3. |
+| PIN do certificado A3 (opcional) | Campo mascarado exibido para certificados em uso instalados no Windows. Preencha para usar a automação do PIN com um certificado A3. |
+| Testar o PIN informado | Ícone ao lado do campo de PIN que valida o PIN informado para o certificado A3. |
 
-Ao salvar, o UniNFe valida o certificado configurado. Se o CNPJ ou CPF do certificado for diferente do documento da empresa, a tela exibe um aviso para o usuário.
+O botão de seleção abre a lista de certificados do Windows quando essa opção está marcada. No modo de certificado em arquivo, abre o seletor de arquivos.
+
+Ao salvar, o UniNFe valida o certificado configurado e exibe um aviso se o CNPJ ou CPF do certificado diferir do documento da empresa. A validação do PIN ocorre pelo botão de teste ou durante o processamento, quando aplicável.
+
+O UniNFe usa a proteção de dados do Windows (DPAPI), vinculada à máquina, para guardar o PIN. Quando consegue ler um PIN de uma configuração antiga, o UniNFe o migra para o formato protegido no próximo salvamento. Se o log informar que o PIN está inválido ou que o PIN protegido não pôde ser aberto nesta máquina, informe o PIN novamente nesta aba e clique em **Salvar**. Isso pode ocorrer, por exemplo, após restaurar uma configuração em outra máquina.
+
+Na configuração automática pelo ERP, o campo de entrada continua sendo `CertificadoPIN`. A proteção do PIN é aplicada ao arquivo de configuração gravado pelo UniNFe. [Configuração automática por arquivo](configuracao-automatica-por-arquivo.md)
 
 ## Aba FTP
 
@@ -167,8 +180,10 @@ A aba **DANFE** configura integração com impressão e ferramentas relacionadas
 | Nomes das configurações - CCe | Nome da configuração de impressão usada para Carta de Correção eletrônica. |
 | XML´s a serem copiados na pasta para impressão do DANFE a partir do DANFE Mon - XML do documento fiscal eletrônico | Copia o XML do documento fiscal para a pasta usada pelo DANFE Mon. |
 | XML´s a serem copiados na pasta para impressão do DANFE a partir do DANFE Mon - XML de distribuição do documento fiscal eletrônico | Copia o XML de distribuição para a pasta usada pelo DANFE Mon. |
-| E-mail | E-mail adicional a ser usado nas informações do DANFE. |
-| Adiciona este e-mail ao que constar no XML | Quando marcado, acrescenta o e-mail configurado ao e-mail já existente no XML. |
+| E-mail | Define um destinatário a ser repassado ao UniDANFE conforme o documento. |
+| Adiciona este e-mail ao que constar no XML | Para NF-e e NFC-e, marque para acrescentar o endereço configurado ao que consta no XML. Com a opção desmarcada, o endereço preenchido na tela substitui o do XML. |
+
+Para CT-e e CT-e OS, o UniNFe repassa o endereço da aba quando ele está preenchido e a opção **Adiciona este e-mail ao que constar no XML** está desmarcada. A regra de envio automático de e-mails é configurada no próprio UniDANFE.
 
 ## Aba Responsável Técnico
 
@@ -185,6 +200,8 @@ A aba **Responsável Técnico** registra os dados do responsável técnico da em
 
 Se qualquer um dos campos obrigatórios do responsável técnico for preenchido, os campos **CNPJ**, **Contato**, **E-mail** e **Telefone** devem ser preenchidos em conjunto.
 
+<a id="aba-integracoes"></a>
+
 ## Aba Integrações
 
 A aba **Integrações** configura credenciais e alertas externos.
@@ -200,6 +217,14 @@ A aba **Integrações** configura credenciais e alertas externos.
 | Enviar alerta de documentos denegados para WhatsApp? | Envia alerta via WhatsApp quando houver documentos denegados. |
 | Enviar alerta de erros ocorridos no UniNFe para WhatsApp? | Envia alerta via WhatsApp quando ocorrerem erros no UniNFe. |
 | Numero para envio | Número de WhatsApp para envio dos alertas. O campo aparece quando algum alerta do u-Messenger está marcado. |
+
+## Aba AACBS
+
+A aba **AACBS** configura a consulta de débitos e créditos da CBS para a empresa selecionada. A aba está disponível para todos os tipos de empresa cadastrados. A integração vem desabilitada por padrão.
+
+Marque **Habilitar integração AACBS**, informe o **CNPJ da matriz (14 dígitos)** autorizado para a integração, preencha **ClientID** e **ClientSecret** com o mesmo par de credenciais e selecione **Produção Beta da Receita Federal** em **Ambiente**. O **ClientSecret** é mascarado e fica protegido na configuração salva na máquina. O ambiente da AACBS tem configuração própria.
+
+Clique em **Salvar** e confira as pastas de envio, retorno e erro na aba **Pastas** da mesma empresa. Os campos AACBS são editados pela própria aba. [Configuração e fluxo por arquivos da AACBS](../servicos/aacbs/consulta-debitos-creditos.md#configuracao-da-empresa)
 
 ## Aba Outras Configurações
 
@@ -229,9 +254,11 @@ Ao salvar, o UniNFe valida as configurações da empresa e das abas aplicáveis 
 - **Usuário** e **Senha** do eFrete preenchidos em conjunto;
 - **Integrador** preenchido quando houver token ou usuário e senha do eFrete;
 - senha de acesso à tela de configurações confirmada corretamente;
-- dados de proxy completos quando o proxy manual está ativo;
+- usuário e senha quando o proxy está ativo e, no modo manual, servidor e porta;
 - certificado digital válido quando configurado;
 - dados parciais do responsável técnico completados antes de salvar;
 - correção de erros encontrados no teste de FTP quando o FTP está ativo.
 
-Quando a configuração de limpeza automática é alterada, o UniNFe alerta que arquivos das pastas temporárias e de retorno poderão ser apagados conforme os dias configurados. Revise as pastas antes de confirmar essa opção.
+Ao habilitar ou alterar a AACBS, o UniNFe verifica o CNPJ da matriz, o preenchimento das credenciais e o ambiente selecionado.
+
+Quando é informado ou alterado um prazo de limpeza maior que zero, o UniNFe alerta sobre a exclusão de arquivos das pastas de erro e retorno. Revise as pastas antes de confirmar essa opção.

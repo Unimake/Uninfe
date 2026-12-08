@@ -47,7 +47,12 @@ namespace NFe.Settings
         #endregion
 
         #region WriteLog()
-        public static void WriteLog(string msg, bool gravarStackTrace, bool forceLog = false)
+        public static void WriteLog(string msg, bool gravarStackTrace, bool forceLog = false) =>
+            WriteLog(msg, gravarStackTrace, forceLog, 60000);
+
+        internal static void WriteLogComEsperaLimitada(string msg) => WriteLog(msg, false, false, 250);
+
+        private static void WriteLog(string msg, bool gravarStackTrace, bool forceLog, int limiteGravacaoMs)
         {
             if (string.IsNullOrEmpty(msg)) return;
 #if DEBUG
@@ -65,7 +70,8 @@ namespace NFe.Settings
                     catch { }
                 }
 
-                Functions.WriteLog(msg, gravarStackTrace, true, emp >= 0 ? Empresas.Configuracoes[emp].CNPJ + "_" + Empresas.Configuracoes[emp].Servico.ToString() : "");
+                Functions.WriteLog(msg, gravarStackTrace, true, emp >= 0 ? Empresas.Configuracoes[emp].CNPJ + "_" + Empresas.Configuracoes[emp].Servico.ToString() : "",
+                    limiteGravacaoMs);
             }
         }
         #endregion

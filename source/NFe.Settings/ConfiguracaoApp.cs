@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Windows.Forms;
 using System.Xml;
 using System.Xml.Linq;
@@ -386,18 +387,79 @@ namespace NFe.Settings
             }
         }
 
+        private static string ObterErroPastasAACBS(List<Empresa> empresas, Empresa empresaValidada)
+        {
+            foreach(var envio in empresas)
+            {
+                if(!envio.AACBSHabilitado)
+                {
+                    continue;
+                }
+
+                foreach(var outra in empresas)
+                {
+                    if((empresaValidada == null || envio == empresaValidada || outra == empresaValidada) &&
+                        envio.EnvioAACBSConflitaComPastaReservada(outra))
+                    {
+                        return "A pasta de envio do AACBS ou seu Temp coincide com uma pasta de Validação, Lote ou Contingência.\r\n" +
+                            "Pasta de envio: " + envio.PastaXmlEnvio;
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        private static bool AlterouOrigemAACBS(Empresa empresa, Empresa anterior)
+        {
+            bool PastaAlterada(string atual, string antiga) =>
+                (!string.IsNullOrWhiteSpace(atual) || !string.IsNullOrWhiteSpace(antiga)) &&
+                !CaminhosIguais(atual, antiga);
+
+            return empresa == null || anterior == null ||
+                empresa.AACBSHabilitado != anterior.AACBSHabilitado ||
+                PastaAlterada(empresa.PastaXmlEnvio, anterior.PastaXmlEnvio) ||
+                PastaAlterada(empresa.PastaValidar, anterior.PastaValidar) ||
+                PastaAlterada(empresa.PastaXmlEmLote, anterior.PastaXmlEmLote);
+        }
+
         /// <summary>
         /// Verifica se algumas das informações das configurações tem algum problema ou falha
         /// </summary>
         /// <param name="validarCertificado">Se valida se tem certificado informado ou não nas configurações</param>
         public void ValidarConfig(bool validarCertificado, Empresa empresaValidada)
         {
+            var anterior = empresaValidada == null
+                ? null
+                : Empresas.FindConfEmpresa(empresaValidada.CNPJ, empresaValidada.Servico);
+            ValidarConfig(validarCertificado, empresaValidada, anterior);
+        }
+
+        internal void ValidarConfig(bool validarCertificado, Empresa empresaValidada, Empresa anterior)
+        {
+            var empresas = Empresas.Configuracoes;
+            var indiceEmpresaValidada = -1;
+            if(empresaValidada != null)
+            {
+                empresas = new List<Empresa>(empresas);
+                indiceEmpresaValidada = empresas.IndexOf(anterior);
+                if(indiceEmpresaValidada < 0)
+                {
+                    indiceEmpresaValidada = empresas.Count;
+                    empresas.Add(empresaValidada);
+                }
+                else
+                {
+                    empresas[indiceEmpresaValidada] = empresaValidada;
+                }
+            }
+
             var erro = string.Empty;
             var validou = true;
 
             _folders = new Dictionary<string, int>();
 
-            foreach(var emp in Empresas.Configuracoes)
+            foreach(var emp in empresas)
             {
                 #region Remover End Slash e Corrigir caminho absoluto
 
@@ -457,23 +519,24 @@ namespace NFe.Settings
                 #endregion Verificar a duplicação de nome de pastas que não pode existir
             }
 
+            // Conflitos já presentes continuam bloqueados no despacho AACBS. Um ajuste de
+            // outra configuração fiscal pode ser salvo sem alterar a origem da integração.
+            if(validou && AlterouOrigemAACBS(empresaValidada, anterior))
+            {
+                erro = ObterErroPastasAACBS(empresas, empresaValidada);
+                validou = erro == null;
+            }
+
             if(validou)
             {
                 var empFrom = 0;
-                var empTo = Empresas.Configuracoes.Count;
+                var empTo = empresas.Count;
 
                 if(empresaValidada != null)
                 {
-                    ///
-                    /// quando alterada uma configuracao pelo visual, valida apenas a empresa sendo alterada
-                    ///
-                    empFrom = empTo = Empresas.FindConfEmpresaIndex(empresaValidada.CNPJ, empresaValidada.Servico);
-                    if(empFrom == -1)
-                    {
-                        throw new Exception("Não foi possivel encontrar a empresa para validação");
-                    }
-
-                    ++empTo;
+                    // Ao salvar uma empresa, valide seus dados antes de publicar a nova configuração.
+                    empFrom = indiceEmpresaValidada;
+                    empTo = empFrom + 1;
 
                     if(empresaValidada.Servico == TipoAplicativo.NFCe)
                     {
@@ -490,7 +553,7 @@ namespace NFe.Settings
 
                 for(var i = empFrom; i < empTo; i++)
                 {
-                    var empresa = Empresas.Configuracoes[i];
+                    var empresa = empresas[i];
 
                     var xNomeCNPJ = "\r\n" + empresa.Nome + "\r\n" + empresa.CNPJ;
 
@@ -905,6 +968,7 @@ namespace NFe.Settings
             var xMotivo = "";
             var lErro = false;
             var lEncontrouTag = false;
+            var alterandoCadastro = false;
 
             try
             {
@@ -926,14 +990,18 @@ namespace NFe.Settings
                 }
                 else
                 {
+                    // Mantém o cadastro estável entre a captura do rascunho e a gravação das mudanças do ERP.
+                    Monitor.Enter(Empresa.BloqueioGravacaoConfiguracao, ref alterandoCadastro);
                     emp = CadastrarEmpresa(cArquivoXml, emp);
+                    var empresaAnterior = Empresas.Configuracoes[emp];
+                    var empresa = empresaAnterior.CapturarConfiguracaoAACBS();
 
                     ///
                     /// danasa - 12/2019
                     /// Salva o serviço porque se o usuario informar novamente a tag->Servico
                     /// e esta tag for diferente da tag->Servico da chave, evitamos erro
                     ///
-                    var currServico = Empresas.Configuracoes[emp].Servico;
+                    var currServico = empresa.Servico;
                     var checarCNPJCPFCertificado = false;
 
                     if(Path.GetExtension(cArquivoXml).ToLower() == ".txt")
@@ -942,7 +1010,7 @@ namespace NFe.Settings
 
                         var cLinhas = Functions.LerArquivo(cArquivoXml);
 
-                        lEncontrouTag = Functions.PopulateClasse(Empresas.Configuracoes[emp], cLinhas);
+                        lEncontrouTag = Functions.PopulateClasse(empresa, cLinhas);
 
                         foreach(var texto in cLinhas)
                         {
@@ -1023,7 +1091,7 @@ namespace NFe.Settings
                         foreach(XmlNode ConfUniNfeNode in ConfUniNfeList)
                         {
                             var ConfUniNfeElemento = (XmlElement)ConfUniNfeNode;
-                            lEncontrouTag = Functions.PopulateClasse(Empresas.Configuracoes[emp], ConfUniNfeElemento);
+                            lEncontrouTag = Functions.PopulateClasse(empresa, ConfUniNfeElemento);
 
                             //Se a tag <Proxy> existir ele pega o novo conteúdo
                             if(ConfUniNfeElemento.GetElementsByTagName(NfeConfiguracoes.Proxy.ToString()).Count != 0)
@@ -1104,7 +1172,7 @@ namespace NFe.Settings
 
                         #endregion Formato XML
                     }
-                    Empresas.Configuracoes[emp].Servico = currServico;
+                    empresa.Servico = currServico;
 
                     if(lEncontrouTag)
                     {
@@ -1116,30 +1184,31 @@ namespace NFe.Settings
                         {
                             throw new Exception(NFeStrConstants.proxyError);
                         }
-                        Empresas.Configuracoes[emp].RemoveEndSlash();
-                        Empresas.Configuracoes[emp].FixAbsolutePath();
-                        Empresas.CriarPasta(false);
+                        Empresas.ValidarArquivoConfiguracaoExclusivo(empresa, empresaAnterior);
+                        empresa.RemoveEndSlash();
+                        empresa.FixAbsolutePath();
+                        empresa.CriarPastasDaEmpresa();
 
                         //Se o certificado digital for o instalado no windows, vamos tentar buscar ele no repositório para ver se existe.
-                        if(Empresas.Configuracoes[emp].CertificadoInstalado)
+                        if(empresa.CertificadoInstalado)
                         {
-                            Empresas.Configuracoes[emp].X509Certificado = Empresas.Configuracoes[emp].BuscaConfiguracaoCertificado();
-                            if(Empresas.Configuracoes[emp].X509Certificado == null)
+                            empresa.X509Certificado = empresa.BuscaConfiguracaoCertificado();
+                            if(empresa.X509Certificado == null)
                             {
                                 throw new Exception("Certificado digital válido, com chave privada para assinatura, não foi localizado no repositório do Windows.");
                             }
 
-                            Empresas.Configuracoes[emp].CertificadoDigitalThumbPrint = Empresas.Configuracoes[emp].X509Certificado.Thumbprint;
+                            empresa.CertificadoDigitalThumbPrint = empresa.X509Certificado.Thumbprint;
                         }
                         else
                         {
-                            Empresas.Configuracoes[emp].X509Certificado = Empresas.Configuracoes[emp].BuscaConfiguracaoCertificado();
+                            empresa.X509Certificado = empresa.BuscaConfiguracaoCertificado();
                         }
 
                         if(!string.IsNullOrEmpty(ConfiguracaoApp.AppID) || !string.IsNullOrEmpty(ConfiguracaoApp.Secret))
                         {
-                            Empresas.Configuracoes[emp].AppID = ConfiguracaoApp.AppID;
-                            Empresas.Configuracoes[emp].Secret = ConfiguracaoApp.Secret;
+                            empresa.AppID = ConfiguracaoApp.AppID;
+                            empresa.Secret = ConfiguracaoApp.Secret;
                         }
 
                         if(checarCNPJCPFCertificado)
@@ -1147,7 +1216,7 @@ namespace NFe.Settings
                             var certificadoSubject = string.Empty;
                             var cmp = new ConfiguracaoApp();
 
-                            if(!cmp.EhIgualDocumento(Empresas.Configuracoes[emp].X509Certificado.Subject, Empresas.Configuracoes[emp].CNPJ))
+                            if(!cmp.EhIgualDocumento(empresa.X509Certificado.Subject, empresa.CNPJ))
                             {
                                 throw new Exception(
                                     "CNPJ/CPF do certificado configurado é diferente do CNPJ/CPF cadastrado. " +
@@ -1159,7 +1228,7 @@ namespace NFe.Settings
                         /// salva a configuracao da empresa
                         ///
 
-                        Empresas.Configuracoes[emp].SalvarConfiguracao(false, true);
+                        empresa.SalvarConfiguracao(false, true, empresaAnterior, preservarConfiguracaoAACBS: true);
 
                         /// salva o arquivo da lista de empresas
                         GravarArqEmpresas();
@@ -1184,6 +1253,13 @@ namespace NFe.Settings
                 cStat = "2";
                 xMotivo = "Ocorreu uma falha ao tentar alterar a configuracao do " + Propriedade.NomeAplicacao + ": " + ex.Message;
                 lErro = true;
+            }
+            finally
+            {
+                if(alterandoCadastro)
+                {
+                    Monitor.Exit(Empresa.BloqueioGravacaoConfiguracao);
+                }
             }
 
             try
@@ -1237,11 +1313,14 @@ namespace NFe.Settings
                     }
                     else
                     {
+                        var thumbprint = emp >= 0 && emp < Empresas.Configuracoes.Count
+                            ? Empresas.Configuracoes[emp].CertificadoDigitalThumbPrint
+                            : null;
                         var xml = new XDocument(new XDeclaration("1.0", "utf-8", null),
                                                 new XElement("retAltConfUniNFe",
                                                     new XElement(TpcnResources.cStat.ToString(), cStat),
                                                     new XElement(TpcnResources.xMotivo.ToString(), xMotivo),
-                                                    new XElement("CertificadoDigitalThumbPrint", Empresas.Configuracoes[emp].CertificadoDigitalThumbPrint)));
+                                                    new XElement("CertificadoDigitalThumbPrint", thumbprint)));
                         xml.Save(cArqRetorno);
                     }
                 }
@@ -1427,6 +1506,18 @@ namespace NFe.Settings
             return Path.GetFullPath(pasta);
         }
 
+        internal static bool CaminhosIguais(string primeiro, string segundo)
+        {
+            if(string.IsNullOrWhiteSpace(primeiro) || string.IsNullOrWhiteSpace(segundo))
+            {
+                return false;
+            }
+
+            var caminho1 = Path.GetFullPath(primeiro).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            var caminho2 = Path.GetFullPath(segundo).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            return string.Equals(caminho1, caminho2, StringComparison.OrdinalIgnoreCase);
+        }
+
         #endregion FixAbsolutePath()
 
         #region CadastrarEmpresa()
@@ -1590,20 +1681,23 @@ namespace NFe.Settings
                             (int)TipoAplicativo.CIOT, EnumHelper.GetDescription(TipoAplicativo.CIOT)));
                     }
                 }
-                if(Empresas.FindConfEmpresa(cnpj.Trim(), (TipoAplicativo)Convert.ToInt16(servico)) == null)
+                var tipoServico = (TipoAplicativo)Convert.ToInt16(servico);
+                if(Empresas.FindConfEmpresa(cnpj.Trim(), tipoServico) == null)
                 {
                     var empresa = new Empresa
                     {
-                        CNPJ = cnpj,
+                        CNPJ = cnpj.Trim(),
                         Nome = nomeEmp,
-                        Servico = (TipoAplicativo)Convert.ToInt16(servico)
+                        Servico = tipoServico,
+                        AACBSIdentidadeTentativas = Guid.NewGuid().ToString("N")
                     };
+                    Empresas.ValidarArquivoConfiguracaoExclusivo(empresa);
                     Empresas.Configuracoes.Add(empresa);
 
                     //GravarArqEmpresas();  //tirado daqui pq ele somente grava quando a empresa for gravada com sucesso
                 }
 
-                return Empresas.FindConfEmpresaIndex(cnpj, (TipoAplicativo)Convert.ToInt16(servico));
+                return Empresas.FindConfEmpresaIndex(cnpj.Trim(), tipoServico);
             }
             else
             {

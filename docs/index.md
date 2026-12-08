@@ -19,10 +19,10 @@ Este indice organiza a documentacao Markdown do UniNFe. As paginas devem ser cri
 
 ## Configuracao
 
-- [Configuracao](configuracao/)
-- [Telas de cadastros e configurações](configuracao/telas-cadastros-configuracoes.md)
+- [Tela Configurações](configuracao/telas-cadastros-configuracoes.md)
 - [Cadastro de Nova Empresa](configuracao/cadastro-nova-empresa.md)
-- [Configuração automática do UniNFe por arquivo](configuracao/configuracao-automatica-por-arquivo.md)
+- [Configuração automática pelo ERP em XML ou TXT](configuracao/configuracao-automatica-por-arquivo.md)
+- [Configuração da empresa para AACBS](servicos/aacbs/consulta-debitos-creditos.md#configuracao-da-empresa)
 - PENDENTE DE VALIDAÇÃO: criar `configuracao/configuracao-geral.md`
 - PENDENTE DE VALIDAÇÃO: criar `configuracao/empresas.md`
 - PENDENTE DE VALIDAÇÃO: criar `configuracao/certificado-digital.md`
@@ -49,6 +49,12 @@ Este indice organiza a documentacao Markdown do UniNFe. As paginas devem ser cri
 
 ## Servicos
 
+- [Apuração Assistida da CBS (AACBS)](servicos/aacbs/consulta-debitos-creditos.md)
+  - [Consultar débitos da CBS](servicos/aacbs/consultar-debitos.md)
+  - [Consultar créditos da CBS](servicos/aacbs/consultar-creditos.md)
+  - [Consultar situação da solicitação AACBS](servicos/aacbs/consultar-situacao-solicitacao.md)
+  - [Consultar link de download do AACBS](servicos/aacbs/consultar-link-download.md)
+  - [Baixar o arquivo de débitos ou créditos da CBS](servicos/aacbs/baixar-arquivo-retorno.md)
 - [Consulta status de serviço](servicos/consulta-status-servico.md)
 - [Consulta cadastro de contribuinte](servicos/consulta-cadastro-contribuinte.md)
 - [Serviços gerais do UniNFe](servicos/uninfe/)
@@ -60,6 +66,7 @@ Este indice organiza a documentacao Markdown do UniNFe. As paginas devem ser cri
 - [NFe - Consulta de situação por arquivo](servicos/nfe/consulta-situacao-arquivo.md)
 - [NFe - Consulta status de serviço por arquivo](servicos/nfe/consulta-status-servico-arquivo.md)
 - [NFe - Conversão de TXT para XML de NFe e NFCe](servicos/nfe/conversao-txt-para-xml.md)
+- [NFe/NFCe - Referência detalhada dos blocos TXT e tags XML](servicos/nfe/layout-txt/README.md)
 - [NFe - Eventos por arquivo](servicos/nfe/eventos.md)
 - [NFe - Inutilização de numeração de NFe e NFCe](servicos/nfe/inutilizacao-numeracao.md)
 - [NFCe](servicos/nfce/)
@@ -69,7 +76,7 @@ Este indice organiza a documentacao Markdown do UniNFe. As paginas devem ser cri
 - [NFCe - Consulta status de serviço por arquivo](servicos/nfe/consulta-status-servico-arquivo.md)
 - [NFCe - Conversão de TXT para XML de NFe e NFCe](servicos/nfe/conversao-txt-para-xml.md)
 - [NFCe - Consulta de chaves e download de XML em São Paulo](servicos/nfce/download-e-consulta-chaves-sp.md)
-- [NFCe - Eventos por arquivo](servicos/nfe/eventos.md)
+- [NFCe - Eventos por arquivo](servicos/nfe/eventos.md), com orientação sobre contingência em São Paulo
 - [NFCe - Inutilização de numeração de NFe e NFCe](servicos/nfe/inutilizacao-numeracao.md)
 - [CCG](servicos/ccg/)
 - [CCG - Consulta GTIN](servicos/ccg/consulta-gtin.md)
@@ -175,6 +182,7 @@ Este indice organiza a documentacao Markdown do UniNFe. As paginas devem ser cri
 - [Apoio e Suporte](referencias/apoio-e-suporte.md)
 - [Menu principal](referencias/menu-principal.md)
 - [Notas técnicas e notícias para desenvolvedores](referencias/notas-tecnicas-e-noticias-para-desenvolvedores.md)
+- [Notas técnicas vigentes e prazos](referencias/notas-tecnicas-vigentes.md) — notas, manuais e resumos da planilha, com cronogramas por etapa e UF.
 - [Tela Log](referencias/tela-log.md)
 - [Tela Sobre](referencias/tela-sobre.md)
 - [Tela Validar XML](referencias/tela-validar-xml.md)
@@ -185,6 +193,7 @@ Este indice organiza a documentacao Markdown do UniNFe. As paginas devem ser cri
   - [Documentação e modelos XML da NFS-e Nacional](referencias/perguntas-frequentes.md#faq-documentacao-modelos-xml-nfse-nacional)
   - [Retenção de PIS, COFINS e CSLL na NFS-e de São Paulo — layout 2](referencias/perguntas-frequentes.md#faq-retencao-pis-cofins-csll-nfse-sp-layout-2)
 - [Reforma Tributária - NFe/NFCe](referencias/reforma-tributaria-nfe-nfce.md)
+  - [NF-e e NFC-e na RTC — modelos XML, eventos e TXT (NT 2025.002 v1.60 e NT 2026.011 v1.00)](https://github.com/Unimake/Uninfe/blob/main/exemplos%20xml/NFe%20e%20NFCe%204.00/NFe/Exemplos%20RTC/NFe-NFCe-Mudancas-RTC-NT-2025.002-v1.60-e-2026.011.md)
 - [Reforma Tributária - NFSe](referencias/reforma-tributaria-nfse.md) — inclui tabelas de alíquotas do ISSQN por município e UF.
 - PENDENTE DE VALIDAÇÃO: criar `referencias/estrutura-de-pastas.md`
 - PENDENTE DE VALIDAÇÃO: criar `referencias/tipos-de-retorno.md`

@@ -45,4 +45,7 @@ Após clicar em **Ok**, conclua o cadastro na tela **Configurações**, principa
 - **Principal**, para revisar serviço, ambiente, UF ou município e opções de processamento;
 - **Pastas**, para definir os diretórios usados na integração;
 - **Certificado digital**, para configurar o certificado da empresa;
+- **AACBS**, caso a empresa use a Apuração Assistida da CBS. [Configuração da empresa para AACBS](../servicos/aacbs/consulta-debitos-creditos.md#configuracao-da-empresa)
 - demais abas aplicáveis ao serviço selecionado.
+
+Para cadastrar a empresa a partir do ERP, consulte o guia de [configuração automática por arquivo](configuracao-automatica-por-arquivo.md).

@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Xml;
 using UniNFe.Test.Abstractions;
 using Unimake.Business.DFe.Servicos;
@@ -20,6 +21,8 @@ namespace UniNFe.Test.Autorizacao
 
     public class NFeRecepcaoTestContext : TaskTestContextBase, IDisposable
     {
+        private static readonly PropertyInfo pastaGeral = typeof(Propriedade).GetProperty("_pastaGeral", BindingFlags.NonPublic | BindingFlags.Static);
+        private readonly object pastaGeralOriginal = pastaGeral.GetValue(null);
         private readonly bool gravarLogOriginal;
 
         public Empresa Empresa { get; }
@@ -33,6 +36,7 @@ namespace UniNFe.Test.Autorizacao
             : base("pedido-env-lot.xml", "<enviNFe />")
         {
             Propriedade.PastaExecutavel = PastaTemporaria;
+            pastaGeral.SetValue(null, Path.Combine(PastaTemporaria, "Geral"));
             Directory.CreateDirectory(Propriedade.PastaLog);
             gravarLogOriginal = ConfiguracaoApp.GravarLogOperacoesRealizadas;
             ConfiguracaoApp.GravarLogOperacoesRealizadas = true;
@@ -84,6 +88,7 @@ namespace UniNFe.Test.Autorizacao
         public new void Dispose()
         {
             ConfiguracaoApp.GravarLogOperacoesRealizadas = gravarLogOriginal;
+            pastaGeral.SetValue(null, pastaGeralOriginal);
             base.Dispose();
         }
 
@@ -120,6 +125,8 @@ namespace UniNFe.Test.Autorizacao
 
     public class NFeRecepcaoTestFixture : TaskTestFixtureBase
     {
+        public void VarrerEmProcessamento(NFeEmProcessamento rotina) => ExecutarEmThread("0", () => rotina.Analisar(0));
+
         public void Executar(NFeRecepcaoTestContext contexto, Action<TaskNFeRecepcao, XmlDocument> configurar,
             bool lotePronto = false, bool propriedadesSingulares = false)
         {

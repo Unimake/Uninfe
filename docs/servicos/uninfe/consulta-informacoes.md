@@ -2,7 +2,7 @@
 
 A consulta de informações permite que o ERP solicite ao UniNFe dados úteis para diagnóstico, suporte e integração, como versão do aplicativo, pasta de instalação, computador, usuário em execução, modo de execução, conexão com a internet, dados do certificado digital e configurações da empresa.
 
-Esse serviço é local ao UniNFe. Ele não consulta a SEFAZ, não envia documento fiscal e não autoriza nenhum XML.
+O serviço reúne informações locais do UniNFe. Se a verificação de conexão com a internet estiver habilitada nas configurações gerais, ela é executada ao gerar o retorno.
 
 ## Quando usar
 
@@ -19,9 +19,12 @@ Para listar certificados disponíveis no computador, use a [consulta de certific
 
 ## Onde gravar o arquivo
 
-O ERP deve gravar o arquivo na pasta de envio da empresa configurada no UniNFe.
+| Informações necessárias | Onde gravar o pedido | Onde ler o retorno |
+|---|---|---|
+| Aplicativo e configurações de uma empresa cadastrada | Pasta de envio da empresa | Pasta de retorno da empresa |
+| Dados gerais do aplicativo | Pasta `Geral` do UniNFe | `Geral\Retorno` |
 
-O retorno é gravado na pasta de retorno da mesma empresa. Use esse serviço no contexto de uma empresa cadastrada, porque o retorno pode incluir dados do certificado configurado e as configurações dessa empresa.
+Na consulta por empresa, o retorno inclui as configurações da empresa e os dados do certificado quando seu uso está habilitado. Na pasta `Geral`, a consulta devolve apenas dados do aplicativo, como versão e modo de execução.
 
 ## Envio em XML
 
@@ -157,10 +160,12 @@ No retorno TXT, os dados são gravados em linhas no formato `campo|valor`.
 | `NomeComputador` | Nome do computador onde o UniNFe está executando. |
 | `UsuarioComputador` | Usuário do Windows usado na execução. |
 | `ExecutandoPeloServico` | Indica se o UniNFe está executando pelo serviço do Windows. |
-| `ConexaoInternet` | Resultado da verificação de conexão com a internet quando essa verificação está habilitada. |
+| `ConexaoInternet` | Resultado da verificação de conexão. O campo também retorna `False` quando a verificação está desabilitada. |
 | `nfe_configuracoes` | Grupo XML com configurações da empresa, quando a consulta é feita no contexto de uma empresa. |
 
-O retorno pode conter outros campos de configuração da empresa, de acordo com as opções cadastradas no UniNFe.
+Os retornos em XML e TXT omitem os parâmetros da integração AACBS, incluindo o ambiente, o CNPJ da matriz e as credenciais. Consulte a aba **AACBS** da empresa para conferir essas configurações. [Configuração da empresa para AACBS](../aacbs/consulta-debitos-creditos.md#configuracao-da-empresa)
+
+Na consulta por empresa, o retorno pode conter dados sensíveis de outras configurações, como `CertificadoPIN` em texto legível quando preenchido. Restrinja o acesso ao arquivo e remova os segredos antes de compartilhá-lo.
 
 ## Códigos de retorno
 
@@ -173,20 +178,18 @@ Quando a empresa não usa certificado, o retorno pode informar que a empresa est
 
 ## Fluxo operacional
 
-1. O ERP grava `<identificador>-cons-inf.xml` ou `<identificador>-cons-inf.txt` na pasta de envio da empresa.
+1. O ERP grava `<identificador>-cons-inf.xml` ou `<identificador>-cons-inf.txt` na pasta de envio da empresa ou em `Geral`, conforme os dados desejados.
 2. O UniNFe identifica o serviço pelo final do nome do arquivo.
-3. O UniNFe lê o pedido e confirma o valor `CONS-INF`.
-4. O UniNFe remove o arquivo de solicitação.
-5. O UniNFe gera o retorno no mesmo formato da entrada, XML ou TXT.
-6. O retorno é gravado na pasta de retorno da empresa.
-7. Se ocorrer erro ao gravar o retorno, o UniNFe gera um arquivo `.err` quando possível.
+3. O UniNFe remove o pedido e grava o retorno no mesmo formato da entrada, XML ou TXT.
+4. O ERP lê o arquivo na pasta de retorno correspondente à origem do pedido.
+5. Se ocorrer erro ao gerar ou gravar o retorno, o UniNFe gera um arquivo `.err` quando possível.
 
 ```mermaid
 flowchart TD
-    A["ERP grava -cons-inf.xml ou -cons-inf.txt na pasta de envio da empresa"] --> B["UniNFe consulta informações do aplicativo e da empresa"]
+    A["ERP grava pedido<br/>em Envio ou Geral"] --> B["UniNFe reúne<br/>as informações"]
     B --> C{"Formato"}
-    C -->|XML| D["Gera -ret-cons-inf.xml na pasta de retorno da empresa"]
-    C -->|TXT| E["Gera -ret-cons-inf.txt na pasta de retorno da empresa"]
+    C -->|XML| D["Grava retorno XML"]
+    C -->|TXT| E["Grava retorno TXT"]
     D --> F["ERP lê o retorno"]
     E --> F
     C -->|Erro ao gerar retorno| G["Gera .err quando possível"]
@@ -196,19 +199,18 @@ flowchart TD
 
 | Etapa | Pasta | Arquivo | O que significa |
 |---|---|---|---|
-| Pedido XML | Pasta de envio da empresa | `<identificador>-cons-inf.xml` | Solicitação XML de informações do UniNFe. |
-| Pedido TXT | Pasta de envio da empresa | `<identificador>-cons-inf.txt` | Solicitação TXT de informações do UniNFe. |
-| Retorno XML | Pasta de retorno da empresa | `<identificador>-ret-cons-inf.xml` | Retorno XML com informações do aplicativo e da empresa. |
-| Retorno TXT | Pasta de retorno da empresa | `<identificador>-ret-cons-inf.txt` | Retorno TXT com informações do aplicativo e da empresa. |
+| Pedido XML | Envio da empresa ou `Geral` | `<identificador>-cons-inf.xml` | Solicitação XML de informações do UniNFe. |
+| Pedido TXT | Envio da empresa ou `Geral` | `<identificador>-cons-inf.txt` | Solicitação TXT de informações do UniNFe. |
+| Retorno XML | Retorno da empresa ou `Geral\Retorno` | `<identificador>-ret-cons-inf.xml` | Dados do aplicativo e, conforme a origem, da empresa. |
+| Retorno TXT | Retorno da empresa ou `Geral\Retorno` | `<identificador>-ret-cons-inf.txt` | Dados do aplicativo e, conforme a origem, da empresa. |
 | Erro local | Pasta de retorno correspondente | `<identificador>-ret-cons-inf.err` | Erro ao gerar ou gravar o retorno. |
 
 ## Erros comuns
 
 As causas mais comuns de erro são:
 
-- arquivo gravado fora da pasta de envio da empresa;
+- arquivo gravado fora da pasta de envio da empresa ou de `Geral`;
 - nome do arquivo sem o final `-cons-inf.xml` ou `-cons-inf.txt`;
-- conteúdo sem `xServ` igual a `CONS-INF`;
 - falta de permissão de gravação na pasta de retorno;
 - certificado configurado, mas não localizado no computador;
 - arquivo de certificado A1 inacessível;

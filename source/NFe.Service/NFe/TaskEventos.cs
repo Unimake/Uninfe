@@ -1,4 +1,4 @@
-using NFe.Components;
+﻿using NFe.Components;
 using NFe.Settings;
 using System;
 using System.IO;
@@ -32,6 +32,15 @@ namespace NFe.Service
 
         #endregion Classe com os dados do XML do registro de eventos
 
+        #region Internal Properties
+
+        internal Func<EnvEvento, Configuracao, Unimake.Business.DFe.Servicos.NFe.RecepcaoEvento> CriarRecepcaoEvento { get; set; } =
+            (xml, configuracao) => configuracao.TipoDFe == TipoDFe.NFCe
+                ? new Unimake.Business.DFe.Servicos.NFCe.RecepcaoEvento(xml, configuracao)
+                : new Unimake.Business.DFe.Servicos.NFe.RecepcaoEvento(xml, configuracao);
+
+        #endregion Internal Properties
+
         #region Execute
 
         public override void Execute()
@@ -43,6 +52,12 @@ namespace NFe.Service
             try
             {
                 EnvEvento(emp, dadosEnvEvento);
+                if (dadosEnvEvento.eventos.Any(evento => evento.tpEvento == "110140" &&
+                    evento.chNFe?.Length >= 22 && evento.chNFe.Substring(20, 2) == "65" &&
+                    (evento.chNFe.StartsWith("35", StringComparison.Ordinal) || evento.cOrgao == 35 || evento.epec?.cOrgaoAutor == 35)))
+                {
+                    throw new InvalidOperationException("O envio de EPEC da NFC-e de São Paulo foi descontinuado. Utilize a contingência offline da NFC-e.");
+                }
                 ValidaEvento(emp, dadosEnvEvento);
 
                 var currentEvento = dadosEnvEvento.eventos[0].tpEvento;
@@ -101,7 +116,6 @@ namespace NFe.Service
 
                     var ehNFCe = xml.Evento[0].InfEvento.ChNFe.Substring(20, 2) == "65";
                     var tpEmis = dadosEnvEvento.eventos[0].tpEmis;
-                    var epecNFCe = (ehNFCe && Servico == Servicos.EventoEPEC && xml.Evento[0].InfEvento.COrgao == UFBrasil.SP); //EPEC NFCe da SEFAZ SP
 
                     switch (Servico)
                     {
@@ -138,32 +152,21 @@ namespace NFe.Service
                         ColetarTelemetriaDisponibilidade = true
                     };
 
+                    ConfiguracaoApp.AplicarConfiguracaoProxy(configuracao);
+
                     if (ehNFCe)
                     {
-                        if (epecNFCe)
+                        using (var recepcaoEvento = CriarRecepcaoEvento(xml, configuracao))
                         {
-                            var recepcaoEvento = new Unimake.Business.DFe.Servicos.NFCe.RecepcaoEventoEPEC(xml, configuracao);
                             recepcaoEvento.Executar();
 
                             ConteudoXML = recepcaoEvento.ConteudoXMLAssinado;
                             vStrXmlRetorno = recepcaoEvento.RetornoWSString;
-
-                            recepcaoEvento.Dispose();
-                        }
-                        else
-                        {
-                            var recepcaoEvento = new Unimake.Business.DFe.Servicos.NFCe.RecepcaoEvento(xml, configuracao);
-                            recepcaoEvento.Executar();
-
-                            ConteudoXML = recepcaoEvento.ConteudoXMLAssinado;
-                            vStrXmlRetorno = recepcaoEvento.RetornoWSString;
-
-                            recepcaoEvento.Dispose();
                         }
                     }
                     else
                     {
-                        var recepcaoEvento = new Unimake.Business.DFe.Servicos.NFe.RecepcaoEvento(xml, configuracao);
+                        var recepcaoEvento = CriarRecepcaoEvento(xml, configuracao);
                         recepcaoEvento.Executar();
 
                         ConteudoXML = recepcaoEvento.ConteudoXMLAssinado;
@@ -204,7 +207,6 @@ namespace NFe.Service
 
                     LerRetornoEvento(emp);
 
-                    DiagnosticoDisponibilidadeDFeHelper.Gravar(emp, configuracao, NomeArquivoXML, extensaoEnvioDiagnostico);
                 }
                 else
                 {
@@ -318,7 +320,6 @@ namespace NFe.Service
                     //Wandrey 09/03/2010
                 }
 
-                DiagnosticoDisponibilidadeDFeHelper.Gravar(emp, configuracao, NomeArquivoXML, extensaoEnvioDiagnostico);
             }
             finally
             {
@@ -594,7 +595,14 @@ namespace NFe.Service
                             break;
 
                         case "dhevento":
-                            this.dadosEnvEvento.eventos[this.dadosEnvEvento.eventos.Count - 1].dhEvento = dados[1].Trim();
+                            var dataHoraEvento = dados[1].Trim();
+                            if (dados.Length > 2 && !string.IsNullOrWhiteSpace(dados[2]) &&
+                                DateTime.TryParseExact(dataHoraEvento, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+                                    System.Globalization.DateTimeStyles.None, out _))
+                            {
+                                dataHoraEvento += "T" + dados[2].Trim();
+                            }
+                            this.dadosEnvEvento.eventos[this.dadosEnvEvento.eventos.Count - 1].dhEvento = dataHoraEvento;
                             break;
 
                         case "tpevento":
@@ -948,11 +956,7 @@ namespace NFe.Service
                         evento.cOrgao = Convert.ToInt32(evento.chNFe.Substring(0, 2));
                     }
 
-                    if (evento.tpEmis == 0 && (tpe != ConvertTxt.tpEventos.tpEvConciliacaoFinanceiraNFe && tpe != ConvertTxt.tpEventos.tpEvCancelamentoConciliacaoFinanceiraNFe))
-                    {
-                        evento.tpEmis = Convert.ToInt32(evento.chNFe.Substring(34, 1));
-                    }
-
+                    // O processamento do XML recupera o tipo de emissão pela chave quando o TXT não informa tpEmis.
                     if (string.IsNullOrEmpty(evento.Id))
                     {
                         evento.Id = TpcnResources.ID.ToString() + evento.tpEvento + evento.chNFe + evento.nSeqEvento.ToString("00");

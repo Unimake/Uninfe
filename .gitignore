@@ -53,6 +53,12 @@ Generated\ Files/
 [Bb]uild[Ll]og.*
 *.trx
 
+# Arquivos locais da atualização do UniNFe
+iuninfe5.exe
+iuninfe5_beta.exe
+UltimaAtualizacao.xml
+versaouninfe.xml
+
 # NUnit
 *.VisualState.xml
 TestResult.xml
@@ -422,3 +428,18 @@ FodyWeavers.xsd
 /setup/send-ftp-log-iuninfe5.exe.xml
 /setup/send-ftp-log-iuninfe5_fw46_x86.exe.xml
 /planos
+
+# Configuração e retornos operacionais locais do AACBS
+/.local/aacbs/
+**/Erro/AACBS/
+*-ret-ped-aacbs-*.err
+
+# Retornos de NFS-e copiados para diagnóstico na raiz do repositório
+/*-ret-loterps.xml
+/*-ret-loterps.err
+/*-ret-loterps.ftp
+/*-procnfse.xml
+
+# Diretórios temporários de validação e revisão
+/.tmp-validacao-*/
+/.tmp-revisao-*/

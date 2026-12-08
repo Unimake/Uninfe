@@ -1,7 +1,11 @@
 #include ReadReg(HKEY_LOCAL_MACHINE,'Software\Sherlock Software\InnoTools\Downloader','ScriptPath','')
 
+#ifndef DFeRoot
+#define DFeRoot "..\..\Unimake.DFe"
+#endif
+
 #define MyAppName "Unimake.DFe"
-#define MyAppVersion "2026.08.16.1049"
+#define MyAppVersion GetVersionNumbersString(DFeRoot + "\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\Unimake.Business.DFe.dll")
 #define MyAppPublisher "Unimake Software"
 #define MyAppURL "http://www.uninfe.com.br"
 #define MyAppExeName "Unimake.Business.DFe.dll"
@@ -31,11 +35,11 @@ SolidCompression=yes
 AppCopyright=Unimake Software
 AppMutex=Unimake.DFe_MUTEX
 AllowUNCPath=False
-VersionInfoVersion=2026.08.16.1049
+VersionInfoVersion={#MyAppVersion}
 VersionInfoCopyright=2020 - Todos os direitos reservados
 VersionInfoProductName=Unimake.DFe
-VersionInfoProductVersion=2026.08.16.1049
-VersionInfoProductTextVersion=2026.08.16.1049
+VersionInfoProductVersion={#MyAppVersion}
+VersionInfoProductTextVersion={#MyAppVersion}
 UsePreviousAppDir=False
 PrivilegesRequired=admin
 
@@ -53,7 +57,7 @@ UseRelativePaths=True
 ;----------------------------------------------------------------------------------------------------
 ;Exemplo e dll em WINDEV
 ;----------------------------------------------------------------------------------------------------
-Source: "C:\projetos\github\Unimake.DFe\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\System.Security.Cryptography.Xml.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DFeRoot}\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\System.Security.Cryptography.Xml.dll"; DestDir: "{app}"; Flags: ignoreversion
 ;----------------------------------------------------------------------------------------------------
 ;Registrar
 ;----------------------------------------------------------------------------------------------------
@@ -62,30 +66,38 @@ Source: "Unregister_UnimakeDFe.bat"; DestDir: "{app}"; Flags: ignoreversion
 ;----------------------------------------------------------------------------------------------------
 ;.netstandard
 ;----------------------------------------------------------------------------------------------------
-Source: "C:\projetos\github\Unimake.DFe\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\Unimake.Business.DFe.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "C:\projetos\github\Unimake.DFe\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\Unimake.Utils.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "C:\projetos\github\Unimake.DFe\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\Unimake.Cryptography.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "C:\projetos\github\Unimake.DFe\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\Unimake.Extensions.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "C:\projetos\github\Unimake.DFe\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\Newtonsoft.Json.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DFeRoot}\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\Unimake.Business.DFe.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DFeRoot}\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\Unimake.Utils.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DFeRoot}\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\Unimake.Cryptography.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DFeRoot}\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\Unimake.Extensions.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DFeRoot}\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\Newtonsoft.Json.dll"; DestDir: "{app}"; Flags: ignoreversion
 ;----------------------------------------------------------------------------------------------------
 ;Gerador de CIOT em produção e dependências
 ;----------------------------------------------------------------------------------------------------
-Source: "C:\projetos\github\Unimake.DFe\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\GeradorCIOTShared.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "C:\projetos\github\Unimake.DFe\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\Microsoft.Bcl.AsyncInterfaces.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "C:\projetos\github\Unimake.DFe\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\System.Buffers.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "C:\projetos\github\Unimake.DFe\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\System.Memory.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "C:\projetos\github\Unimake.DFe\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\System.Net.Http.Json.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "C:\projetos\github\Unimake.DFe\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\System.Numerics.Vectors.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "C:\projetos\github\Unimake.DFe\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\System.Runtime.CompilerServices.Unsafe.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "C:\projetos\github\Unimake.DFe\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\System.Text.Encodings.Web.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "C:\projetos\github\Unimake.DFe\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\System.Text.Json.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "C:\projetos\github\Unimake.DFe\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\System.Threading.Tasks.Extensions.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "C:\projetos\github\Unimake.DFe\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\System.Net.Http.WinHttpHandler.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DFeRoot}\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\GeradorCIOTShared.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DFeRoot}\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\Microsoft.Bcl.AsyncInterfaces.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DFeRoot}\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\System.Buffers.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DFeRoot}\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\System.Memory.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DFeRoot}\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\System.Numerics.Vectors.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DFeRoot}\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\System.Runtime.CompilerServices.Unsafe.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DFeRoot}\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\System.Text.Encodings.Web.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DFeRoot}\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\System.Text.Json.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DFeRoot}\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\System.Threading.Tasks.Extensions.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DFeRoot}\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\System.Net.Http.WinHttpHandler.dll"; DestDir: "{app}"; Flags: ignoreversion
 
 ;----------------------------------------------------------------------------------------------------
+;Dependencias de runtime da compilacao INTEROP (inclui o parser JSON do AACBS).
+Source: "{#DFeRoot}\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\BouncyCastle.Cryptography.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DFeRoot}\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\Microsoft.Bcl.Cryptography.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DFeRoot}\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\Microsoft.CSharp.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DFeRoot}\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\System.Formats.Asn1.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DFeRoot}\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\System.Security.AccessControl.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DFeRoot}\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\System.Security.Cryptography.Cng.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DFeRoot}\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\System.Security.Cryptography.Pkcs.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DFeRoot}\source\Unimake.DFe\Compilacao\INTEROP_Release\netstandard2.0\System.Security.Principal.Windows.dll"; DestDir: "{app}"; Flags: ignoreversion
 ;DLLs net472
 ;----------------------------------------------------------------------------------------------------
-Source: "C:\projetos\github\Unimake.DFe\source\Unimake.DFe\Compilacao\INTEROP_Release\net472\Unimake.Security.Platform.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#DFeRoot}\source\Unimake.DFe\Compilacao\INTEROP_Release\net472\Unimake.Security.Platform.dll"; DestDir: "{app}"; Flags: ignoreversion
 
 [Run]
 Filename: "{app}\Register_UnimakeDFe.bat"; Flags: runhidden; StatusMsg: "Registrando dll"

@@ -2,6 +2,7 @@ using NFe.Components;
 using NFe.Settings;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Threading;
@@ -1276,28 +1277,32 @@ namespace NFe.Service
         /// Autor: Wandrey Mundin Ferreira
         /// Data: 25/11/2010
         /// </remarks>
-        public void XmlRetorno(string finalArqEnvio, string finalArqRetorno, string conteudoXMLRetorno, string pastaGravar, string nomeXMLDadosMsg)
+        public void XmlRetorno(string finalArqEnvio, string finalArqRetorno, string conteudoXMLRetorno, string pastaGravar, string nomeXMLDadosMsg) =>
+            XmlRetorno(finalArqEnvio, finalArqRetorno, conteudoXMLRetorno, pastaGravar, nomeXMLDadosMsg, null);
+
+        internal void XmlRetorno(string finalArqEnvio, string finalArqRetorno, string conteudoXMLRetorno, string pastaGravar, string nomeXMLDadosMsg,
+            Action<string> aposPublicarRetorno)
         {
             var emp = Empresas.FindEmpresaByThread();
+            var arqXMLRetorno = pastaGravar + "\\" +
+                Functions.ExtrairNomeArq(nomeXMLDadosMsg, finalArqEnvio) +
+                finalArqRetorno;
+
+            TFunctions.GravarXmlRetornoLocal(arqXMLRetorno, conteudoXMLRetorno, Empresas.Configuracoes[emp].PastaXmlRetorno);
+
             try
             {
-                //Gravar o arquivo XML de retorno
-                var arqXMLRetorno = pastaGravar + "\\" +
-                    Functions.ExtrairNomeArq(nomeXMLDadosMsg, finalArqEnvio) +
-                    finalArqRetorno;
-
-                File.WriteAllText(arqXMLRetorno, conteudoXMLRetorno);
-
-                //gravar o conteudo no FTP
                 XmlParaFTP(emp, arqXMLRetorno);
 
-                //Gravar o XML de retorno também no formato TXT
                 if (Empresas.Configuracoes[emp].GravarRetornoTXTNFe)
                 {
                     TXTRetorno(finalArqEnvio, finalArqRetorno, conteudoXMLRetorno);
                 }
             }
-            finally { }
+            finally
+            {
+                aposPublicarRetorno?.Invoke(arqXMLRetorno);
+            }
         }
 
         #endregion XmlRetorno()
@@ -1942,10 +1947,10 @@ namespace NFe.Service
 
                 //Montar o XML -procInutNFe.xml
                 var strXmlProcInutNfe = "<?xml version=\"1.0\" encoding=\"utf-8\"?>" +
-                    "<procInutNFe xmlns=\"" + NFeStrConstants.NAME_SPACE_NFE + "\" versao=\"" + versao + "\">" +
+                    "<ProcInutNFe xmlns=\"" + NFeStrConstants.NAME_SPACE_NFE + "\" versao=\"" + versao + "\">" +
                     strInutNFe +
                     strRetInut +
-                    "</procInutNFe>";
+                    "</ProcInutNFe>";
 
                 //Montar o nome do arquivo -proc-NFe.xml
                 var strNomeArqProcInutNFe = Empresas.Configuracoes[emp].PastaXmlEnviado + "\\" +
@@ -2627,20 +2632,7 @@ namespace NFe.Service
                 }
 
                 infEvento.AppendChild(CriaElemento(doc, TpcnResources.chNFe.ToString(), evento.chNFe));
-                // get the UTC offset depending on day light savings
-                /*Data e hora do evento no formato AAAA-MM-DDThh:mm:ssTZD (UTC - Universal Coordinated Time,
-                onde TZD pode ser -02:00 (Fernando de Noronha), -03:00(Brasília) ou -04:00 (Manaus), no horário de verão serão -
-                01:00, -02:00 e -03:00. Ex.: 2010-08-19T13:00:15-03:00.*/
-                if (!string.IsNullOrEmpty(evento.dhEvento))
-                {
-                    if (!(evento.dhEvento.EndsWith("-01:00") ||
-                            evento.dhEvento.EndsWith("-02:00") ||
-                            evento.dhEvento.EndsWith("-03:00") ||
-                            evento.dhEvento.EndsWith("-04:00")))
-                    {
-                        evento.dhEvento = Convert.ToDateTime(evento.dhEvento).ToString("yyyy-MM-dd\"T\"HH:mm:sszzz");
-                    }
-                }
+                evento.dhEvento = NormalizarDataHoraEvento(evento.dhEvento);
                 infEvento.AppendChild(CriaElemento(doc, TpcnResources.dhEvento.ToString(), evento.dhEvento));
                 infEvento.AppendChild(CriaElemento(doc, TpcnResources.tpEvento.ToString(), evento.tpEvento));
                 infEvento.AppendChild(CriaElemento(doc, TpcnResources.nSeqEvento.ToString(), evento.nSeqEvento.ToString()));
@@ -2821,7 +2813,10 @@ namespace NFe.Service
                         foreach (var element in evento.detPag)
                         {
                             XmlNode detPag = doc.CreateElement(TpcnResources.detPag.ToString());
-                            detPag.AppendChild(CriaElemento(doc, TpcnResources.indPag.ToString(), element.IndPag));
+                            if (!string.IsNullOrWhiteSpace(element.IndPag))
+                            {
+                                detPag.AppendChild(CriaElemento(doc, TpcnResources.indPag.ToString(), element.IndPag));
+                            }
                             detPag.AppendChild(CriaElemento(doc, TpcnResources.tPag.ToString(), element.TPag));
 
                             if (!string.IsNullOrEmpty(element.XPag))
@@ -2831,13 +2826,41 @@ namespace NFe.Service
 
                             detPag.AppendChild(CriaElemento(doc, TpcnResources.vPag.ToString(), element.VPag.ToString("0.00").Replace(",", ".")));
                             detPag.AppendChild(CriaElemento(doc, TpcnResources.dPag.ToString(), element.DPag));
-                            detPag.AppendChild(CriaElemento(doc, TpcnResources.CNPJPag.ToString(), element.CNPJPag));
-                            detPag.AppendChild(CriaElemento(doc, TpcnResources.UFPag.ToString(), element.UFPag));
-                            detPag.AppendChild(CriaElemento(doc, TpcnResources.CNPJIF.ToString(), element.CNPJIF));
-                            detPag.AppendChild(CriaElemento(doc, TpcnResources.tBand.ToString(), element.TBand));
-                            detPag.AppendChild(CriaElemento(doc, TpcnResources.cAut.ToString(), element.CAut));
-                            detPag.AppendChild(CriaElemento(doc, TpcnResources.CNPJReceb.ToString(), element.CNPJReceb));
-                            detPag.AppendChild(CriaElemento(doc, TpcnResources.UFReceb.ToString(), element.UFReceb));
+                            if (!string.IsNullOrWhiteSpace(element.CNPJPag) || !string.IsNullOrWhiteSpace(element.UFPag) ||
+                                !string.IsNullOrWhiteSpace(element.CNPJIF) || !string.IsNullOrWhiteSpace(element.TBand) ||
+                                !string.IsNullOrWhiteSpace(element.CAut))
+                            {
+                                if (string.IsNullOrWhiteSpace(element.CNPJPag) || string.IsNullOrWhiteSpace(element.UFPag))
+                                {
+                                    throw new InvalidOperationException("Informe CNPJPag e UFPag juntos no grupo detPag do eConf.");
+                                }
+
+                                detPag.AppendChild(CriaElemento(doc, TpcnResources.CNPJPag.ToString(), element.CNPJPag));
+                                detPag.AppendChild(CriaElemento(doc, TpcnResources.UFPag.ToString(), element.UFPag));
+
+                                if (!string.IsNullOrWhiteSpace(element.CNPJIF))
+                                {
+                                    detPag.AppendChild(CriaElemento(doc, TpcnResources.CNPJIF.ToString(), element.CNPJIF));
+                                }
+                                if (!string.IsNullOrWhiteSpace(element.TBand))
+                                {
+                                    detPag.AppendChild(CriaElemento(doc, TpcnResources.tBand.ToString(), element.TBand));
+                                }
+                                if (!string.IsNullOrWhiteSpace(element.CAut))
+                                {
+                                    detPag.AppendChild(CriaElemento(doc, TpcnResources.cAut.ToString(), element.CAut));
+                                }
+                            }
+                            if (!string.IsNullOrWhiteSpace(element.CNPJReceb) || !string.IsNullOrWhiteSpace(element.UFReceb))
+                            {
+                                if (string.IsNullOrWhiteSpace(element.CNPJReceb) || string.IsNullOrWhiteSpace(element.UFReceb))
+                                {
+                                    throw new InvalidOperationException("Informe CNPJReceb e UFReceb juntos no grupo detPag do eConf.");
+                                }
+
+                                detPag.AppendChild(CriaElemento(doc, TpcnResources.CNPJReceb.ToString(), element.CNPJReceb));
+                                detPag.AppendChild(CriaElemento(doc, TpcnResources.UFReceb.ToString(), element.UFReceb));
+                            }
 
                             detEvento.AppendChild(detPag);
                         }
@@ -4079,6 +4102,37 @@ namespace NFe.Service
 
         #region Métodos auxiliares
 
+        private static string NormalizarDataHoraEvento(string valor)
+        {
+            if (string.IsNullOrEmpty(valor))
+            {
+                return valor;
+            }
+
+            const string formato = "yyyy-MM-dd'T'HH:mm:sszzz";
+            if (!DateTimeOffset.TryParseExact(valor, formato, CultureInfo.InvariantCulture, DateTimeStyles.None, out var dataHora))
+            {
+                dataHora = DateTimeOffset.Parse(valor, CultureInfo.CurrentCulture);
+            }
+
+            if (!FusoPermitidoNoEvento(dataHora.Offset))
+            {
+                dataHora = dataHora.ToLocalTime();
+                if (!FusoPermitidoNoEvento(dataHora.Offset))
+                {
+                    dataHora = dataHora.ToUniversalTime();
+                }
+            }
+
+            return dataHora.ToString(formato, CultureInfo.InvariantCulture);
+        }
+
+        private static bool FusoPermitidoNoEvento(TimeSpan fuso)
+        {
+            // TDateTimeUTC: deslocamentos em horas inteiras de -11:00 a +12:00.
+            return fuso.Minutes == 0 && fuso.TotalHours >= -11 && fuso.TotalHours <= 12;
+        }
+
         private XmlElement CriaElemento(XmlDocument doc, string elName, string elValue, string ns)
         {
             var node = doc.CreateElement(elName, ns);
@@ -4572,7 +4626,16 @@ namespace NFe.Service
             var vFolder = "";
             ///
             /// exclui o arquivo de erro de FTP
-            Functions.DeletarArquivo(Path.Combine(Empresas.Configuracoes[emp].PastaXmlRetorno, Path.GetFileName(Path.ChangeExtension(vNomeDoArquivo, ".ftp"))));
+            var arquivoErroFtp = Path.Combine(Empresas.Configuracoes[emp].PastaXmlRetorno, Path.GetFileName(Path.ChangeExtension(vNomeDoArquivo, ".ftp")));
+            try
+            {
+                Functions.DeletarArquivo(arquivoErroFtp);
+            }
+            catch (Exception ex)
+            {
+                Auxiliar.WriteLogComEsperaLimitada($"Falha ao remover o arquivo de erro do FTP. ArquivoLocal={vNomeDoArquivo}, ArquivoErroFTP={arquivoErroFtp}.\r\nExcecaoCompleta|{ex}");
+                throw;
+            }
             ///
             /// o arquivo é Autorizado ou Denegado?
             if (vNomeDoArquivo.Contains(PastaEnviados.Autorizados.ToString()) ||
@@ -4626,6 +4689,7 @@ namespace NFe.Service
                     {
                         ///
                         /// grava um arquivo de erro com extensao "FTP" para diferenciar dos arquivos de erro
+                        Auxiliar.WriteLogComEsperaLimitada($"Falha ao iniciar o envio por FTP. ArquivoLocal={vNomeDoArquivo}, PastaFTP={vFolder}.\r\nExcecaoCompleta|{ex}");
                         oAux.GravarArqErroERP(Path.ChangeExtension(vNomeDoArquivo, ".ftp"), ex.Message);
                     }
                 }

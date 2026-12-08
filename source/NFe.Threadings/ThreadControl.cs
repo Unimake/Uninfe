@@ -1,4 +1,5 @@
-﻿using NFe.Service;
+﻿using NFe.Components;
+using NFe.Service;
 using NFe.Settings;
 using System;
 using System.Collections.Generic;
@@ -45,14 +46,23 @@ namespace NFe.Threadings
 
         #endregion Eventos
 
-        public ThreadItem(System.IO.FileInfo fi, int empresa)
+        private readonly bool? ehAACBS;
+
+        public ThreadItem(System.IO.FileInfo fi, int empresa) : this(fi, empresa, null)
+        {
+        }
+
+        internal ThreadItem(System.IO.FileInfo fi, int empresa, bool? ehAACBS)
         {
             FileInfo = fi;
             Empresa = empresa;
+            this.ehAACBS = ehAACBS;
         }
 
         public System.IO.FileInfo FileInfo { get; private set; }
         public int Empresa { get; private set; }
+        internal bool EhAACBS { get; private set; }
+        internal int VagasDisponiveisSemaforo { get; set; }
 
         /*<#8084>
          * Com a morte da classe ThreadControl, este método passou a ser responsável
@@ -65,6 +75,24 @@ namespace NFe.Threadings
         /// </summary>
         public void Run()
         {
+            if (!ehAACBS.HasValue)
+            {
+                if (!Service.Processar.TentarClassificarAACBS(Empresa, FileInfo.FullName, out var classificado))
+                {
+                    return;
+                }
+                EhAACBS = classificado;
+            }
+            else
+            {
+                EhAACBS = ehAACBS.Value;
+            }
+            if (EhAACBS)
+            {
+                Processar(this);
+                return;
+            }
+
             var empresa = Empresa >= 0 && Empresa < Empresas.Configuracoes.Count
                 ? Empresas.Configuracoes[Empresa]
                 : null;
@@ -89,14 +117,27 @@ namespace NFe.Threadings
             try
             {
                 //avisa que vai iniciar
-                if (OnStarted != null) OnStarted(item);
+                var iniciar = OnStarted;
+                if (EhAACBS && iniciar == null)
+                {
+                    FileSystemWatcher.ReconciliarPedidoAssumidoAACBS(FileInfo.FullName);
+                    return;
+                }
+                iniciar?.Invoke(item);
 
                 //avisa que vai finalizar
                 if (OnEnded != null) OnEnded(item);
             }
             catch (Exception ex)
             {
-                Auxiliar.WriteLog("Ocorreu um erro na execução da thread que está sendo executada.\r\nThreadControl.cs (1)\r\n" + ex.Message, true);
+                if (EhAACBS)
+                {
+                    FileSystemWatcher.ReconciliarPedidoAssumidoAACBS(FileInfo.FullName);
+                }
+                else
+                {
+                    Auxiliar.WriteLog("Ocorreu um erro na execução da thread que está sendo executada.\r\nThreadControl.cs (1)\r\n" + ex.Message, true);
+                }
             }
             finally
             {
@@ -108,7 +149,8 @@ namespace NFe.Threadings
                 }
                 catch (Exception ex)
                 {
-                    Auxiliar.WriteLog("Ocorreu um erro ao tentar remover o item da Thread que está sendo executada.\r\nThreadControl.cs (2)\r\n" + ex.Message, true);
+                    Auxiliar.WriteLog(EhAACBS ? "Falha local ao liberar a operação AACBS." :
+                        "Ocorreu um erro ao tentar remover o item da Thread que está sendo executada.\r\nThreadControl.cs (2)\r\n" + ex.Message, true);
                 }
             }
         }
@@ -155,6 +197,70 @@ namespace NFe.Threadings
      *</#8084>
      */
 
+    internal static class ControleThreads
+    {
+        private static readonly object Sincronizacao = new object();
+        private static readonly HashSet<Thread> Ativas = new HashSet<Thread>();
+
+        internal static Thread Iniciar(Action executar)
+        {
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    executar();
+                }
+                finally
+                {
+                    lock (Sincronizacao)
+                    {
+                        Ativas.Remove(Thread.CurrentThread);
+                        Monitor.PulseAll(Sincronizacao);
+                    }
+                }
+            }) { IsBackground = true };
+
+            lock (Sincronizacao)
+            {
+                Ativas.Add(thread);
+            }
+            try
+            {
+                thread.Start();
+                return thread;
+            }
+            catch
+            {
+                lock (Sincronizacao)
+                {
+                    Ativas.Remove(thread);
+                    Monitor.PulseAll(Sincronizacao);
+                }
+                throw;
+            }
+        }
+
+        internal static void Aguardar(Action informarEspera = null)
+        {
+            while (true)
+            {
+                lock (Sincronizacao)
+                {
+                    if (Ativas.Count == 0)
+                    {
+                        return;
+                    }
+                    if (Ativas.Contains(Thread.CurrentThread))
+                    {
+                        throw new InvalidOperationException("A conclusão dos processamentos deve ser aguardada fora das threads de serviço.");
+                    }
+                    Monitor.Wait(Sincronizacao, 5000);
+                }
+                informarEspera?.Invoke();
+            }
+        }
+    }
+
     #region ThreadService
 
     /// <summary>
@@ -164,8 +270,86 @@ namespace NFe.Threadings
     {
         public static NotifyIcon NotifyIconUniNFe;
         public static List<Thread> Threads = new List<Thread>();
+        private static readonly object CicloDeVida = new object();
+        private static readonly object Retomada = new object();
+        private static bool preparandoAtualizacao;
 
         public static void Stop()
+        {
+            lock (CicloDeVida)
+            {
+                Parar();
+            }
+        }
+
+        public static void PararParaAtualizacao(Action informarEspera = null)
+        {
+            lock (CicloDeVida)
+            {
+                preparandoAtualizacao = true;
+                Parar();
+            }
+
+            // A espera ocorre fora do lock: um arquivo de configuração em execução
+            // pode chamar Stop/Start antes de liberar a própria thread.
+            ControleThreads.Aguardar(informarEspera);
+        }
+
+        public static void RetomarAposAtualizacao(bool iniciarMonitor = true)
+        {
+            RetomarAposAtualizacao(iniciarMonitor ? (Action)Iniciar : null);
+        }
+
+        private static void RetomarAposAtualizacao(Action iniciarMonitor)
+        {
+            // Serializa também a limpeza de uma retomada que falhou, sem manter
+            // CicloDeVida bloqueado enquanto os arquivos concluem o processamento.
+            lock (Retomada)
+            {
+                lock (CicloDeVida)
+                {
+                    if (!preparandoAtualizacao)
+                    {
+                        return;
+                    }
+                }
+                ControleThreads.Aguardar();
+                try
+                {
+                    lock (CicloDeVida)
+                    {
+                        if (preparandoAtualizacao)
+                        {
+                            try
+                            {
+                                iniciarMonitor?.Invoke();
+                                preparandoAtualizacao = false;
+                            }
+                            catch
+                            {
+                                Parar();
+                                throw;
+                            }
+                        }
+                    }
+                }
+                catch
+                {
+                    // Uma inicialização parcial pode já ter recebido arquivos.
+                    // Aguarda esses arquivos antes de permitir uma nova tentativa.
+                    ControleThreads.Aguardar();
+                    lock (CicloDeVida)
+                    {
+                        MonitoraPasta.fsw.Clear();
+                        Threads.Clear();
+                        preparandoAtualizacao = false;
+                    }
+                    throw;
+                }
+            }
+        }
+
+        private static void Parar()
         {
             for (int i = 0; i < MonitoraPasta.fsw.Count; i++)
             {
@@ -197,6 +381,17 @@ namespace NFe.Threadings
 
         public static void Start()
         {
+            lock (CicloDeVida)
+            {
+                if (!preparandoAtualizacao && !MonitoraPasta.fsw.Exists(watcher => !watcher.StopWatch))
+                {
+                    Iniciar();
+                }
+            }
+        }
+
+        private static void Iniciar()
+        {
             ControleEncerramento.Reiniciar();
             Empresas.CarregaConfiguracao();
 
@@ -212,22 +407,16 @@ namespace NFe.Threadings
             Threads.Clear();
 
             //Executa a thread que faz a limpeza dos arquivos temporários
-            Thread t = new Thread(new Processar().LimpezaTemporario);
-            t.IsBackground = true;
-            t.Start();
+            Thread t = ControleThreads.Iniciar(new Processar().LimpezaTemporario);
             Threads.Add(t);
 
             //Executa a thread que faz a verificação das notas em processamento
-            Thread t2 = new Thread(new Processar().EmProcessamento);
-            t2.IsBackground = true;
-            t2.Start();
+            Thread t2 = ControleThreads.Iniciar(new Processar().EmProcessamento);
             Threads.Add(t2);
 
             //Executar a thread que faz a consulta do recibo das notas fiscais enviadas
             Processar srv = new Processar();
-            Thread t3 = new Thread(srv.GerarXMLPedRec);
-            t3.IsBackground = true;
-            t3.Start(new TaskNFeGerarXMLPedRec());
+            Thread t3 = ControleThreads.Iniciar(() => srv.GerarXMLPedRec(new TaskNFeGerarXMLPedRec()));
             Threads.Add(t3);
         }
     }

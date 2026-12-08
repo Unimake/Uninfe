@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exemplo estrutural de homologação com dados sintéticos. Para transmitir, gere a assinatura e o QR Code do ambiente com os dados do emitente. -->
+<NFGas xmlns="http://www.portalfiscal.inf.br/nfgas">
+  <infNFGas versao="1.00" Id="NFGas35261212345678000195760010000000031000000128">
+    <ide>
+      <cUF>35</cUF>
+      <tpAmb>2</tpAmb>
+      <mod>76</mod>
+      <serie>1</serie>
+      <nNF>3</nNF>
+      <cNF>0000012</cNF>
+      <cDV>8</cDV>
+      <dhEmi>2026-12-08T10:00:00-03:00</dhEmi>
+      <tpEmis>1</tpEmis>
+      <nSiteAutoriz>0</nSiteAutoriz>
+      <cMunFG>3550308</cMunFG>
+      <finNFGas>0</finNFGas>
+      <tpFat>1</tpFat>
+      <verProc>Unimake.DFe</verProc>
+    </ide>
+    <emit>
+      <CNPJ>12345678000195</CNPJ>
+      <IE>123456789110</IE>
+      <xNome>EMPRESA TESTE</xNome>
+      <enderEmit>
+        <xLgr>Rua Teste</xLgr>
+        <nro>100</nro>
+        <xBairro>Centro</xBairro>
+        <cMun>3550308</cMun>
+        <xMun>Sao Paulo</xMun>
+        <CEP>01001000</CEP>
+        <UF>SP</UF>
+        <email>fiscal+gas@emissor.example.com</email>
+      </enderEmit>
+    </emit>
+    <dest>
+      <xNome>CLIENTE TESTE</xNome>
+      <CPF>12345678909</CPF>
+      <enderDest>
+        <xLgr>Rua Consumidor</xLgr>
+        <nro>200</nro>
+        <xBairro>Centro</xBairro>
+        <cMun>3550308</cMun>
+        <xMun>Sao Paulo</xMun>
+        <CEP>01002000</CEP>
+        <UF>SP</UF>
+        <email>faturas@cliente.example.com</email>
+      </enderDest>
+    </dest>
+    <gMed xmlns="http://www.portalfiscal.inf.br/nfgas" nMed="01">
+      <idEqp>MEDIDOR-TESTE-01</idEqp>
+      <dMedAnt>2026-11-08</dMedAnt>
+      <vMedAnt>100.00</vMedAnt>
+      <dMedAtu>2026-12-08</dMedAtu>
+      <vMedAtu>110.00</vMedAtu>
+      <dMedProx>2027-01-08</dMedProx>
+      <tpEqp>1</tpEqp>
+      <tpMedidor>1</tpMedidor>
+      <descPontoCons>PONTO DE CONSUMO TESTE</descPontoCons>
+    </gMed>
+    <det nItem="1">
+      <gNormal>
+        <gTarif>
+          <dIniTarif>2026-11-09</dIniTarif>
+          <dFimTarif>2026-12-08</dFimTarif>
+          <nAto>0001</nAto>
+          <anoAto>2026</anoAto>
+          <tpFaixaCons>1</tpFaixaCons>
+          <vTarifAplic>10.00000000</vTarifAplic>
+        </gTarif>
+        <prod>
+          <indOrigemQtd>8</indOrigemQtd>
+          <gMedicao>
+            <nMed>01</nMed>
+            <nContrat>01</nContrat>
+            <gMedida>
+              <uMed>1</uMed>
+              <vMed>1</vMed>
+            </gMedida>
+          </gMedicao>
+          <cProd>GAS-TESTE</cProd>
+          <xProd>Fornecimento de gás canalizado</xProd>
+          <cClass>0010000</cClass>
+          <CFOP>5102</CFOP>
+          <uMed>1</uMed>
+          <qFaturada>10.0000</qFaturada>
+          <vItem>10.00</vItem>
+          <fatorPCS>1.0000</fatorPCS>
+          <fatorPTZ>1.0000</fatorPTZ>
+          <fatorP>1.0000</fatorP>
+          <fatorT>1.0000</fatorT>
+          <vProd>100.00</vProd>
+          <vItemLiq>8.12</vItemLiq>
+          <vProdLiq>81.20</vProdLiq>
+        </prod>
+        <imposto>
+          <orig>0</orig>
+          <ICMS00 xmlns="http://www.portalfiscal.inf.br/nfgas">
+            <CST>00</CST>
+            <vBC>100.00</vBC>
+            <pICMS>18.00</pICMS>
+            <vICMS>18.00</vICMS>
+          </ICMS00>
+          <IBSCBS>
+            <CST>000</CST>
+            <cClassTrib>000001</cClassTrib>
+            <gIBSCBS>
+              <vBC>72.75</vBC>
+              <gIBSUF>
+                <pIBSUF>0.10</pIBSUF>
+                <vIBSUF>0.07</vIBSUF>
+              </gIBSUF>
+              <gIBSMun>
+                <pIBSMun>0.00</pIBSMun>
+                <vIBSMun>0.00</vIBSMun>
+              </gIBSMun>
+              <vIBS>0.07</vIBS>
+              <gCBS>
+                <pCBS>0.90</pCBS>
+                <vCBS>0.65</vCBS>
+              </gCBS>
+            </gIBSCBS>
+          </IBSCBS>
+          <PIS>
+            <CST>01</CST>
+            <vBC>100.00</vBC>
+            <pPIS>1.65</pPIS>
+            <vPIS>1.65</vPIS>
+          </PIS>
+          <COFINS>
+            <CST>01</CST>
+            <vBC>100.00</vBC>
+            <pCOFINS>7.60</pCOFINS>
+            <vCOFINS>7.60</vCOFINS>
+          </COFINS>
+        </imposto>
+        <infAdProd>infAdProd1</infAdProd>
+      </gNormal>
+    </det>
+    <total>
+      <vProd>100.00</vProd>
+      <vProdLiq>81.20</vProdLiq>
+      <ICMSTot>
+        <vBC>100.00</vBC>
+        <vICMS>18.00</vICMS>
+        <vICMSDeson>0.00</vICMSDeson>
+        <vFCP>0.00</vFCP>
+        <vBCST>0.00</vBCST>
+        <vST>0.00</vST>
+        <vFCPST>0.00</vFCPST>
+      </ICMSTot>
+      <vRetTribTot>
+        <vRetPIS>0.00</vRetPIS>
+        <vRetCofins>0.00</vRetCofins>
+        <vRetCSLL>0.00</vRetCSLL>
+        <vIRRF>0.00</vIRRF>
+      </vRetTribTot>
+      <vCOFINS>7.60</vCOFINS>
+      <vPIS>1.65</vPIS>
+      <vTxReg>0.00</vTxReg>
+      <vNF>100.00</vNF>
+      <IBSCBSTot>
+        <vBCIBSCBS>72.75</vBCIBSCBS>
+        <gIBS>
+          <gIBSUF>
+            <vDif>0.00</vDif>
+            <vDevTrib>0.00</vDevTrib>
+            <vIBSUF>0.07</vIBSUF>
+          </gIBSUF>
+          <gIBSMun>
+            <vDif>0.00</vDif>
+            <vDevTrib>0.00</vDevTrib>
+            <vIBSMun>0.00</vIBSMun>
+          </gIBSMun>
+          <vIBS>0.07</vIBS>
+        </gIBS>
+        <gCBS>
+          <vDif>0.00</vDif>
+          <vDevTrib>0.00</vDevTrib>
+          <vCBS>0.65</vCBS>
+        </gCBS>
+        <gTribSN>
+          <vIBSSN>0.12</vIBSSN>
+          <vCBSSN>3.45</vCBSSN>
+        </gTribSN>
+      </IBSCBSTot>
+      <vTotDFe>100.00</vTotDFe>
+    </total>
+    <gFat>
+      <CompetFat>202612</CompetFat>
+      <dVencFat>2026-12-18</dVencFat>
+      <dProxLeitura>2027-01-08</dProxLeitura>
+      <codBarras>00190500954014481606906809350314337370000000100</codBarras>
+      <codDebAuto>1</codDebAuto>
+      <enderCorresp>
+        <xLgr>Rua Correspondencia</xLgr>
+        <nro>300</nro>
+        <xBairro>Centro</xBairro>
+        <cMun>3550308</cMun>
+        <xMun>Sao Paulo</xMun>
+        <CEP>01003000</CEP>
+        <UF>SP</UF>
+        <email>correspondencia@cliente.example.com</email>
+      </enderCorresp>
+      <gPIX>
+        <urlQRCodePIX>https://example.com/pix</urlQRCodePIX>
+      </gPIX>
+      <infAdFat>Fatura de teste NFGas</infAdFat>
+    </gFat>
+    <gAgencia>
+      <nomeAgenciaAtend>Agencia reguladora</nomeAgenciaAtend>
+      <gHistCons>
+        <xHistorico>Consumo meses anteriores</xHistorico>
+        <gCons>
+          <CompetFat>202611</CompetFat>
+          <uMed>1</uMed>
+          <qtdDias>30</qtdDias>
+          <medDiaria>1.0000</medDiaria>
+          <consumo>30.0000</consumo>
+          <vFat>100.0000</vFat>
+        </gCons>
+        <medMensal>30.0000</medMensal>
+      </gHistCons>
+    </gAgencia>
+    <infAdic>
+      <infAdFisco>Exemplo estrutural NFGas 1.00</infAdFisco>
+      <infCpl>Dados sintéticos para validação de leiaute</infCpl>
+    </infAdic>
+    <gRespTec>
+      <CNPJ>12345678000195</CNPJ>
+      <xContato>RESPONSAVEL TESTE</xContato>
+      <email>suporte@integrador.example.com</email>
+      <fone>11999999999</fone>
+    </gRespTec>
+  </infNFGas>
+  <infNFGasSupl>
+    <qrCodNFGas>https://example.com/nfgas?chNFGas=35261212345678000195760010000000031000000128&amp;tpAmb=2</qrCodNFGas>
+  </infNFGasSupl>
+  <!-- Assinatura sintética para validação estrutural do XSD; não é uma assinatura criptográfica válida. -->
+  <Signature xmlns="http://www.w3.org/2000/09/xmldsig#">
+    <SignedInfo>
+      <CanonicalizationMethod Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315" />
+      <SignatureMethod Algorithm="http://www.w3.org/2000/09/xmldsig#rsa-sha1" />
+      <Reference URI="#NFGas35261212345678000195760010000000031000000128">
+        <Transforms>
+          <Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature" />
+          <Transform Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315" />
+        </Transforms>
+        <DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha1" />
+        <DigestValue>AA==</DigestValue>
+      </Reference>
+    </SignedInfo>
+    <SignatureValue>AA==</SignatureValue>
+    <KeyInfo>
+      <X509Data>
+        <X509Certificate>AA==</X509Certificate>
+      </X509Data>
+    </KeyInfo>
+  </Signature>
+</NFGas>

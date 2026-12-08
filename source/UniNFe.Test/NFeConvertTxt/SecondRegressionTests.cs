@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Xml;
 using NFe.ConvertTxt;
 using NFe.Settings;
+using Unimake.Business.DFe;
 using Unimake.Business.DFe.Utility;
 using Xunit;
 
@@ -14,6 +15,63 @@ namespace UniNFe.Test.NFeConvertTxt
     [Collection("NFeConvertTxt")]
     public sealed class SecondRegressionTests
     {
+        [Fact]
+        public void ConversoresDevemPreservarIpiDaNota177783()
+        {
+            var arquivo = Path.Combine(AppContext.BaseDirectory, "NFeConvertTxt", "Fixtures", "000177783-valores-liquidos-ipi-nfe.txt");
+            var fixture = new NFeConvertTxtFixture();
+            using (var resultado = fixture.Converter(arquivo))
+            {
+                Assert.True(resultado.Sucesso, resultado.MensagemErro);
+                var pasta = Path.Combine(Path.GetTempPath(), "UniNFe.Test", "NFeConvertTxt", Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(pasta);
+                try
+                {
+                    var legadoGerador = new NFeW { cMensagemErro = string.Empty };
+                    typeof(NFeW).GetMethod("GerarXmlLegado", BindingFlags.Instance | BindingFlags.NonPublic)
+                        .Invoke(legadoGerador, new object[] { resultado.Nota, pasta, arquivo });
+                    var xmlLegado = new XmlDocument();
+                    xmlLegado.Load(legadoGerador.cFileName);
+
+                    var conversaoNova = new Unimake.Business.DFe.Xml.NFe.NFeTxtConverter().Converter(arquivo);
+                    Assert.True(conversaoNova.Sucesso, conversaoNova.MensagemErro);
+                    var xmlNovo = new XmlDocument();
+                    xmlNovo.LoadXml(Assert.Single(conversaoNova.Documentos).Xml);
+
+                    foreach (var xml in new[] { xmlLegado, xmlNovo })
+                    {
+                        var ipi = xml.SelectSingleNode("//*[local-name()='det']/*[local-name()='imposto']/*[local-name()='IPI']/*[local-name()='IPITrib']");
+                        Assert.NotNull(ipi);
+                        Assert.Equal("50", ipi.SelectSingleNode("*[local-name()='CST']")?.InnerText);
+                        Assert.Equal("872.50", ipi.SelectSingleNode("*[local-name()='vBC']")?.InnerText);
+                        Assert.Equal("3.2500", ipi.SelectSingleNode("*[local-name()='pIPI']")?.InnerText);
+                        Assert.Equal("28.36", ipi.SelectSingleNode("*[local-name()='vIPI']")?.InnerText);
+                    }
+
+                    Assert.Null(xmlLegado.SelectSingleNode("//*[local-name()='vUnComLiq']"));
+                    Assert.Null(xmlLegado.SelectSingleNode("//*[local-name()='vProdLiqTot']"));
+                    Assert.Equal("872.5", xmlNovo.SelectSingleNode("//*[local-name()='vUnComLiq']")?.InnerText);
+                    Assert.Equal("872.50", xmlNovo.SelectSingleNode("//*[local-name()='vProdLiqTot']")?.InnerText);
+
+                    // I11A e W01A foram adicionados somente ao conversor novo; compare o restante da NF-e.
+                    foreach (var tag in new[] { "vUnComLiq", "vProdLiq", "vProdLiqTot" })
+                    {
+                        XmlNode elemento;
+                        while ((elemento = xmlNovo.SelectSingleNode("//*[local-name()='" + tag + "']")) != null)
+                        {
+                            elemento.ParentNode.RemoveChild(elemento);
+                        }
+                    }
+                    var diferenca = NFeConvertTxtXmlComparer.Comparar(xmlLegado.OuterXml, xmlNovo.OuterXml);
+                    Assert.True(diferenca == null, diferenca);
+                }
+                finally
+                {
+                    if (Directory.Exists(pasta)) Directory.Delete(pasta, true);
+                }
+            }
+        }
+
         [Fact]
         public void ConversoresDevemRejeitarTxtSemSegmentoB()
         {
@@ -31,7 +89,7 @@ namespace UniNFe.Test.NFeConvertTxt
         }
 
         [Fact]
-        public void DllDeveRejeitarGrupoGCurtoSemG02OuG02A()
+        public void DllDeveGerarCnpjVazioParaGrupoGCurtoSemG02OuG02A()
         {
             var origem = Path.Combine(AppContext.BaseDirectory, "NFeConvertTxt", "Fixtures", "Regressions", "000000011-devolucao-rtc-nfe.txt");
             var arquivoTemporario = Path.GetTempFileName();
@@ -42,14 +100,85 @@ namespace UniNFe.Test.NFeConvertTxt
 
                 var resultado = new Unimake.Business.DFe.Xml.NFe.NFeTxtConverter().Converter(arquivoTemporario);
 
-                Assert.False(resultado.Sucesso);
-                Assert.Empty(resultado.Documentos);
-                Assert.Contains("Grupo G (entrega)", resultado.MensagemErro);
-                Assert.Contains("G02/G02A", resultado.MensagemErro);
+                Assert.True(resultado.Sucesso, resultado.MensagemErro);
+                var xml = new XmlDocument();
+                xml.LoadXml(Assert.Single(resultado.Documentos).Xml);
+                var cnpj = xml.SelectSingleNode("//*[local-name()='entrega']/*[local-name()='CNPJ']");
+                Assert.NotNull(cnpj);
+                Assert.Equal(string.Empty, cnpj.InnerText);
             }
             finally
             {
                 File.Delete(arquivoTemporario);
+            }
+        }
+
+        [Fact]
+        public void RemessaComodatoDevePreservarDiferencaEntreLegadoEDllSemDocumentoEntrega()
+        {
+            var origem = Path.Combine(AppContext.BaseDirectory, "NFeConvertTxt", "Fixtures", "Regressions", "001157999-entrega-sem-documento-nfe.txt");
+            var fixture = new NFeConvertTxtFixture();
+            var pastaLegado = Path.Combine(Path.GetTempPath(), "UniNFe.Test", "NFeConvertTxt", Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(pastaLegado);
+
+            try
+            {
+                using (var leituraLegada = fixture.Converter(origem))
+                {
+                    Assert.True(leituraLegada.Sucesso, leituraLegada.MensagemErro);
+                    var geradorLegado = new NFeW { cMensagemErro = string.Empty };
+                    var excecao = Assert.Throws<TargetInvocationException>(() =>
+                        typeof(NFeW).GetMethod("GerarXmlLegado", BindingFlags.Instance | BindingFlags.NonPublic)
+                            .Invoke(geradorLegado, new object[] { leituraLegada.Nota, pastaLegado, origem }));
+                    Assert.Contains("CNPJ/CPF inválido", excecao.InnerException?.Message);
+                }
+
+                var novo = new Unimake.Business.DFe.Xml.NFe.NFeTxtConverter().Converter(origem);
+                Assert.True(novo.Sucesso, novo.MensagemErro);
+                var xmlSemDocumento = new XmlDocument();
+                xmlSemDocumento.LoadXml(Assert.Single(novo.Documentos).Xml);
+                var entrega = ObterElemento(novo.Documentos[0].Xml, "entrega");
+                Assert.NotNull(entrega);
+                Assert.NotNull(entrega.SelectSingleNode("*[local-name()='CNPJ']"));
+                Assert.Equal(string.Empty, entrega.SelectSingleNode("*[local-name()='CNPJ']").InnerText);
+                Assert.Equal("99999999000191", ObterElemento(novo.Documentos[0].Xml, "autXML")?.SelectSingleNode("*[local-name()='CNPJ']")?.InnerText);
+
+                var validacao = new ValidarSchema();
+                validacao.Validar(xmlSemDocumento, "NFe.nfe_v4.00.xsd", "http://www.portalfiscal.inf.br/nfe");
+                Assert.False(validacao.Success);
+                Assert.Contains("Signature", validacao.ErrorMessage);
+                Assert.Equal(1, validacao.ErrorMessage.Split(new[] { "Linha:" }, StringSplitOptions.None).Length - 1);
+
+                var corrigido = Path.GetTempFileName();
+                try
+                {
+                    var conteudo = File.ReadAllText(origem)
+                        .Replace("G51|99999999000191|", "G02|99999999000191|" + Environment.NewLine + "G51|99999999000191|");
+                    File.WriteAllText(corrigido, conteudo);
+
+                    using (var legadoCorrigido = fixture.Converter(corrigido))
+                    {
+                        Assert.True(legadoCorrigido.Sucesso, legadoCorrigido.MensagemErro);
+                        var novoCorrigido = new Unimake.Business.DFe.Xml.NFe.NFeTxtConverter().Converter(corrigido);
+                        Assert.True(novoCorrigido.Sucesso, novoCorrigido.MensagemErro);
+
+                        var geradorLegado = new NFeW { cMensagemErro = string.Empty };
+                        typeof(NFeW).GetMethod("GerarXmlLegado", BindingFlags.Instance | BindingFlags.NonPublic)
+                            .Invoke(geradorLegado, new object[] { legadoCorrigido.Nota, pastaLegado, corrigido });
+                        var xmlLegado = File.ReadAllText(geradorLegado.cFileName);
+                        var xmlNovo = Assert.Single(novoCorrigido.Documentos).Xml;
+                        Assert.Null(NFeConvertTxtXmlComparer.Comparar(xmlLegado, xmlNovo));
+                        Assert.Equal("99999999000191", ObterElemento(xmlNovo, "entrega")?.SelectSingleNode("*[local-name()='CNPJ']")?.InnerText);
+                    }
+                }
+                finally
+                {
+                    File.Delete(corrigido);
+                }
+            }
+            finally
+            {
+                if (Directory.Exists(pastaLegado)) Directory.Delete(pastaLegado, true);
             }
         }
 
@@ -504,7 +633,8 @@ namespace UniNFe.Test.NFeConvertTxt
                         novoParaComparacao = NormalizarRetornoVasilhames(novo);
                     }
 
-                    var diferenca = NFeConvertTxtXmlComparer.Comparar(legadoParaComparacao, novoParaComparacao);
+                    var diferenca = NFeConvertTxtXmlComparer.CompararComTotaisOpcionais(
+                        legadoParaComparacao, novoParaComparacao, File.ReadLines(arquivo));
                     Assert.True(diferenca == null, diferenca);
                 }
                 finally { if (Directory.Exists(pasta)) Directory.Delete(pasta, true); }
@@ -857,6 +987,17 @@ namespace UniNFe.Test.NFeConvertTxt
         {
             var dadosIdentificaveis = new[]
             {
+                "CORT-LINE INDUSTRIA E COMERCIO DE ACO LTDA",
+                "SUCALOG COMERCIO E RECICLAGEM DE METAIS",
+                "60652682000149",
+                "33883261000156",
+                "nfe@sucalog.com.br",
+                "ESTRADA JOSE POLI",
+                "AM PNEUS DISTRIBUIDORA DE BARRA MANSA LTDA FILIAL 4",
+                "CONTINENTAL DO BRASIL PRODUTOS AUTOMOTIVOS LTDA",
+                "RUA ARY FONTINELLE",
+                "10882131000446",
+                "02036483000614",
                 "LBA-LINHA BRANCA E AUTOMOTIVA LTDA",
                 "nfe@lba.ind.br",
                 "RODOVIA ARNALDO JULIO MAUERBERG",

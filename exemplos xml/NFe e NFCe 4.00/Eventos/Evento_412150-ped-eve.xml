@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<envEvento versao="1.00" xmlns="http://www.portalfiscal.inf.br/nfe">
+	<idLote>000000000000001</idLote>
+	<evento versao="1.00">
+		<infEvento Id="ID4121504127059999999900019155001000016005150016005401">
+			<cOrgao>13</cOrgao>
+			<tpAmb>2</tpAmb>
+			<CNPJ>11111111000191</CNPJ>
+			<chNFe>41270599999999000191550010000160051500160054</chNFe>
+			<dhEvento>2027-05-11T09:00:00-04:00</dhEvento>
+			<tpEvento>412150</tpEvento>
+			<nSeqEvento>1</nSeqEvento>
+			<verEvento>1.00</verEvento>
+			<detEvento versao="1.00">
+				<descEvento>Apresentação para Desembaraço Fiscal em área incentivada</descEvento>
+				<cOrgaoAutor>13</cOrgaoAutor>
+				<tpAutor>5</tpAutor>
+				<verAplic>TESTE 1.0</verAplic>
+				<xObs>Mercadoria apresentada para conferencia no posto fiscal de teste.</xObs>
+			</detEvento>
+		</infEvento>
+	</evento>
+</envEvento>

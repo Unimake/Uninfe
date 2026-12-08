@@ -5,9 +5,12 @@ using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Net;
+using System.Runtime.InteropServices;
 using System.Security.Authentication;
 using System.Security.Cryptography;
+using System.Text;
 using System.Xml;
+using TarefaAssincrona = System.Threading.Tasks.Task;
 using Unimake.Business.DFe.Servicos;
 
 namespace NFe.Service
@@ -111,7 +114,7 @@ namespace NFe.Service
                     MoveArqErro(arquivo);
                 }
 
-                File.WriteAllText(arqErro, erroMessage);
+                GravarRetornoLocal(arqErro, erroMessage);
                 Auxiliar.WriteLog("Retorno de erro gravado para o ERP. ArquivoEntrada=" + arquivo +
                     ", ArquivoRetorno=" + arqErro, false);
             }
@@ -142,10 +145,7 @@ namespace NFe.Service
             var ex = exception.GetLastException();
             var erroMessage = string.Empty;
 
-            erroMessage += "Versão UniNFe|" + versao + " - " + dataHoraAplicacao + "\r\n" +
-                "ErrorCode|" + ((int)erroPadrao).ToString("0000000000") +
-                "\r\n" +
-                "Message|" + ex.Message +
+            erroMessage += FormatarCabecalhoErro(erroPadrao, ex.Message, versao + " - " + dataHoraAplicacao) +
                 "\r\n" +
                 "StackTrace|" + ex.StackTrace +
                 "\r\n" +
@@ -199,6 +199,163 @@ namespace NFe.Service
         }
 
         #endregion MontaStringErro()
+
+        internal static string FormatarCabecalhoErro(ErroPadrao erroPadrao, string mensagem, string versao) =>
+            "Versão UniNFe|" + versao + "\r\n" +
+            "ErrorCode|" + ((int)erroPadrao).ToString("0000000000") + "\r\n" +
+            "Message|" + mensagem;
+
+        /// <summary>Grava um retorno local sem movimentar o pedido ou encaminhar o conteúdo.</summary>
+        internal static void GravarRetornoLocal(string destino, string texto, bool atomico = false)
+        {
+            if (!atomico)
+            {
+                File.WriteAllText(destino, texto);
+                return;
+            }
+
+            var temporario = NomeTemporarioDoRetorno(Path.GetDirectoryName(destino));
+            try
+            {
+                GravarRetornoTemporario(temporario, texto);
+
+                if (File.Exists(destino))
+                {
+                    try
+                    {
+                        File.Replace(temporario, destino, null);
+                        return;
+                    }
+                    catch (FileNotFoundException)
+                    {
+                        // O ERP pode ter retirado a versão anterior durante a publicação.
+                    }
+                }
+
+                File.Move(temporario, destino);
+            }
+            finally
+            {
+                ExcluirRetornoTemporario(temporario);
+            }
+        }
+
+        internal const string PrefixoTemporarioXmlRetorno = ".uninfe-retorno-";
+
+        internal static void GravarXmlRetornoLocal(string destino, string texto, string pastaRetorno)
+        {
+            var pastaDestino = Path.GetDirectoryName(destino);
+            if (File.Exists(destino) || !ConfiguracaoApp.CaminhosIguais(pastaDestino, pastaRetorno))
+            {
+                // Preserva o evento Changed e a escrita permitida pelos leitores do retorno anterior.
+                File.WriteAllText(destino, texto);
+                return;
+            }
+
+            var temporario = NomeTemporarioDoRetorno(pastaDestino, PrefixoTemporarioXmlRetorno);
+            try
+            {
+                GravarRetornoTemporario(temporario, texto ?? string.Empty);
+
+                // O link publica o nome definitivo com Created, quando o conteúdo já está pronto.
+                if (CreateHardLinkW(destino, temporario, IntPtr.Zero))
+                {
+                    return;
+                }
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException || ex is PathTooLongException)
+            {
+                // A pasta pode permitir a gravação do nome definitivo, mesmo sem permitir o temporário.
+            }
+            finally
+            {
+                _ = ExcluirTemporarioXmlRetorno(temporario);
+            }
+
+            // Mantém o fluxo anterior em pastas sem suporte a hard links ou se o destino surgiu nesse intervalo.
+            File.WriteAllText(destino, texto);
+        }
+
+        private static string NomeTemporarioDoRetorno(string pasta, string prefixo = "") =>
+            Path.Combine(pasta, prefixo + Guid.NewGuid().ToString("N") + ".tmp");
+
+        private static void GravarRetornoTemporario(string temporario, string texto)
+        {
+            using (var stream = new FileStream(temporario, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                var dados = new UTF8Encoding(false, true).GetBytes(texto);
+                stream.Write(dados, 0, dados.Length);
+                stream.Flush(true);
+            }
+        }
+
+        private static void ExcluirRetornoTemporario(string temporario)
+        {
+            try { File.Delete(temporario); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+
+        internal static async TarefaAssincrona ExcluirTemporarioXmlRetorno(string temporario)
+        {
+            for (var tentativa = 0; ; tentativa++)
+            {
+                try
+                {
+                    File.Delete(temporario);
+                    return;
+                }
+                catch (DirectoryNotFoundException)
+                {
+                    return;
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                {
+                    if (tentativa == 4)
+                    {
+                        RegistrarFalhaLimpezaTemporario(temporario, ex);
+                        return;
+                    }
+                }
+
+                await TarefaAssincrona.Delay(250).ConfigureAwait(false);
+            }
+        }
+
+        internal static void LimparTemporariosXmlRetorno(string pastaRetorno, DateTime limiteUtc)
+        {
+            if (!Directory.Exists(pastaRetorno))
+            {
+                return;
+            }
+
+            var pasta = new DirectoryInfo(pastaRetorno);
+            try
+            {
+                foreach (var arquivo in pasta.EnumerateFiles(PrefixoTemporarioXmlRetorno + "*.tmp", SearchOption.TopDirectoryOnly))
+                {
+                    if (arquivo.Name.StartsWith(PrefixoTemporarioXmlRetorno, StringComparison.OrdinalIgnoreCase) &&
+                        string.Equals(arquivo.Extension, ".tmp", StringComparison.OrdinalIgnoreCase) &&
+                        Guid.TryParseExact(Path.GetFileNameWithoutExtension(arquivo.Name).Substring(PrefixoTemporarioXmlRetorno.Length), "N", out _) &&
+                        arquivo.CreationTimeUtc <= limiteUtc)
+                    {
+                        _ = ExcluirTemporarioXmlRetorno(arquivo.FullName);
+                    }
+                }
+            }
+            catch (DirectoryNotFoundException) { }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                RegistrarFalhaLimpezaTemporario(pasta.FullName, ex);
+            }
+        }
+
+        private static void RegistrarFalhaLimpezaTemporario(string caminho, Exception ex) =>
+            Functions.WriteLog($"Falha ao limpar temporário do XML de retorno. Caminho={caminho}. Erro={ex.Message}",
+                false, true, string.Empty, 250);
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+        private static extern bool CreateHardLinkW(string novoArquivo, string arquivoExistente, IntPtr reservado);
 
         #endregion GravarArqErroServico()
 

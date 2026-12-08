@@ -38,11 +38,17 @@ namespace NFe.Threadings
         /// <param name="item">Item que deverá ser processado</param>
         private static void Processar(ThreadItem item)
         {
-            FileSystemWatcher._pool.WaitOne();
-
-            // A padding interval to make the output more orderly.
-            int padding = Interlocked.Add(ref FileSystemWatcher._padding, 100);
-            new Processar().ProcessaArquivo(item.Empresa, item.FileInfo.FullName);            
+            var pool = FileSystemWatcher._pool;
+            pool.WaitOne();
+            try
+            {
+                Interlocked.Add(ref FileSystemWatcher._padding, 100);
+                new Processar().ProcessaArquivo(item.Empresa, item.FileInfo.FullName, item.EhAACBS);
+            }
+            finally
+            {
+                item.VagasDisponiveisSemaforo = pool.Release() + 1;
+            }
         }
         #endregion
 
@@ -56,8 +62,9 @@ namespace NFe.Threadings
             Auxiliar.WriteLog("O arquivo " + item.FileInfo.FullName + " foi descarregado da lista de processamento (Última alteração do arquivo: " + item.FileInfo.LastWriteTime + ")", false);
 
             //Se estiver reconfigurando o UniNFe, tem que reiniciar as threads
-            if (item.FileInfo.FullName.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.AltCon).EnvioXML) >= 0 ||
-                item.FileInfo.FullName.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.AltCon).EnvioTXT) >= 0)
+            if (!item.EhAACBS &&
+                (item.FileInfo.FullName.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.AltCon).EnvioXML) >= 0 ||
+                 item.FileInfo.FullName.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.AltCon).EnvioTXT) >= 0))
             {
                 ThreadService.Stop();
                 ThreadService.Start();
@@ -72,8 +79,7 @@ namespace NFe.Threadings
         /// <param name="item"></param>
         protected void ThreadItem_OnEnded(ThreadItem item)
         {
-            int listCount = FileSystemWatcher._pool.Release();
-            Auxiliar.WriteLog("O arquivo " + item.FileInfo.FullName + " encerrou a execução. Consulte o retorno para verificar o resultado. Vagas disponíveis no semáforo (" + listCount.ToString() + "). (Última alteração do arquivo: " + item.FileInfo.LastWriteTime + ")", false);
+            Auxiliar.WriteLog("O arquivo " + item.FileInfo.FullName + " encerrou a execução. Consulte o retorno para verificar o resultado. Vagas disponíveis no semáforo (" + item.VagasDisponiveisSemaforo.ToString() + "). (Última alteração do arquivo: " + item.FileInfo.LastWriteTime + ")", false);
         }
         #endregion
 
@@ -90,8 +96,11 @@ namespace NFe.Threadings
 
         protected virtual void Dispose(bool disposing)
         {
-            if (disposing)
+            if (disposing && !Disposed)
             {
+                ThreadItem.OnEnded -= ThreadItem_OnEnded;
+                ThreadItem.OnReleased -= ThreadItem_OnReleased;
+                ThreadItem.OnStarted -= ThreadItem_OnStarted;
                 GC.SuppressFinalize(this);
             }
 

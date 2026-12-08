@@ -7,7 +7,7 @@ namespace NFe.Settings
 {
     internal static class ProtecaoPinCertificado
     {
-        internal const string Prefixo = "dpapi:v1:";
+        internal const string Prefixo = ProtecaoDpapi.Prefixo;
         private static readonly byte[] Entropia = Encoding.UTF8.GetBytes("UniNFe:CertificadoPIN:DPAPI:v1");
 
         internal static string Proteger(string pin)
@@ -17,19 +17,7 @@ namespace NFe.Settings
                 return string.Empty;
             }
 
-            byte[] texto = null;
-            byte[] protegido = null;
-            try
-            {
-                texto = Encoding.UTF8.GetBytes(pin);
-                protegido = ProtectedData.Protect(texto, Entropia, DataProtectionScope.LocalMachine);
-                return Prefixo + Convert.ToBase64String(protegido);
-            }
-            finally
-            {
-                Limpar(texto);
-                Limpar(protegido);
-            }
+            return ProtecaoDpapi.Proteger(pin, Entropia, Encoding.UTF8);
         }
 
         internal static bool TryDesproteger(string valorPersistido, out string pin, out string mensagem)
@@ -44,7 +32,7 @@ namespace NFe.Settings
 
             if (valorPersistido.StartsWith(Prefixo, StringComparison.Ordinal))
             {
-                return TryDesprotegerDpapi(valorPersistido.Substring(Prefixo.Length), out pin, out mensagem);
+                return TryDesprotegerDpapi(valorPersistido, out pin, out mensagem);
             }
 
             if (EhTextoDeErroLegado(valorPersistido))
@@ -71,28 +59,19 @@ namespace NFe.Settings
             return true;
         }
 
-        private static bool TryDesprotegerDpapi(string base64, out string pin, out string mensagem)
+        private static bool TryDesprotegerDpapi(string valor, out string pin, out string mensagem)
         {
             pin = string.Empty;
             mensagem = string.Empty;
-            byte[] protegido = null;
-            byte[] texto = null;
             try
             {
-                protegido = Convert.FromBase64String(base64);
-                texto = ProtectedData.Unprotect(protegido, Entropia, DataProtectionScope.LocalMachine);
-                pin = Encoding.UTF8.GetString(texto);
+                pin = ProtecaoDpapi.Desproteger(valor, Entropia, Encoding.UTF8);
                 return true;
             }
             catch (Exception ex) when (ex is FormatException || ex is CryptographicException)
             {
                 mensagem = "Não foi possível abrir o PIN protegido nesta máquina. Informe o PIN novamente.";
                 return false;
-            }
-            finally
-            {
-                Limpar(protegido);
-                Limpar(texto);
             }
         }
 
@@ -102,14 +81,6 @@ namespace NFe.Settings
                 (valor.StartsWith("Wrong Input.", StringComparison.OrdinalIgnoreCase) ||
                  valor.StartsWith("Digite os valores Corretamente.", StringComparison.OrdinalIgnoreCase) ||
                  valor.StartsWith("String errada.", StringComparison.OrdinalIgnoreCase));
-        }
-
-        private static void Limpar(byte[] buffer)
-        {
-            if (buffer != null)
-            {
-                Array.Clear(buffer, 0, buffer.Length);
-            }
         }
     }
 }

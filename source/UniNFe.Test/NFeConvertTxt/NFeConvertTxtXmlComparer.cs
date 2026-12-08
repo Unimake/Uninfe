@@ -20,6 +20,73 @@ namespace UniNFe.Test.NFeConvertTxt
             return CompararElemento(xmlEsperado.DocumentElement, xmlAtual.DocumentElement, string.Empty);
         }
 
+        public static string CompararComTotaisOpcionais(string legado, string novo, IEnumerable<string> linhasTxt)
+        {
+            var xmlLegado = Carregar(legado);
+            var xmlNovo = Carregar(novo);
+            var linhas = linhasTxt.ToList();
+            var segmentos = new HashSet<string>(linhas
+                .Select(linha => linha.TrimStart().Split('|')[0]), StringComparer.OrdinalIgnoreCase);
+
+            NormalizarGrupoNaoInformado(xmlLegado, xmlNovo, segmentos, "gIBS", "W36", "W37", "W42");
+            NormalizarGrupoNaoInformado(xmlLegado, xmlNovo, segmentos, "gCBS", "W50");
+            NormalizarGrupoZeroExplicito(xmlLegado, xmlNovo, linhas, "gMono", "W57");
+            NormalizarGrupoZeroExplicito(xmlLegado, xmlNovo, linhas, "gEstornoCred", "W59E");
+
+            return Comparar(xmlLegado.OuterXml, xmlNovo.OuterXml);
+        }
+
+        private static void NormalizarGrupoNaoInformado(XmlDocument legado, XmlDocument novo,
+            HashSet<string> segmentos, string nomeGrupo, params string[] segmentosDoGrupo)
+        {
+            if (segmentosDoGrupo.Any(segmentos.Contains)) return;
+
+            var grupoLegado = GrupoTotal(legado, nomeGrupo);
+            var grupoNovo = GrupoTotal(novo, nomeGrupo);
+            if (grupoNovo == null && ValoresTodosZero(grupoLegado))
+            {
+                grupoLegado.ParentNode.RemoveChild(grupoLegado);
+            }
+        }
+
+        private static void NormalizarGrupoZeroExplicito(XmlDocument legado, XmlDocument novo,
+            IEnumerable<string> linhas, string nomeGrupo, string segmento)
+        {
+            if (!linhas.Any(linha => SegmentoExplicitamenteZerado(linha, segmento))) return;
+
+            var grupoLegado = GrupoTotal(legado, nomeGrupo);
+            var grupoNovo = GrupoTotal(novo, nomeGrupo);
+            if (grupoLegado == null && ValoresTodosZero(grupoNovo))
+            {
+                grupoNovo.ParentNode.RemoveChild(grupoNovo);
+            }
+        }
+
+        private static bool SegmentoExplicitamenteZerado(string linha, string segmento)
+        {
+            var campos = linha.Trim().Split('|');
+            if (!string.Equals(campos[0], segmento, StringComparison.OrdinalIgnoreCase)) return false;
+
+            var ultimoCampo = campos.Length - 1;
+            if (campos[ultimoCampo].Length == 0) ultimoCampo--;
+            var valores = campos.Skip(1).Take(ultimoCampo).ToList();
+            return valores.Any(campo => !string.IsNullOrWhiteSpace(campo)) && valores.All(campo =>
+                string.IsNullOrWhiteSpace(campo) ||
+                (decimal.TryParse(campo, NumberStyles.Number, CultureInfo.InvariantCulture, out var valor) && valor == 0));
+        }
+
+        private static XmlNode GrupoTotal(XmlDocument documento, string nomeGrupo) =>
+            documento.SelectSingleNode("//*[local-name()='total']/*[local-name()='IBSCBSTot']/*[local-name()='" + nomeGrupo + "']");
+
+        private static bool ValoresTodosZero(XmlNode grupo)
+        {
+            if (grupo == null) return false;
+
+            var valores = grupo.SelectNodes(".//*[not(*)]").OfType<XmlNode>().ToList();
+            return valores.Count > 0 && valores.All(valor =>
+                decimal.TryParse(valor.InnerText, NumberStyles.Number, CultureInfo.InvariantCulture, out var numero) && numero == 0);
+        }
+
         private static void NormalizarVNFTotZero(XmlDocument documento)
         {
             var elementos = documento.GetElementsByTagName("vNFTot")

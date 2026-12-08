@@ -3,6 +3,7 @@ using NFe.Components.Exceptions;
 using NFe.Components.Info;
 using NFe.ConvertTxt;
 using NFe.Exceptions;
+using NFe.Service.AACBS;
 using NFe.Service.CCG;
 using NFe.Service.CIOT;
 using NFe.Service.DARE;
@@ -17,7 +18,9 @@ using NFe.Service.BPe;
 using NFe.Settings;
 using NFe.Validate;
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Reflection;
 using System.Threading;
@@ -31,10 +34,31 @@ namespace NFe.Service
     {
         #region ProcessaArquivo()
 
-        public void ProcessaArquivo(int emp, string arquivo)
+        public void ProcessaArquivo(int emp, string arquivo) =>
+            ProcessaArquivoClassificado(emp, arquivo, null);
+
+        public void ProcessaArquivo(int emp, string arquivo, bool ehAACBS) =>
+            ProcessaArquivoClassificado(emp, arquivo, ehAACBS);
+
+        private void ProcessaArquivoClassificado(int emp, string arquivo, bool? ehAACBS)
         {
             try
             {
+                if (!ehAACBS.HasValue)
+                {
+                    if (!TentarClassificarAACBS(emp, arquivo, out var classificado))
+                    {
+                        return;
+                    }
+                    ehAACBS = classificado;
+                }
+
+                if (ehAACBS.Value)
+                {
+                    ProcessarAACBS(emp, arquivo);
+                    return;
+                }
+
                 var servico = Servicos.Nulo;
                 try
                 {
@@ -521,6 +545,10 @@ namespace NFe.Service
                             DirecionarArquivo(emp, false, true, arquivo, new TaskNFeABIRecepcaoSinc(arquivo));
                             break;
 
+                        case Servicos.NFeABIRecepcaoEvento:
+                            DirecionarArquivo(emp, true, true, arquivo, new TaskNFeABIEventos(arquivo));
+                            break;
+
                         #endregion NFeABI
 
                         #region BPe
@@ -688,6 +716,7 @@ namespace NFe.Service
                         case Servicos.NFeConsultaStatusServico:
                         case Servicos.NFeABIStatusServico:
                         case Servicos.NFeABIConsultaProtocolo:
+                        case Servicos.NFeABIRecepcaoEvento:
                         case Servicos.UniNFeUpdate:
                         case Servicos.Nulo:
 
@@ -703,6 +732,135 @@ namespace NFe.Service
                 }
             }
             catch { }
+        }
+
+        /// <summary>Classifica o arquivo antes dos fluxos AACBS e fiscal. Retorna falso se a leitura puder ser retomada.</summary>
+        public static bool TentarClassificarAACBS(int emp, string arquivo, out bool ehAACBS)
+        {
+            if (AACBSArquivos.IdentificarSufixoExplicito(arquivo))
+            {
+                ehAACBS = true;
+                return true;
+            }
+
+            if (!AACBSArquivos.TentarIdentificarXml(arquivo, out ehAACBS))
+            {
+                // As entradas diretas preservam o tratamento legado da ausência confirmada.
+                return AACBSArquivos.AusenciaConfirmada(arquivo);
+            }
+            if (ehAACBS || !AACBSArquivos.IdentificarNome(arquivo))
+            {
+                return true;
+            }
+
+            ehAACBS = true;
+            if (!string.Equals(Path.GetExtension(arquivo), ".xml", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            var cadastros = Empresas.Configuracoes;
+            var empresa = emp >= 0 && emp < cadastros.Count
+                ? cadastros[emp]
+                : AACBSRetornos.CapturarEmpresa(emp, arquivo);
+            if (empresa == null || empresa.AmbienteCodigo == (int)TipoAmbiente.Homologacao)
+            {
+                return true;
+            }
+
+            // Em produção o fluxo legado também aceita operações identificadas pelo XML,
+            // inclusive quando o identificador contém o marcador AACBS sem um sufixo explícito.
+            var documento = new XmlDocument { XmlResolver = null };
+            try
+            {
+                using (var leitor = XmlReader.Create(arquivo, new XmlReaderSettings
+                {
+                    DtdProcessing = DtdProcessing.Prohibit,
+                    XmlResolver = null
+                }))
+                {
+                    documento.Load(leitor);
+                }
+            }
+            catch (XmlException) { return true; }
+            catch (IOException) { return false; }
+            catch (UnauthorizedAccessException) { return false; }
+
+            if (documento.DocumentElement?.NamespaceURI != AACBSArquivos.NamespaceXml)
+            {
+                ehAACBS = DefinirTipoServicoLegado(-1, arquivo, documento, empresa) == Servicos.Nulo;
+            }
+            return true;
+        }
+
+        private static void ProcessarAACBS(int emp, string arquivo)
+        {
+            var servico = AACBSArquivos.IdentificarServico(arquivo);
+            Empresa empresa = null;
+            try
+            {
+                if (!AACBSRetornos.TentarCapturarEmpresa(emp, arquivo, servico, out empresa))
+                {
+                    return;
+                }
+                // Operação transversal. Dispensa as sondas, o certificado e as regras de
+                // emissão do documento principal, inclusive quando ele está em contingência.
+                var tarefa = CriarTarefaAACBS(arquivo, servico);
+                if (tarefa != null)
+                {
+                    tarefa.Executar(empresa);
+                }
+                else
+                {
+                    AACBSRetornos.Rejeitar(empresa, arquivo, servico,
+                        new AACBSFalha("Arquivo", "Pedido AACBS não suportado. Use um dos cinco contratos XML de envio."));
+                }
+            }
+            catch (Exception)
+            {
+                AACBSRetornos.Rejeitar(empresa, arquivo, servico,
+                    new AACBSFalha("Arquivo", "Não foi possível encaminhar o pedido AACBS para processamento."));
+            }
+        }
+
+        private static TaskAACBS CriarTarefaAACBS(string arquivo, Servicos servico)
+        {
+            switch (servico)
+            {
+                case Servicos.AACBSConsultarDebitos: return new TaskAACBSConsultarDebitos(arquivo);
+                case Servicos.AACBSConsultarCreditos: return new TaskAACBSConsultarCreditos(arquivo);
+                case Servicos.AACBSConsultarSituacaoSolicitacao: return new TaskAACBSConsultarSituacaoSolicitacao(arquivo);
+                case Servicos.AACBSConsultarLinkDownload: return new TaskAACBSConsultarLinkDownload(arquivo);
+                case Servicos.AACBSBaixarArquivoRetorno: return new TaskAACBSBaixarArquivoRetorno(arquivo);
+                default: return null;
+            }
+        }
+
+        /// <summary>Concilia localmente um pedido AACBS já movido para Temp.</summary>
+        public static void ReconciliarPedidoAACBS(int emp, string arquivo)
+        {
+            if (!string.Equals(Path.GetFileName(Path.GetDirectoryName(arquivo)), "Temp", StringComparison.OrdinalIgnoreCase) ||
+                !TentarClassificarAACBS(emp, arquivo, out var ehAACBS) || !ehAACBS)
+            {
+                return;
+            }
+
+            var servico = AACBSArquivos.IdentificarServico(arquivo);
+            if (!AACBSRetornos.TentarCapturarEmpresa(emp, arquivo, servico, out var empresa))
+            {
+                return;
+            }
+            var tarefa = CriarTarefaAACBS(arquivo, servico);
+            var extensao = AACBSArquivos.Extensao(servico);
+            if (tarefa != null && Path.GetFileName(arquivo).EndsWith(extensao.EnvioXML, StringComparison.OrdinalIgnoreCase))
+            {
+                tarefa.Reconciliar(empresa);
+            }
+            else
+            {
+                AACBSRetornos.Rejeitar(empresa, arquivo, servico,
+                    new AACBSFalha("Arquivo", "Pedido AACBS não suportado. Use um dos cinco contratos XML de envio."));
+            }
         }
 
         private void EnviarFTP(string arquivo, int emp)
@@ -736,7 +894,7 @@ namespace NFe.Service
 
         private static bool DeveCarregarPin(int emp, string arquivo, Servicos servico)
         {
-            if (emp < 0 || emp >= Empresas.Configuracoes.Count)
+            if (AACBSArquivos.Extensao(servico) != null || emp < 0 || emp >= Empresas.Configuracoes.Count)
             {
                 return false;
             }
@@ -771,17 +929,8 @@ namespace NFe.Service
             return resultado != null && !resultado.Sucesso && !resultado.PodeContinuarSemAutomacao;
         }
 
-        private static bool CaminhosIguais(string primeiro, string segundo)
-        {
-            if (string.IsNullOrWhiteSpace(primeiro) || string.IsNullOrWhiteSpace(segundo))
-            {
-                return false;
-            }
-
-            var caminho1 = Path.GetFullPath(primeiro).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-            var caminho2 = Path.GetFullPath(segundo).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-            return string.Equals(caminho1, caminho2, StringComparison.OrdinalIgnoreCase);
-        }
+        internal static bool CaminhosIguais(string primeiro, string segundo) =>
+            ConfiguracaoApp.CaminhosIguais(primeiro, segundo);
 
         private static string ThumbprintSeguro(Empresa empresa)
         {
@@ -844,39 +993,44 @@ namespace NFe.Service
         #region DefinirTipoServico()
 
         private Servicos DefinirTipoServico(int empresa, string fullPath)
+            => DefinirTipoServicoLegado(empresa, fullPath, null, null);
+
+        private static Servicos DefinirTipoServicoLegado(int empresa, string fullPath,
+            XmlDocument documentoLido, Empresa empresaDaOrigem)
         {
             var tipoServico = Servicos.Nulo;
 
             var arq = fullPath.ToLower().Trim();
+            var somentePeloXml = documentoLido != null;
 
             #region Serviços que funcionam tanto na pasta Geral como na pasta da Empresa
 
-            if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.ConsCertificado).EnvioXML) >= 0)
+            if (!somentePeloXml && arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.ConsCertificado).EnvioXML) >= 0)
             {
                 tipoServico = Servicos.UniNFeConsultaGeral;
             }
-            else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.AltCon).EnvioXML) >= 0 ||
-                     arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.AltCon).EnvioTXT) >= 0)
+            else if (!somentePeloXml && (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.AltCon).EnvioXML) >= 0 ||
+                     arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.AltCon).EnvioTXT) >= 0))
             {
                 tipoServico = Servicos.UniNFeAlterarConfiguracoes;
             }
-            else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.EnvImpressaoDanfe).EnvioXML) >= 0 ||
-                     arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.EnvImpressaoDanfe).EnvioTXT) >= 0)
+            else if (!somentePeloXml && (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.EnvImpressaoDanfe).EnvioXML) >= 0 ||
+                     arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.EnvImpressaoDanfe).EnvioTXT) >= 0))
             {
                 tipoServico = Servicos.DANFEImpressao;
             }
-            else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.EnvDanfeReport).EnvioXML) >= 0 ||
-                     arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.EnvDanfeReport).EnvioTXT) >= 0)
+            else if (!somentePeloXml && (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.EnvDanfeReport).EnvioXML) >= 0 ||
+                     arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.EnvDanfeReport).EnvioTXT) >= 0))
             {
                 tipoServico = Servicos.DANFERelatorio;
             }
-            else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.Update).EnvioXML) >= 0 ||
-                     arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.Update).EnvioTXT) >= 0)
+            else if (!somentePeloXml && (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.Update).EnvioXML) >= 0 ||
+                     arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.Update).EnvioTXT) >= 0))
             {
                 tipoServico = Servicos.UniNFeUpdate;
             }
-            else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.ConsInf).EnvioXML) >= 0 ||
-                     arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.ConsInf).EnvioTXT) >= 0)
+            else if (!somentePeloXml && (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.ConsInf).EnvioXML) >= 0 ||
+                     arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.ConsInf).EnvioTXT) >= 0))
             {
                 tipoServico = Servicos.UniNFeConsultaInformacoes;
             }
@@ -885,11 +1039,12 @@ namespace NFe.Service
 
             else
             {
-                if (arq.IndexOf(Empresas.Configuracoes[empresa].PastaContingencia.ToLower()) >= 0)
+                var cadastro = empresaDaOrigem ?? Empresas.Configuracoes[empresa];
+                if (!somentePeloXml && arq.IndexOf(cadastro.PastaContingencia.ToLower()) >= 0)
                 {
                     tipoServico = Servicos.DANFEImpressao_Contingencia;
                 }
-                else if (arq.IndexOf(Empresas.Configuracoes[empresa].PastaValidar.ToLower()) >= 0)
+                else if (!somentePeloXml && arq.IndexOf(cadastro.PastaValidar.ToLower()) >= 0)
                 {
                     tipoServico = Servicos.AssinarValidar;
                 }
@@ -897,8 +1052,8 @@ namespace NFe.Service
                 {
                     var infArq = new FileInfo(arq);
                     var pastaArq = ConfiguracaoApp.RemoveEndSlash(infArq.DirectoryName).ToLower().Trim();
-                    var pastaLote = ConfiguracaoApp.RemoveEndSlash(Empresas.Configuracoes[empresa].PastaXmlEmLote).ToLower().Trim();
-                    var pastaEnvio = ConfiguracaoApp.RemoveEndSlash(Empresas.Configuracoes[empresa].PastaXmlEnvio).ToLower().Trim();
+                    var pastaLote = ConfiguracaoApp.RemoveEndSlash(cadastro.PastaXmlEmLote).ToLower().Trim();
+                    var pastaEnvio = ConfiguracaoApp.RemoveEndSlash(cadastro.PastaXmlEnvio).ToLower().Trim();
                     if (pastaArq.EndsWith("\\temp"))
                     {
                         pastaArq = Path.GetDirectoryName(pastaArq);
@@ -974,13 +1129,20 @@ namespace NFe.Service
                     {
                         var nameTag = "";
                         var lastChildName = "";
+                        var namespaceRaiz = "";
                         try
                         {
-                            var doc = new XmlDocument();
-                            doc.Load(fullPath);
+                            var doc = documentoLido;
+                            if (doc == null)
+                            {
+                                doc = new XmlDocument();
+                                doc.Load(fullPath);
+                            }
 
-                            nameTag = doc.DocumentElement.Name;
-                            lastChildName = doc.DocumentElement.LastChild.Name;
+                            namespaceRaiz = doc.DocumentElement.NamespaceURI;
+                            nameTag = namespaceRaiz == NFeStrConstants.NAME_SPACE_NFEABI && doc.DocumentElement.LocalName == "evento"
+                                ? doc.DocumentElement.LocalName : doc.DocumentElement.Name;
+                            lastChildName = doc.DocumentElement.LastChild?.Name;
                         }
                         catch
                         {
@@ -1099,7 +1261,7 @@ namespace NFe.Service
                                 break;
 
                             case "MontarLoteNFe":
-                                if (arq.IndexOf(Empresas.Configuracoes[empresa].PastaXmlEmLote.ToLower().Trim()) >= 0)
+                                if (arq.IndexOf(cadastro.PastaXmlEmLote.ToLower().Trim()) >= 0)
                                 {
                                     tipoServico = Servicos.NFeMontarLoteVarias;
                                 }
@@ -1135,6 +1297,10 @@ namespace NFe.Service
                                         break;
 
                                     default:
+                                        if (somentePeloXml)
+                                        {
+                                            break;
+                                        }
                                         throw new Exception("Para envio dos eventos do EFDReinf gere o arquivo de lote, o que tem o prefixo final igual a -reinf-loteevt.xml\r\n" +
                                             "Para envio da consulta do lote de eventos, gere o arquivo com o prefixo final igual a -reinf-consloteevt.xml\r\n\r\n" +
                                             "Os modelos de arquivos do EFDReinf estão disponíveis no link www.unimake.com.br/uninfe/modelosxml/efdreinf");
@@ -1165,6 +1331,10 @@ namespace NFe.Service
                                         break;
 
                                     default:
+                                        if (somentePeloXml)
+                                        {
+                                            break;
+                                        }
                                         throw new Exception("Para envio dos eventos do eSocial gere o arquivo de lote, o que contém como prefixo final do nome do arquivo igual -esocial-loteevt.xml e como tags inicias as seguintes:\r\n\r\n" +
                                             "<eSocial xmlns=\"http://www.esocial.gov.br/schema/lote/eventos/envio/v1_1_1\">\r\n" +
                                             "<envioLoteEventos grupo=\"1\">\r\n\r\n" +
@@ -1347,6 +1517,13 @@ namespace NFe.Service
                                 }
                                 break;
 
+                            case "evento" when namespaceRaiz == NFeStrConstants.NAME_SPACE_NFEABI:
+                                if (arq.EndsWith(Propriedade.Extensao(Propriedade.TipoEnvio.PedEve).EnvioXML))
+                                {
+                                    tipoServico = Servicos.NFeABIRecepcaoEvento;
+                                }
+                                break;
+
                             #endregion NFeABI
 
                             #region BPe
@@ -1473,6 +1650,10 @@ namespace NFe.Service
                             #endregion Geral
 
                             default:
+                                if (somentePeloXml)
+                                {
+                                    break;
+                                }
 
                                 #region NFS-e
 
@@ -1872,6 +2053,7 @@ namespace NFe.Service
         public void EmProcessamento()
         {
             var hasAll = false;
+            var nfe = new NFeEmProcessamento();
 
             while (!ControleEncerramento.Solicitado)
             {
@@ -1886,7 +2068,6 @@ namespace NFe.Service
                         continue;
                     }
 
-                    var nfe = new NFeEmProcessamento();
                     nfe.Analisar(i);
 
                     hasAll = true;
@@ -2257,34 +2438,100 @@ namespace NFe.Service
         {
             lock (this)
             {
-                //Limpar conteúdo da pasta de LOG, mas manter 60 dias de informação
-                Limpar(-1, Propriedade.PastaLog, "", 60);
+                var regraLog = ObterRegraLimpezaLog();
+                Limpar(-1, regraLog.Diretorio, regraLog.Subpasta, regraLog.Dias);
+                AACBSTentativa.LimparEntregasConcluidas(Empresas.Configuracoes.ToArray(), DateTime.UtcNow.AddDays(-10));
 
                 for (var i = 0; i < Empresas.Configuracoes.Count; i++)
                 {
-                    //Limpar conteúdo da pasta temp que fica dentro da pasta de envio de cada empresa a cada 10 dias
-                    Limpar(i, Empresas.Configuracoes[i].PastaXmlEnvio, "temp", 10);
-                    Limpar(i, Empresas.Configuracoes[i].PastaValidar, "temp", 10);   //danasa 12/8/2011
-                    Limpar(i, Empresas.Configuracoes[i].PastaXmlEmLote, "temp", 10);   //Wandrey 05/10/2011
+                    var empresa = Empresas.Configuracoes[i];
+                    TFunctions.LimparTemporariosXmlRetorno(empresa.PastaXmlRetorno, DateTime.UtcNow.AddDays(-1));
+                    foreach (var regra in ObterRegrasLimpezaEmpresa(empresa))
+                    {
+                        Limpar(i, regra.Diretorio, regra.Subpasta, regra.Dias);
+                    }
+                }
+            }
+        }
 
-                    if (Empresas.Configuracoes[i].DiasLimpeza == 0)
+        internal static RegraLimpeza ObterRegraLimpezaLog() => new RegraLimpeza(Propriedade.PastaLog, string.Empty, 60);
+
+        internal static IEnumerable<RegraLimpeza> ObterRegrasLimpezaEmpresa(Empresa empresa)
+        {
+            foreach (var pasta in new[] { empresa.PastaXmlEnvio, empresa.PastaValidar, empresa.PastaXmlEmLote })
+            {
+                if (!string.IsNullOrEmpty(pasta))
+                {
+                    yield return new RegraLimpeza(pasta, "temp", 10);
+                }
+            }
+
+            var dias = empresa.DiasLimpeza;
+            if (dias == 0)
+            {
+                yield break;
+            }
+
+            if (!string.IsNullOrEmpty(empresa.PastaXmlErro))
+            {
+                yield return new RegraLimpeza(empresa.PastaXmlErro, string.Empty, dias, pastaDeErros: true);
+            }
+
+            if (!string.IsNullOrEmpty(empresa.PastaXmlRetorno))
+            {
+                yield return new RegraLimpeza(empresa.PastaXmlRetorno, string.Empty, dias);
+            }
+        }
+
+        internal sealed class RegraLimpeza
+        {
+            internal string Diretorio { get; }
+            internal string Subpasta { get; }
+            internal int Dias { get; }
+            internal bool PastaDeErros { get; }
+            internal bool Temporaria => !string.IsNullOrEmpty(Subpasta);
+            internal string Caminho => Temporaria ? Path.Combine(Diretorio, Subpasta) : Diretorio;
+
+            internal RegraLimpeza(string diretorio, string subpasta, int dias, bool pastaDeErros = false)
+            {
+                Diretorio = diretorio;
+                Subpasta = subpasta;
+                Dias = dias;
+                PastaDeErros = pastaDeErros;
+            }
+        }
+
+        internal static List<string> EnumerarArquivosParaLimpeza(string raiz, Func<string, FileAttributes> lerAtributos)
+        {
+            var arquivos = new List<string>();
+            var pendentes = new Stack<string>();
+            pendentes.Push(raiz);
+            while (pendentes.Count > 0)
+            {
+                var pasta = pendentes.Pop();
+                try
+                {
+                    // A regra autoriza a raiz configurada. Uma junção descoberta abaixo dela pode levar a outra árvore.
+                    if (pasta != raiz && (lerAtributos(pasta) & FileAttributes.ReparsePoint) != 0)
                     {
                         continue;
                     }
 
-                    #region temporario
-
-                    Limpar(i, Empresas.Configuracoes[i].PastaXmlErro, "", Empresas.Configuracoes[i].DiasLimpeza);
-
-                    #endregion temporario
-
-                    #region retorno
-
-                    Limpar(i, Empresas.Configuracoes[i].PastaXmlRetorno, "", Empresas.Configuracoes[i].DiasLimpeza);
-
-                    #endregion retorno
+                    var arquivosDaPasta = Directory.GetFiles(pasta, "*.*", SearchOption.TopDirectoryOnly);
+                    var subpastas = Directory.GetDirectories(pasta, "*", SearchOption.TopDirectoryOnly);
+                    arquivos.AddRange(arquivosDaPasta);
+                    foreach (var subpasta in subpastas)
+                    {
+                        pendentes.Push(subpasta);
+                    }
+                }
+                catch (Exception ex) when (pasta != raiz && (ex is FileNotFoundException || ex is DirectoryNotFoundException))
+                {
+                    // A subpasta desapareceu depois de ser descoberta. As outras ainda podem ser percorridas.
                 }
             }
+
+            return arquivos;
         }
 
         private void Limpar(int empresa, string diretorio, string subdir, int diasLimpeza)
@@ -2312,17 +2559,38 @@ namespace NFe.Service
 
             try
             {
-                //recupera os arquivos da pasta temporario
-                var files = Directory.GetFiles(diretorio, "*.*", SearchOption.AllDirectories);
+                var files = EnumerarArquivosParaLimpeza(diretorio, File.GetAttributes);
                 var UltimaData = DateTime.Today.AddDays(-diasLimpeza);
+                var cadastros = Empresas.Configuracoes.ToArray();
 
                 foreach (var file in files)
                 {
                     var fi = new FileInfo(file);
-
                     //usar a última data de acesso, e não a data de criação
                     if (fi.LastWriteTime <= UltimaData)
                     {
+                        var pasta = fi.Directory;
+                        if (string.Equals(pasta.Name, AACBSRetornos.PastaRegistros, StringComparison.OrdinalIgnoreCase) &&
+                            cadastros.Any(cadastro => CaminhosIguais(pasta.Parent?.FullName, cadastro.PastaXmlErro)))
+                        {
+                            // A limpeza comum pode alcançar os registros de outra empresa por pastas aninhadas.
+                            continue;
+                        }
+
+                        var emPastaTemporaria = string.Equals(subdir, "temp", StringComparison.OrdinalIgnoreCase) ||
+                            (string.Equals(pasta.Name, "Temp", StringComparison.OrdinalIgnoreCase) &&
+                             (CaminhosIguais(pasta.FullName, Propriedade.PastaGeralTemporaria) ||
+                              cadastros.Any(cadastro => AACBSRetornos.NaPastaOuTemp(fi.FullName, cadastro.PastaXmlEnvio) ||
+                                  AACBSRetornos.NaPastaOuTemp(fi.FullName, cadastro.PastaValidar) ||
+                                  AACBSRetornos.NaPastaOuTemp(fi.FullName, cadastro.PastaXmlEmLote) ||
+                                  AACBSRetornos.NaPastaOuTemp(fi.FullName, cadastro.PastaContingencia))));
+                        if (emPastaTemporaria && PreservarArquivoAACBSTemporario(fi, cadastros,
+                            string.IsNullOrEmpty(subdir) ? diretorio : null))
+                        {
+                            // A conciliação local ainda precisa do nome e da origem do pedido.
+                            continue;
+                        }
+
                         try
                         {
                             fi.Delete();
@@ -2346,6 +2614,27 @@ namespace NFe.Service
                     Functions.WriteLog("Geral:\r\n" + ex.Message, false, true, "");
                 }
             }
+        }
+
+        private static bool PreservarArquivoAACBSTemporario(FileInfo arquivo, Empresa[] cadastros, string pastaEmLimpeza)
+        {
+            var diretorio = arquivo.DirectoryName;
+            if (cadastros.Any(cadastro => CaminhosIguais(diretorio, cadastro?.PastaXmlRetorno)))
+            {
+                if (!AACBSArquivos.TentarIdentificarRetornoXml(arquivo.FullName, out var ehRetorno))
+                {
+                    return true;
+                }
+
+                if (ehRetorno)
+                {
+                    // A limpeza de Temp delega a expiração do XML publicado à própria pasta Retorno.
+                    return !CaminhosIguais(diretorio, pastaEmLimpeza);
+                }
+            }
+
+            var empresa = Array.FindIndex(cadastros, cadastro => AACBSRetornos.NaPastaOuTemp(arquivo.FullName, cadastro?.PastaXmlEnvio));
+            return !TentarClassificarAACBS(empresa, arquivo.FullName, out var ehAACBS) || ehAACBS;
         }
 
         #endregion Executa Limpeza
@@ -2409,6 +2698,11 @@ namespace NFe.Service
                 case Servicos.NFeABIConsultaProtocolo:
                     extRet = Propriedade.Extensao(Propriedade.TipoEnvio.PedSit).EnvioXML;
                     extRetERR = Propriedade.ExtRetorno.Sit_ERR;
+                    return true;
+
+                case Servicos.NFeABIRecepcaoEvento:
+                    extRet = Propriedade.Extensao(Propriedade.TipoEnvio.PedEve).EnvioXML;
+                    extRetERR = Propriedade.ExtRetorno.Eve_ERR;
                     return true;
 
                 case Servicos.NFeABIAutorizacaoSinc:

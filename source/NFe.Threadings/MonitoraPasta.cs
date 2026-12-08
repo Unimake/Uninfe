@@ -57,7 +57,8 @@ namespace NFe.Threadings
             foreach (var fi in files)
             {
                 var sext = Components.Propriedade.Extensao(Components.Propriedade.TipoEnvio.sair_XML);
-                if (fi.Name.EndsWith(sext.EnvioTXT) || fi.Name.EndsWith(sext.EnvioXML))
+                if ((fi.Name.EndsWith(sext.EnvioTXT) || fi.Name.EndsWith(sext.EnvioXML)) &&
+                    !AACBSArquivos.IdentificarXml(fi.FullName))
                 {
                     fi.Delete();
                 }
@@ -69,37 +70,16 @@ namespace NFe.Threadings
 
             for (var i = 0; i < Empresas.Configuracoes.Count; i++)
             {
-                var pastas = new List<string>
-                {
-                    Empresas.Configuracoes[i].PastaXmlEnvio
-                };
-
-                if (!string.IsNullOrEmpty(Empresas.Configuracoes[i].PastaXmlEmLote) &&
-                    Empresas.Configuracoes[i].Servico != Components.TipoAplicativo.Nfse)
-                {
-                    pastas.Add(Empresas.Configuracoes[i].PastaXmlEmLote);
-                }
-
-                pastas.Add(Empresas.Configuracoes[i].PastaValidar);
-
-                #region Pasta impressão dfe em contingência
-
-                if (Directory.Exists(Empresas.Configuracoes[i].PastaContingencia))
-                {
-                    pastas.Add(Empresas.Configuracoes[i].PastaContingencia);
-                }
-
-                #endregion Pasta impressão dfe em contingência
-
+                var pastas = Empresas.Configuracoes[i].ObterPastasMonitoradas();
                 fsw.Add(new FileSystemWatcher(pastas, "*.xml,*.txt"));
-                fsw[fsw.Count - 1].OnFileChanged += new FileSystemWatcher.FileChangedHandler(fsw_OnFileChanged);
+                fsw[fsw.Count - 1].OnFileChangedClassificado += fsw_OnFileChanged;
                 fsw[fsw.Count - 1].StartWatch(i);
             }
 
             #region Pasta Geral            
 
             fsw.Add(new FileSystemWatcher(Components.Propriedade.PastaGeral, "*.xml,*.txt"));
-            fsw[fsw.Count - 1].OnFileChanged += new FileSystemWatcher.FileChangedHandler(fsw_OnFileChanged);
+            fsw[fsw.Count - 1].OnFileChangedClassificado += fsw_OnFileChanged;
             fsw[fsw.Count - 1].StartWatch(-1);
 
             #endregion Pasta Geral
@@ -162,11 +142,12 @@ namespace NFe.Threadings
         /// Evento que executa thread´s para processar os arquivos que são colocados nas pastas que estão sendo monitoradas pela FileSystemWatcher
         /// </summary>
         /// <param name="fi">Arquivo detectado pela FileSystemWatcher</param>
-        private void fsw_OnFileChanged(FileInfo fi)
+        /// <param name="ehAACBS">Classificação do pedido na pasta de origem.</param>
+        private void fsw_OnFileChanged(FileInfo fi, bool ehAACBS)
         {
+            var empresa = -1;
             try
             {
-                int empresa;
                 var arq = fi.FullName.ToLower();
 
                 if (fi.Directory.FullName.ToLower().EndsWith("geral\\temp"))
@@ -175,19 +156,30 @@ namespace NFe.Threadings
                     /// encerra o UniNFe no arquivo -sair.xml
                     ///
                     var sext = Components.Propriedade.Extensao(Components.Propriedade.TipoEnvio.sair_XML);
-                    if (arq.EndsWith(sext.EnvioTXT) || arq.EndsWith(sext.EnvioXML))
+                    if ((arq.EndsWith(sext.EnvioTXT) || arq.EndsWith(sext.EnvioXML)) &&
+                        !ehAACBS)
                     {
                         File.Delete(fi.FullName);
-                        Empresas.ClearLockFiles(false);
                         if (!Components.Propriedade.ExecutandoPeloUniNFe)
                         {
-                            if (Components.ServiceProcess.StatusService(Components.Propriedade.ServiceName) == System.ServiceProcess.ServiceControllerStatus.Running)
+                            // O serviço aguarda estes workers ao parar. Solicitar a parada
+                            // fora do worker evita esperar pela própria conclusão.
+                            System.Threading.ThreadPool.QueueUserWorkItem(_ =>
                             {
-                                Components.ServiceProcess.StopService(Components.Propriedade.ServiceName, 40000);
-                            }
+                                try
+                                {
+                                    Components.ServiceProcess.StopService(Components.Propriedade.ServiceName, 40000);
+                                }
+                                catch (Exception ex)
+                                {
+                                    Auxiliar.WriteLog("Falha ao solicitar a parada do serviço do UniNFe. " + ex.Message, true, true);
+                                }
+                            });
+                            return;
                         }
                         else
                         {
+                            Empresas.ClearLockFiles(false);
                             ThreadService.Stop();
                         }
 
@@ -205,7 +197,8 @@ namespace NFe.Threadings
                     /// restart o UniNFe
                     ///
                     var uext = Components.Propriedade.Extensao(Components.Propriedade.TipoEnvio.pedRestart);
-                    if (arq.EndsWith(uext.EnvioTXT) || arq.EndsWith(uext.EnvioXML))
+                    if ((arq.EndsWith(uext.EnvioTXT) || arq.EndsWith(uext.EnvioXML)) &&
+                        !ehAACBS)
                     {
                         #region ---Reinicia o UniNFe
 
@@ -244,19 +237,6 @@ namespace NFe.Threadings
                         return;
                     }
 
-                    ///
-                    /// solicitacao de layouts
-                    ///
-                    var lext = Components.Propriedade.Extensao(Components.Propriedade.TipoEnvio.pedLayouts);
-                    if (arq.EndsWith(lext.EnvioTXT) || arq.EndsWith(lext.EnvioXML))
-                    {
-                        var l = new Service.TaskLayouts
-                        {
-                            NomeArquivoXML = fi.FullName
-                        };
-                        l.Execute();
-                        return;
-                    }
                     empresa = 0; //Vou criar fixo como 0 quando for na pasta geral, pois na pasta geral não tem como detectar qual é a empresa. Wandrey 20/03/2013
                 }
                 else
@@ -272,17 +252,28 @@ namespace NFe.Threadings
                      *
                      * Marcelo
                      */
-                    new ThreadItem(fi, empresa).Run();
+                    new ThreadItem(fi, empresa, ehAACBS).Run();
                     //</#8084>
                 }
                 else
                 {
-                    Auxiliar.WriteLog(fi.FullName + " - Não localizou a empresa.", true);
+                    if (ehAACBS)
+                    {
+                        FileSystemWatcher.ReconciliarPedidoAssumidoAACBS(fi.FullName);
+                    }
+                    else
+                    {
+                        Auxiliar.WriteLog(fi.FullName + " - Não localizou a empresa.", true);
+                    }
                 }
             }
             catch (Exception ex)
             {
-                if (fi.Directory.Name.ToLower().EndsWith("geral\\temp"))
+                if (ehAACBS)
+                {
+                    FileSystemWatcher.ReconciliarPedidoAssumidoAACBS(fi.FullName);
+                }
+                else if (fi.Directory.Name.ToLower().EndsWith("geral\\temp"))
                 {
                     Components.Functions.WriteLog(ex.Message + "\r\n" + ex.StackTrace, false, true, "");
                 }

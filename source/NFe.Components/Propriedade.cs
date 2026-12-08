@@ -299,8 +299,7 @@ namespace NFe.Components
 
             cancel_XML,
             sair_XML,
-            pedLayouts,
-            pedUpdatewsdl,
+            pedUpdatewsdl = sair_XML + 2, // Preserva a numeração após a remoção do pedido de layouts.
             pedRestart,
 
             ///
@@ -434,9 +433,15 @@ namespace NFe.Components
             /// NF-e ABI
             /// </summary>
             NFeABI,
+
+            AACBSConsultarDebitos,
+            AACBSConsultarCreditos,
+            AACBSConsultarSituacaoSolicitacao,
+            AACBSConsultarLinkDownload,
+            AACBSBaixarArquivoRetorno,
         }
 
-        private static readonly Dictionary<TipoEnvio, ExtensaoClass> ListaExtensoes = new Dictionary<TipoEnvio, ExtensaoClass>();
+        private static readonly Dictionary<TipoEnvio, ExtensaoClass> ListaExtensoes = CriarListaExtensoes();
 
         public static ExtensaoClass Extensao(TipoEnvio value)
         {
@@ -445,7 +450,26 @@ namespace NFe.Components
                 return result;
             }
 
-            ListaExtensoes.Clear();
+            throw new Exception($"{value} não encontrado na lista 'ListaExtensoes'.");
+        }
+
+        internal static bool PossuiSufixoEnvio(string nome)
+        {
+            foreach (var extensao in ListaExtensoes.Values)
+            {
+                if ((!string.IsNullOrEmpty(extensao.EnvioXML) && nome.EndsWith(extensao.EnvioXML, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(extensao.EnvioTXT) && nome.EndsWith(extensao.EnvioTXT, StringComparison.OrdinalIgnoreCase)))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static Dictionary<TipoEnvio, ExtensaoClass> CriarListaExtensoes()
+        {
+            var ListaExtensoes = new Dictionary<TipoEnvio, ExtensaoClass>();
 
             #region Extensões gerais
 
@@ -998,12 +1022,6 @@ namespace NFe.Components
                 "",
                 "Uso específico, não usar"));
 
-            ListaExtensoes.Add(TipoEnvio.pedLayouts, new ExtensaoClass(
-                "-layouts.xml", "-layouts.txt",
-                "-ret-layouts.pdf", "",
-                "",
-                "Gerar um PDF com o layout da NFe em TXT e extensões usadas no UniNFe."));
-
             #endregion 
 
             #region PIX
@@ -1231,12 +1249,23 @@ namespace NFe.Components
 
             #endregion DCe
 
-            if (!ListaExtensoes.ContainsKey(value))
-            {
-                throw new Exception($"{value} não encontrado na lista 'ListaExtensoes'.");
-            }
+            #region AACBS
 
-            return ListaExtensoes[value];
+            ListaExtensoes.Add(TipoEnvio.AACBSConsultarDebitos, ExtensaoAACBS("consultar-debitos", "AACBS - Consulta de débitos"));
+            ListaExtensoes.Add(TipoEnvio.AACBSConsultarCreditos, ExtensaoAACBS("consultar-creditos", "AACBS - Consulta de créditos"));
+            ListaExtensoes.Add(TipoEnvio.AACBSConsultarSituacaoSolicitacao, ExtensaoAACBS("consultar-situacao-solicitacao", "AACBS - Consulta de situação"));
+            ListaExtensoes.Add(TipoEnvio.AACBSConsultarLinkDownload, ExtensaoAACBS("consultar-link-download", "AACBS - Consulta de link"));
+            ListaExtensoes.Add(TipoEnvio.AACBSBaixarArquivoRetorno, ExtensaoAACBS("baixar-arquivo", "AACBS - Download do retorno"));
+
+            #endregion AACBS
+
+            return ListaExtensoes;
+        }
+
+        private static ExtensaoClass ExtensaoAACBS(string operacao, string descricao)
+        {
+            var sufixo = "-ped-aacbs-" + operacao;
+            return new ExtensaoClass(sufixo + ".xml", "", "-ret" + sufixo + ".xml", "", "-ret" + sufixo + ".err", descricao);
         }
 
         #region Propriedades com as extensões dos XML ou TXT de envio
