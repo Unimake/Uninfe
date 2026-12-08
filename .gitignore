@@ -440,6 +440,14 @@ FodyWeavers.xsd
 /*-ret-loterps.ftp
 /*-procnfse.xml
 
+# Arquivos operacionais da recuperação e do arquivamento de NFS-e
+**/UniDANFE/**/*.pendente
+**/UniDANFE/**/*.executando
+**/Autorizados/.danfe-*.pendente
+**/Autorizados/.danfe-*.executando
+**/Autorizados/**/*.udtmp
+**/Erro NFSe/
+
 # Diretórios temporários de validação e revisão
 /.tmp-validacao-*/
 /.tmp-revisao-*/
