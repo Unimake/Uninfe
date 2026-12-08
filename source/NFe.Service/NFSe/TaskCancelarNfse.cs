@@ -11,27 +11,6 @@ namespace NFe.Service.NFSe
 {
     public class TaskNFSeCancelar : TaskAbst
     {
-        #region Private Fields
-
-        /// <summary>
-        /// Esta herança que deve ser utilizada fora da classe para obter os valores das tag´s do pedido de cancelamento
-        /// </summary>
-        private DadosPedCanNfse oDadosPedCanNfse;
-
-        #endregion Private Fields
-
-        #region Private Methods
-
-        /// <summary>
-        /// Fazer a leitura do conteúdo do XML de cancelamento de NFS-e e disponibilizar conteúdo em um objeto para analise
-        /// </summary>
-        /// <param name="arquivoXML">Arquivo XML que é para efetuar a leitura</param>
-        private void PedCanNfse(int emp, string arquivoXML)
-        {
-        }
-
-        #endregion Private Methods
-
         #region Public Methods
 
         public override void Execute()
@@ -47,40 +26,24 @@ namespace NFe.Service.NFSe
                                          Functions.ExtrairNomeArq(NomeArquivoXML, Propriedade.Extensao(Propriedade.TipoEnvio.PedCanNFSe).EnvioXML) + Propriedade.ExtRetorno.CanNfse_ERR);
                 Functions.DeletarArquivo(Empresas.Configuracoes[emp].PastaXmlErro + "\\" + NomeArquivoXML);
 
-                oDadosPedCanNfse = new DadosPedCanNfse(emp);
-                PedCanNfse(emp, NomeArquivoXML);
-                var padraoNFSe = Functions.BuscaPadraoNFSe(oDadosPedCanNfse.cMunicipio);
-
-                ExecuteDLL(emp, oDadosPedCanNfse.cMunicipio, padraoNFSe);
-
-                AnalisarRetorno(vStrXmlRetorno, padraoNFSe, emp);
+                ExecuteDLL(emp);
             }
             catch (Exception ex)
             {
                 try
                 {
                     //Gravar o arquivo de erro de retorno para o ERP, caso ocorra
-                    TFunctions.GravarArqErroServico(NomeArquivoXML, Propriedade.Extensao(Propriedade.TipoEnvio.PedCanNFSe).EnvioXML, Propriedade.ExtRetorno.CanNfse_ERR, ex);
+                    TFunctions.GravarArqErroNFSe(NomeArquivoXML, Propriedade.Extensao(Propriedade.TipoEnvio.PedCanNFSe).EnvioXML, Propriedade.ExtRetorno.CanNfse_ERR, ex);
                 }
                 catch
                 {
                     //Se falhou algo na hora de gravar o retorno .ERR (de erro) para o ERP, infelizmente não posso fazer mais nada.
                     //Wandrey 31/08/2011
                 }
+                return;
             }
-            finally
-            {
-                try
-                {
-                    Functions.DeletarArquivo(NomeArquivoXML);
-                }
-                catch
-                {
-                    //Se falhou algo na hora de deletar o XML de cancelamento de NFe, infelizmente
-                    //não posso fazer mais nada, o UniNFe vai tentar mandar o arquivo novamente para o webservice, pois ainda não foi excluido.
-                    //Wandrey 31/08/2011
-                }
-            }
+
+            Functions.DeletarArquivo(NomeArquivoXML);
         }
 
         /// <summary>
@@ -107,11 +70,12 @@ namespace NFe.Service.NFSe
                 var autorizou = false;
                 var doc = new XmlDocument();
                 doc.LoadXml(vStrXmlRetorno);
-                var eventoNodes = doc.GetElementsByTagName("evento");
+                var namespaceNFSe = ResolucaoCentralizadaNFSe.NamespaceNacional;
+                var eventoNodes = doc.GetElementsByTagName("evento", namespaceNFSe);
 
                 foreach (XmlElement evento in eventoNodes)
                 {
-                    var infEvento = evento["infEvento"] as XmlElement;
+                    var infEvento = evento["infEvento", namespaceNFSe];
                     if (infEvento == null)
                     {
                         continue;
@@ -119,7 +83,7 @@ namespace NFe.Service.NFSe
 
                     autorizou = true;
 
-                    var dhProcTexto = infEvento?["dhProc"]?.InnerText;
+                    var dhProcTexto = infEvento["dhProc", namespaceNFSe]?.InnerText;
                     if (string.IsNullOrWhiteSpace(dhProcTexto))
                     {
                         continue;
@@ -170,37 +134,21 @@ namespace NFe.Service.NFSe
         /// Executa o serviço utilizando a DLL do UniNFe.
         /// </summary>
         /// <param name="emp">Empresa que está enviando o XML</param>
-        /// <param name="municipio">Código do município para onde será enviado o XML</param>
-        /// <param name="padraoNFSe">Padrão do munípio para NFSe</param>
-        private void ExecuteDLL(int emp, int municipio, PadraoNFSe padraoNFSe)
+        private void ExecuteDLL(int emp)
         {
             var conteudoXML = new XmlDocument();
             conteudoXML.Load(NomeArquivoXML);
 
             var finalArqEnvio = Propriedade.Extensao(Propriedade.TipoEnvio.PedCanNFSe).EnvioXML;
             var finalArqRetorno = Propriedade.Extensao(Propriedade.TipoEnvio.PedCanNFSe).RetornoXML;
-            var resolucao = ResolucaoCentralizadaNFSe.Resolver(conteudoXML, padraoNFSe, municipio);
-            var versaoXML = resolucao.Versao;
+            var resolucao = ResolucaoCentralizadaNFSe.ResolverOperacao(conteudoXML, Servico, Empresas.Configuracoes[emp], NomeArquivoXML);
             var servico = resolucao.Servico;
 
             Functions.DeletarArquivo(Empresas.Configuracoes[emp].PastaXmlRetorno + "\\" + Functions.ExtrairNomeArq(NomeArquivoXML, finalArqEnvio) + Functions.ExtractExtension(finalArqRetorno) + ".err");
 
-            var configuracao = new Unimake.Business.DFe.Servicos.Configuracao
-            {
-                PrepararConexaoTLSAntesDoEnvio = Empresas.Configuracoes[emp].AtivarPreparacaoTLSAntesEnvioXML,
-                TipoDFe = Unimake.Business.DFe.Servicos.TipoDFe.NFSe,
-                CertificadoDigital = Empresas.Configuracoes[emp].X509Certificado,
-                TipoAmbiente = (Unimake.Business.DFe.Servicos.TipoAmbiente)Empresas.Configuracoes[emp].AmbienteCodigo,
-                CodigoMunicipio = TFunctions.DefiniMunicioPadrao(padraoNFSe, municipio),
-                Servico = servico,
-                SchemaVersao = versaoXML,
-                MunicipioToken = Empresas.Configuracoes[emp].SenhaWS,
-                TokenSoap = Empresas.Configuracoes[emp].SenhaWS,
-                MunicipioSenha = Empresas.Configuracoes[emp].SenhaWS,
-                MunicipioUsuario = Empresas.Configuracoes[emp].UsuarioWS
-            };
+            var configuracao = resolucao.CriarConfiguracao(Empresas.Configuracoes[emp], usaTokenSoap: true);
 
-            if (padraoNFSe == PadraoNFSe.WEBFISCO)
+            if (resolucao.Padrao == PadraoNFSe.WEBFISCO)
             {
                 XmlElement root = conteudoXML.DocumentElement;
                 XmlNode firstElement = root.FirstChild;
@@ -260,6 +208,8 @@ namespace NFe.Service.NFSe
             {
                 new GerarXML(emp).XmlParaFTP(emp, filenameFTP);
             }
+
+            AnalisarRetorno(vStrXmlRetorno, resolucao.Padrao, emp);
         }
 
 

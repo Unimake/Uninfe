@@ -754,20 +754,17 @@ namespace NFe.Settings
 
                     if(validou)
                     {
-                        //Fazer um pequeno ajuste na pasta de configuração do unidanfe antes de verificar sua existência
-                        if(empresa.PastaConfigUniDanfe.Trim() != string.Empty)
+                        // O cadastro guarda a pasta-base, mesmo quando o usuário seleciona a subpasta dados.
+                        var pastaConfigUniDanfe = empresa.PastaConfigUniDanfe.Replace("\r\n", "").Trim();
+                        while(pastaConfigUniDanfe.EndsWith(@"\dados", StringComparison.OrdinalIgnoreCase))
                         {
-                            if(!string.IsNullOrEmpty(empresa.PastaConfigUniDanfe))
-                            {
-                                while(empresa.PastaConfigUniDanfe.Substring(empresa.PastaConfigUniDanfe.Length - 6, 6).ToLower() == @"\dados" &&
-                                    !string.IsNullOrEmpty(empresa.PastaConfigUniDanfe))
-                                {
-                                    empresa.PastaConfigUniDanfe = empresa.PastaConfigUniDanfe.Substring(0, empresa.PastaConfigUniDanfe.Length - 6);
-                                }
-                            }
-                            empresa.PastaConfigUniDanfe = empresa.PastaConfigUniDanfe.Replace("\r\n", "").Trim();
-                            //empresa.PastaConfigUniDanfe = empresa.PastaConfigUniDanfe;
+                            var pastaBase = Path.GetDirectoryName(pastaConfigUniDanfe);
+                            if(string.IsNullOrEmpty(pastaBase))
+                                break;
+
+                            pastaConfigUniDanfe = pastaBase;
                         }
+                        empresa.PastaConfigUniDanfe = pastaConfigUniDanfe;
 
                         if(empresa.PastaXmlEnvio.ToLower().EndsWith("geral"))
                         {
@@ -884,7 +881,7 @@ namespace NFe.Settings
 
                     #region Verificar se as pastas configuradas do unidanfe estão corretas
 
-                    if(empresa.Servico != TipoAplicativo.Nfse && validou)
+                    if(validou)
                     {
                         if(empresa.PastaExeUniDanfe.Trim() != string.Empty)
                         {
@@ -898,7 +895,7 @@ namespace NFe.Settings
                         if(validou && empresa.PastaConfigUniDanfe.Trim() != string.Empty)
                         {
                             //Verificar a existência o arquivo de configuração
-                            if(!File.Exists(empresa.PastaConfigUniDanfe + "\\dados\\ConfigUD.tps"))
+                            if(!File.Exists(Path.Combine(empresa.PastaConfigUniDanfe, "dados", "ConfigUD.tps")))
                             {
                                 erro = "O arquivo de configuração do UniDANFe não foi localizado na pasta informada." + xNomeCNPJ;
                                 validou = false;
@@ -1460,12 +1457,18 @@ namespace NFe.Settings
         /// </summary>
         /// <param name="value">Pasta para analisar e remover barra no final do caminho</param>
         /// <returns>Pasta sem a barra no final</returns>
-        public static string RemoveEndSlash(string value)
+        public static string RemoveEndSlash(string value) => RemoveEndSlash(value, preservarRaiz: false);
+
+        /// <summary>Normaliza o caminho e, quando solicitado, preserva a barra que identifica a raiz.</summary>
+        internal static string RemoveEndSlash(string value, bool preservarRaiz)
         {
             if(!string.IsNullOrEmpty(value))
             {
                 value = new DirectoryInfo(value).FullName;
-                value = value.TrimEnd('\\');
+                if(!preservarRaiz || value.Length > Path.GetPathRoot(value).Length)
+                {
+                    value = value.TrimEnd('\\');
+                }
             }
             else
             {

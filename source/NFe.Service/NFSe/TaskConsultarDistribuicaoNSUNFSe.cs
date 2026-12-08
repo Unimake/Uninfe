@@ -1,5 +1,6 @@
 using NFe.Components;
 using NFe.Settings;
+using System;
 using System.IO;
 using System.Xml;
 using Unimake.Business.DFe.Servicos;
@@ -22,31 +23,23 @@ namespace NFe.Service.NFSe
                                          Functions.ExtrairNomeArq(NomeArquivoXML, Propriedade.Extensao(Propriedade.TipoEnvio.PedConsNsuNfse).EnvioXML) + Propriedade.ExtRetorno.ConsNsuNfse_ERR);
                 Functions.DeletarArquivo(Empresas.Configuracoes[emp].PastaXmlErro + "\\" + NomeArquivoXML);
 
-                //Somente o nacional tem isso, vamos fixar e independente do padrão do município a consulta será desviada para o Nacional. Wandrey
-                ExecuteDLL(emp, 1001058, PadraoNFSe.NACIONAL);
+                ExecuteDLL(emp);
             }
-            catch
+            catch (Exception ex)
             {
                 try
                 {
-                    //Gravar o arquivo de erro de retorno para o ERP, caso ocorra
+                    TFunctions.GravarArqErroNFSe(NomeArquivoXML, Propriedade.Extensao(Propriedade.TipoEnvio.PedConsNsuNfse).EnvioXML,
+                        Propriedade.ExtRetorno.ConsNsuNfse_ERR, ex);
                 }
                 catch
                 {
                     //Se falhou algo na hora de gravar o retorno.ERR(de erro) para o ERP
                 }
+                return;
             }
-            finally
-            {
-                try
-                {
-                    Functions.DeletarArquivo(NomeArquivoXML);
-                }
-                catch
-                {
-                    //Se falhou algo na hora de deletar o XML
-                }
-            }
+
+            Functions.DeletarArquivo(NomeArquivoXML);
         }
         #endregion
 
@@ -56,29 +49,19 @@ namespace NFe.Service.NFSe
         /// Executa o serviço utilizando a DLL do UniNFe.
         /// </summary>
         /// <param name="emp">Empresa que está enviando o XML</param>
-        /// <param name="municipio">Código do município para onde será enviado o XML</param>
-        /// <param name="padraoNFSe">Padrão do munípio para NFSe</param>
-        private void ExecuteDLL(int emp, int municipio, PadraoNFSe padraoNFSe)
+        private void ExecuteDLL(int emp)
         {
             var conteudoXML = new XmlDocument();
             conteudoXML.Load(NomeArquivoXML);
 
             var finalArqEnvio = Propriedade.Extensao(Propriedade.TipoEnvio.PedConsNsuNfse).EnvioXML;
             var finalArqRetorno = Propriedade.Extensao(Propriedade.TipoEnvio.PedConsNsuNfse).RetornoXML;
-            var versaoXML = ResolucaoCentralizadaNFSe.DefinirVersao(conteudoXML, padraoNFSe, municipio);
+            var resolucao = ResolucaoCentralizadaNFSe.ResolverOperacao(conteudoXML, Servico, Empresas.Configuracoes[emp], NomeArquivoXML,
+                Unimake.Business.DFe.Servicos.Servico.NFSeConsultarDistribuicaoNFSeNSU);
 
             Functions.DeletarArquivo(Empresas.Configuracoes[emp].PastaXmlRetorno + "\\" + Functions.ExtrairNomeArq(NomeArquivoXML, finalArqEnvio) + Functions.ExtractExtension(finalArqRetorno) + ".err");
 
-            var configuracao = new Unimake.Business.DFe.Servicos.Configuracao
-            {
-                PrepararConexaoTLSAntesDoEnvio = Empresas.Configuracoes[emp].AtivarPreparacaoTLSAntesEnvioXML,
-                TipoDFe = Unimake.Business.DFe.Servicos.TipoDFe.NFSe,
-                CertificadoDigital = Empresas.Configuracoes[emp].X509Certificado,
-                TipoAmbiente = (Unimake.Business.DFe.Servicos.TipoAmbiente)Empresas.Configuracoes[emp].AmbienteCodigo,
-                CodigoMunicipio = municipio,
-                Servico = Unimake.Business.DFe.Servicos.Servico.NFSeConsultarDistribuicaoNFSeNSU,
-                SchemaVersao = versaoXML
-            };
+            var configuracao = resolucao.CriarConfiguracao(Empresas.Configuracoes[emp]);
 
             var consultarNsu = new Unimake.Business.DFe.Servicos.NFSe.ConsultarDistribuicaoNFSeNSU(conteudoXML.OuterXml, configuracao);
             consultarNsu.Executar();

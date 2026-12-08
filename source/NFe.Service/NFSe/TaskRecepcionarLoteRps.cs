@@ -11,15 +11,6 @@ namespace NFe.Service.NFSe
 {
     public class TaskNFSeRecepcionarLoteRps : TaskAbst
     {
-        #region Objeto com os dados do XML de lote rps
-
-        /// <summary>
-        /// Esta herança que deve ser utilizada fora da classe para obter os valores das tag´s do lote rps
-        /// </summary>
-        private DadosEnvLoteRps oDadosEnvLoteRps;
-
-        #endregion Objeto com os dados do XML de lote rps
-
         internal Func<XmlDocument, Configuracao, string> GerarNfse { get; set; } = (xml, configuracao) =>
         {
             using (var servico = new Unimake.Business.DFe.Servicos.NFSe.GerarNfse(xml, configuracao))
@@ -29,13 +20,14 @@ namespace NFe.Service.NFSe
             }
         };
 
+        /// <summary>Aciona o UniDANFE depois da publicação de um XML autorizado.</summary>
+        internal Action<string, DateTime, Empresa> ExecutarUniDanfe { get; set; }
+
         public TaskNFSeRecepcionarLoteRps(string arquivo)
         {
             Servico = Servicos.NFSeRecepcionarLoteRps;
 
             NomeArquivoXML = arquivo;
-            ConteudoXML.PreserveWhitespace = false;
-            ConteudoXML.Load(arquivo);
         }
         
         public override void Execute()
@@ -74,38 +66,24 @@ namespace NFe.Service.NFSe
                                          Functions.ExtrairNomeArq(NomeArquivoXML, Propriedade.Extensao(Propriedade.TipoEnvio.EnvLoteRps).EnvioXML) + Propriedade.ExtRetorno.RetEnvLoteRps_ERR);
                 Functions.DeletarArquivo(Empresas.Configuracoes[emp].PastaXmlErro + "\\" + NomeArquivoXML);
 
-                oDadosEnvLoteRps = new DadosEnvLoteRps(emp);
-
-                var padraoNFSe = Functions.BuscaPadraoNFSe(oDadosEnvLoteRps.cMunicipio);
-
-                ExecuteDLL(emp, oDadosEnvLoteRps.cMunicipio, padraoNFSe);
+                ExecuteDLL(emp);
             }
             catch (Exception ex)
             {
                 try
                 {
                     //Gravar o arquivo de erro de retorno para o ERP, caso ocorra
-                    TFunctions.GravarArqErroServico(NomeArquivoXML, Propriedade.Extensao(Propriedade.TipoEnvio.EnvLoteRps).EnvioXML, Propriedade.ExtRetorno.RetEnvLoteRps_ERR, ex);
+                    TFunctions.GravarArqErroNFSe(NomeArquivoXML, Propriedade.Extensao(Propriedade.TipoEnvio.EnvLoteRps).EnvioXML, Propriedade.ExtRetorno.RetEnvLoteRps_ERR, ex);
                 }
                 catch
                 {
                     //Se falhou algo na hora de gravar o retorno .ERR (de erro) para o ERP, infelizmente não posso fazer mais nada.
                     //Wandrey 31/08/2011
                 }
+                return;
             }
-            finally
-            {
-                try
-                {
-                    Functions.DeletarArquivo(NomeArquivoXML);
-                }
-                catch
-                {
-                    //Se falhou algo na hora de deletar o XML de cancelamento de NFe, infelizmente
-                    //não posso fazer mais nada, o UniNFe vai tentar mandar o arquivo novamente para o webservice, pois ainda não foi excluido.
-                    //Wandrey 31/08/2011
-                }
-            }
+
+            Functions.DeletarArquivo(NomeArquivoXML);
         }
 
         /// <summary>
@@ -114,19 +92,14 @@ namespace NFe.Service.NFSe
         private void AnalisarRetorno(Empresa empresa, string contexto)
         {
             var pastaEnviado = empresa.PastaXmlEnviado;
-            if (string.IsNullOrWhiteSpace(pastaEnviado))
-            {
-                Auxiliar.WriteLogComEsperaLimitada(contexto + " Cópia do XML em Enviados ignorada porque a pasta Enviados (PastaXmlEnviado) não está configurada.");
-                return;
-            }
-
             string pathFile = null;
+            var autorizou = false;
             try
             {
-                var autorizou = false;
+                var namespaceNFSe = ResolucaoCentralizadaNFSe.NamespaceNacional;
                 var doc = new XmlDocument();
                 doc.LoadXml(vStrXmlRetorno);
-                var nfseNodes = doc.GetElementsByTagName("NFSe");
+                var nfseNodes = doc.GetElementsByTagName("NFSe", namespaceNFSe);
                 if (nfseNodes.Count == 0)
                 {
                     Auxiliar.WriteLogComEsperaLimitada(contexto + " Retorno sem elemento NFSe. Nenhum XML foi gravado em Enviados.");
@@ -136,14 +109,14 @@ namespace NFe.Service.NFSe
                 foreach (XmlElement nfse in nfseNodes)
                 {
                     pathFile = null;
-                    var infNFSe = nfse["infNFSe"] as XmlElement;
+                    var infNFSe = nfse["infNFSe", namespaceNFSe];
                     if (infNFSe == null)
                     {
                         Auxiliar.WriteLogComEsperaLimitada(contexto + " Elemento NFSe sem infNFSe. Nenhum XML foi gravado para esse elemento.");
                         continue;
                     }
 
-                    var cStat = infNFSe["cStat"]?.InnerText;
+                    var cStat = infNFSe["cStat", namespaceNFSe]?.InnerText;
                     if (!autorizados.Contains(cStat))
                     {
                         Auxiliar.WriteLogComEsperaLimitada(contexto + $" Retorno sem status de autorização. cStat={cStat ?? "(ausente)"}.");
@@ -151,9 +124,15 @@ namespace NFe.Service.NFSe
                     }
                     autorizou = true;
 
-                    var dps = infNFSe["DPS"] as XmlElement;
-                    var infDPS = dps?["infDPS"] as XmlElement;
-                    var dhEmiTexto = infDPS?["dhEmi"]?.InnerText;
+                    if (string.IsNullOrWhiteSpace(pastaEnviado))
+                    {
+                        Auxiliar.WriteLogComEsperaLimitada(contexto + " Cópia do XML em Enviados ignorada porque a pasta Enviados (PastaXmlEnviado) não está configurada.");
+                        continue;
+                    }
+
+                    var dps = infNFSe["DPS", namespaceNFSe];
+                    var infDPS = dps?["infDPS", namespaceNFSe];
+                    var dhEmiTexto = infDPS?["dhEmi", namespaceNFSe]?.InnerText;
                     if (!DateTimeOffset.TryParseExact(dhEmiTexto, "yyyy-MM-ddTHH:mm:sszzz", CultureInfo.InvariantCulture, DateTimeStyles.None, out var dhEmiOffset))
                     {
                         Auxiliar.WriteLogComEsperaLimitada(contexto + $" XML autorizado sem gravação em Enviados. cStat={cStat}, DPS/infDPS/dhEmi ausente ou inválida.");
@@ -171,22 +150,18 @@ namespace NFe.Service.NFSe
 
                     var nameArq = id.Substring(3) + "-procnfse.xml";
                     pathFile = Path.Combine(pastaEnviado, PastaEnviados.Autorizados.ToString(), empresa.DiretorioSalvarComo.ToString(dhEmi), nameArq);
-                    Directory.CreateDirectory(Path.GetDirectoryName(pathFile));
-
-                    if (!File.Exists(pathFile))
-                    {
-                        File.WriteAllText(pathFile, vStrXmlRetorno);
-                        Auxiliar.WriteLogComEsperaLimitada(contexto + $" XML autorizado gravado em Enviados. cStat={cStat}, ArquivoAutorizado={pathFile}.");
-                    }
-                    else
+                    if (!GravarAutorizado(pathFile, dhEmi, empresa, out var pendente, out var acionarImediatamente))
                     {
                         Auxiliar.WriteLogComEsperaLimitada(contexto + $" XML autorizado já existe em Enviados. cStat={cStat}, ArquivoAutorizado={pathFile}.");
+                        continue;
                     }
+                    Auxiliar.WriteLogComEsperaLimitada(contexto + $" XML autorizado gravado em Enviados. cStat={cStat}, ArquivoAutorizado={pathFile}.");
 
                     //Disparar UniDANFE
                     try
                     {
-                        UniDanfe.Executar(pathFile, dhEmi, empresa);
+                        if (acionarImediatamente)
+                            UniDanfeNfsePendente.Acionar(pendente, empresa, ExecutarUniDanfe);
                     }
                     catch (Exception ex)
                     {
@@ -194,15 +169,52 @@ namespace NFe.Service.NFSe
                     }
                 }
 
-                if (!autorizou)
-                {
-                    Functions.Move(NomeArquivoXML, Path.Combine(empresa.PastaXmlErro, Path.GetFileName(NomeArquivoXML)));
-                }
             }
             catch (Exception ex)
             {
                 Auxiliar.WriteLogComEsperaLimitada(contexto +
                     $" Erro ao salvar o XML da NFSe autorizado. PastaEnviados={pastaEnviado}, ArquivoAutorizado={pathFile ?? "(indefinido)"}.\r\nExcecaoCompleta|{ex}");
+            }
+
+            if (!autorizou)
+            {
+                TFunctions.ArquivarEntradaErroNFSe(NomeArquivoXML);
+            }
+        }
+
+        /// <summary>Publica o XML autorizado depois de registrar a intenção de impressão para a mesma chave.</summary>
+        private bool GravarAutorizado(string destino, DateTime emissao, Empresa empresa, out string pendente, out bool acionarImediatamente)
+        {
+            pendente = null;
+            acionarImediatamente = false;
+            if (File.Exists(destino))
+            {
+                return false;
+            }
+
+            try
+            {
+                using (UniDanfeNfsePendente.ReservarPublicacao(destino, empresa))
+                {
+                    if (File.Exists(destino))
+                        return false;
+
+                    try
+                    {
+                        var solicitarImpressao = ExecutarUniDanfe != null || !string.IsNullOrWhiteSpace(empresa.PastaExeUniDanfe);
+                        pendente = UniDanfeNfsePendente.Preparar(destino, vStrXmlRetorno, emissao, empresa, solicitarImpressao, out acionarImediatamente);
+                    }
+                    catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                    {
+                        Auxiliar.WriteLogComEsperaLimitada($"NFS-e Nacional. Nenhuma fila do UniDANFE aceitou a pendência para '{destino}'. {ex.Message}");
+                    }
+                    UniDanfeNfsePendente.PublicarXml(destino, vStrXmlRetorno);
+                }
+                return true;
+            }
+            catch (IOException) when (File.Exists(destino))
+            {
+                return false;
             }
         }
 
@@ -210,41 +222,21 @@ namespace NFe.Service.NFSe
         /// Executa o serviço utilizando a DLL do UniNFe.
         /// </summary>
         /// <param name="emp">Empresa que está enviando o XML</param>
-        /// <param name="municipio">Código do município para onde será enviado o XML</param>
-        /// <param name="padraoNFSe">Padrão do munípio para NFSe</param>
-        private void ExecuteDLL(int emp, int municipio, PadraoNFSe padraoNFSe)
+        private void ExecuteDLL(int emp)
         {
             var conteudoXML = new XmlDocument();
             conteudoXML.Load(NomeArquivoXML);
 
             var finalArqEnvio = Propriedade.Extensao(Propriedade.TipoEnvio.EnvLoteRps).EnvioXML;
             var finalArqRetorno = Propriedade.Extensao(Propriedade.TipoEnvio.EnvLoteRps).RetornoXML;
-            var resolucao = ResolucaoCentralizadaNFSe.Resolver(
-                conteudoXML,
-                padraoNFSe,
-                municipio,
-                (Unimake.Business.DFe.Servicos.TipoAmbiente)Empresas.Configuracoes[emp].AmbienteCodigo);
-            var versaoXML = resolucao.Versao;
+            var resolucao = ResolucaoCentralizadaNFSe.ResolverOperacao(conteudoXML, Servico, Empresas.Configuracoes[emp], NomeArquivoXML);
             var servico = resolucao.Servico;
 
             Functions.DeletarArquivo(Empresas.Configuracoes[emp].PastaXmlRetorno + "\\" + Functions.ExtrairNomeArq(NomeArquivoXML, finalArqEnvio) + Functions.ExtractExtension(finalArqRetorno) + ".err");
 
-            var configuracao = new Configuracao
-            {
-                PrepararConexaoTLSAntesDoEnvio = Empresas.Configuracoes[emp].AtivarPreparacaoTLSAntesEnvioXML,
-                TipoDFe = TipoDFe.NFSe,
-                CertificadoDigital = Empresas.Configuracoes[emp].X509Certificado,
-                TipoAmbiente = (TipoAmbiente)Empresas.Configuracoes[emp].AmbienteCodigo,
-                CodigoMunicipio = TFunctions.DefiniMunicioPadrao(padraoNFSe, municipio),
-                Servico = servico,
-                SchemaVersao = versaoXML,
-                MunicipioToken = Empresas.Configuracoes[emp].SenhaWS,
-                TokenSoap = Empresas.Configuracoes[emp].SenhaWS,
-                MunicipioSenha = Empresas.Configuracoes[emp].SenhaWS,
-                MunicipioUsuario = Empresas.Configuracoes[emp].UsuarioWS
-            };
+            var configuracao = resolucao.CriarConfiguracao(Empresas.Configuracoes[emp], usaTokenSoap: true);
 
-            if (padraoNFSe == PadraoNFSe.WEBFISCO)
+            if (resolucao.Padrao == PadraoNFSe.WEBFISCO)
             {
                 XmlElement root = conteudoXML.DocumentElement;
                 XmlNode firstElement = root.FirstChild;
@@ -262,69 +254,24 @@ namespace NFe.Service.NFSe
             switch (servico)
             {
                 case Unimake.Business.DFe.Servicos.Servico.NFSeGerarNfse:
+                case Unimake.Business.DFe.Servicos.Servico.NFSeRecepcionarLoteRps:
+                case Unimake.Business.DFe.Servicos.Servico.NFSeRecepcionarLoteRpsSincrono:
+                case Unimake.Business.DFe.Servicos.Servico.NFSeEnvioLoteRps:
+                case Unimake.Business.DFe.Servicos.Servico.NFSeEnvioRps:
+                case Unimake.Business.DFe.Servicos.Servico.NFSeTesteEnvioLoteRps:
+                case Unimake.Business.DFe.Servicos.Servico.NFSeEmissaoNota:
+                case Unimake.Business.DFe.Servicos.Servico.NFSeEnviarLoteNotas:
                     vStrXmlRetorno = GerarNfse(conteudoXML, configuracao);
                     break;
-
-                case Unimake.Business.DFe.Servicos.Servico.NFSeRecepcionarLoteRps:
-                    var recepcionarLoteRps = new Unimake.Business.DFe.Servicos.NFSe.GerarNfse(conteudoXML, configuracao);
-                    recepcionarLoteRps.Executar();
-                    vStrXmlRetorno = recepcionarLoteRps.RetornoWSString;
-
-                    recepcionarLoteRps.Dispose();
-                    break;
-
-                case Unimake.Business.DFe.Servicos.Servico.NFSeRecepcionarLoteRpsSincrono:
-                    var recepcionarLoteRpsSincrono = new Unimake.Business.DFe.Servicos.NFSe.GerarNfse(conteudoXML, configuracao);
-                    recepcionarLoteRpsSincrono.Executar();
-                    vStrXmlRetorno = recepcionarLoteRpsSincrono.RetornoWSString;
-
-                    recepcionarLoteRpsSincrono.Dispose();
-                    break;
-
-                case Unimake.Business.DFe.Servicos.Servico.NFSeEnvioLoteRps:
-                    var envioLoteRps = new Unimake.Business.DFe.Servicos.NFSe.GerarNfse(conteudoXML, configuracao);
-                    envioLoteRps.Executar();
-                    vStrXmlRetorno = envioLoteRps.RetornoWSString;
-
-                    envioLoteRps.Dispose();
-                    break;
-
-                case Unimake.Business.DFe.Servicos.Servico.NFSeEnvioRps:
-                    var envioRps = new Unimake.Business.DFe.Servicos.NFSe.GerarNfse(conteudoXML, configuracao);
-                    envioRps.Executar();
-                    vStrXmlRetorno = envioRps.RetornoWSString;
-
-                    envioRps.Dispose();
-                    break;
-
-                case Unimake.Business.DFe.Servicos.Servico.NFSeTesteEnvioLoteRps:
-                    var testeEnvioLoteRps = new Unimake.Business.DFe.Servicos.NFSe.GerarNfse(conteudoXML, configuracao);
-                    testeEnvioLoteRps.Executar();
-                    vStrXmlRetorno = testeEnvioLoteRps.RetornoWSString;
-                    break;
-
-                case Unimake.Business.DFe.Servicos.Servico.NFSeEmissaoNota:
-                    var emissaoNota = new Unimake.Business.DFe.Servicos.NFSe.GerarNfse(conteudoXML, configuracao);
-                    emissaoNota.Executar();
-                    vStrXmlRetorno = emissaoNota.RetornoWSString;
-
-                    emissaoNota.Dispose();
-                    break;
-
-                case Unimake.Business.DFe.Servicos.Servico.NFSeEnviarLoteNotas:
-                    var enviarLoteNotas = new Unimake.Business.DFe.Servicos.NFSe.GerarNfse(conteudoXML, configuracao);
-                    enviarLoteNotas.Executar();
-                    vStrXmlRetorno = enviarLoteNotas.RetornoWSString;
-
-                    enviarLoteNotas.Dispose();
-                    break;
+                default:
+                    throw new InvalidOperationException($"O serviço '{servico}' não é suportado para emissão de NFS-e.");
             }
-            if (padraoNFSe == PadraoNFSe.NACIONAL)
+            if (resolucao.Padrao == PadraoNFSe.NACIONAL)
             {
                 var empresa = Empresas.Configuracoes[emp];
                 oGerarXML.XmlRetorno(finalArqEnvio, finalArqRetorno, vStrXmlRetorno, empresa.PastaXmlRetorno, NomeArquivoXML, arquivoRetorno =>
                 {
-                    var contexto = $"NFS-e Nacional. ArquivoEntrada={NomeArquivoXML}, ArquivoRetorno={arquivoRetorno}, AmbienteCodigo={empresa.AmbienteCodigo}, Municipio={municipio}.";
+                    var contexto = $"NFS-e Nacional. ArquivoEntrada={NomeArquivoXML}, ArquivoRetorno={arquivoRetorno}, AmbienteCodigo={empresa.AmbienteCodigo}, Municipio={resolucao.CodigoAutorizador}.";
                     AnalisarRetorno(empresa, contexto);
                 });
                 return;

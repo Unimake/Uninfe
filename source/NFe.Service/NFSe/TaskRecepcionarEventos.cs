@@ -9,13 +9,6 @@ namespace NFe.Service.NFSe
 {
     internal class TaskRecepcionarEventos : TaskAbst
     {
-        #region Objeto com os dados do XML do pedido de registro de evento
-        /// <summary>
-        /// Esta herança que deve ser utilizada fora da classe para obter os valores das tag´s do pedido de registro de evento
-        /// </summary>
-        private DadosPedRegEvento oDadosPedRegEvento;
-        #endregion
-
         #region Execute
         public override void Execute()
         {
@@ -30,34 +23,23 @@ namespace NFe.Service.NFSe
                                          Functions.ExtrairNomeArq(NomeArquivoXML, Propriedade.Extensao(Propriedade.TipoEnvio.PedRegEvento).EnvioXML) + Propriedade.ExtRetorno.PedRegEvento_ERR);
                 Functions.DeletarArquivo(Empresas.Configuracoes[emp].PastaXmlErro + "\\" + NomeArquivoXML);
 
-                oDadosPedRegEvento = new DadosPedRegEvento(emp);
-
-                var padraoNFSe = Functions.BuscaPadraoNFSe(oDadosPedRegEvento.cMunicipio);
-
-                ExecuteDLL(emp, oDadosPedRegEvento.cMunicipio, padraoNFSe);
+                ExecuteDLL(emp);
             }
-            catch
+            catch (Exception ex)
             {
                 try
                 {
-                    //Gravar o arquivo de erro de retorno para o ERP, caso ocorra
+                    TFunctions.GravarArqErroNFSe(NomeArquivoXML, Propriedade.Extensao(Propriedade.TipoEnvio.PedRegEvento).EnvioXML,
+                        Propriedade.ExtRetorno.PedRegEvento_ERR, ex);
                 }
                 catch
                 {
                     //Se falhou algo na hora de gravar o retorno.ERR(de erro) para o ERP
                 }
+                return;
             }
-            finally
-            {
-                try
-                {
-                    Functions.DeletarArquivo(NomeArquivoXML);
-                }
-                catch
-                {
-                    //Se falhou algo na hora de deletar o XML
-                }
-            }
+
+            Functions.DeletarArquivo(NomeArquivoXML);
         }
         #endregion
 
@@ -67,32 +49,19 @@ namespace NFe.Service.NFSe
         /// Executa o serviço utilizando a DLL do UniNFe.
         /// </summary>
         /// <param name="emp">Empresa que está enviando o XML</param>
-        /// <param name="municipio">Código do município para onde será enviado o XML</param>
-        /// <param name="padraoNFSe">Padrão do munípio para NFSe</param>
-        private void ExecuteDLL(int emp, int municipio, PadraoNFSe padraoNFSe)
+        private void ExecuteDLL(int emp)
         {
             var conteudoXML = new XmlDocument();
             conteudoXML.Load(NomeArquivoXML);
 
             var finalArqEnvio = Propriedade.Extensao(Propriedade.TipoEnvio.PedRegEvento).EnvioXML;
             var finalArqRetorno = Propriedade.Extensao(Propriedade.TipoEnvio.PedRegEvento).RetornoXML;
-            var versaoXML = ResolucaoCentralizadaNFSe.DefinirVersao(conteudoXML, padraoNFSe, municipio);
+            var resolucao = ResolucaoCentralizadaNFSe.ResolverOperacao(conteudoXML, Servico, Empresas.Configuracoes[emp], NomeArquivoXML,
+                Unimake.Business.DFe.Servicos.Servico.NFSeRecepcionarEventosDiversos);
 
             Functions.DeletarArquivo(Empresas.Configuracoes[emp].PastaXmlRetorno + "\\" + Functions.ExtrairNomeArq(NomeArquivoXML, finalArqEnvio) + Functions.ExtractExtension(finalArqRetorno) + ".err");
 
-            var configuracao = new Unimake.Business.DFe.Servicos.Configuracao
-            {
-                    PrepararConexaoTLSAntesDoEnvio = Empresas.Configuracoes[emp].AtivarPreparacaoTLSAntesEnvioXML,
-                TipoDFe = Unimake.Business.DFe.Servicos.TipoDFe.NFSe,
-                CertificadoDigital = Empresas.Configuracoes[emp].X509Certificado,
-                TipoAmbiente = (Unimake.Business.DFe.Servicos.TipoAmbiente)Empresas.Configuracoes[emp].AmbienteCodigo,
-                CodigoMunicipio = TFunctions.DefiniMunicioPadrao(padraoNFSe, municipio),
-                Servico = Unimake.Business.DFe.Servicos.Servico.NFSeRecepcionarEventosDiversos,
-                SchemaVersao = versaoXML,
-                MunicipioToken = Empresas.Configuracoes[emp].SenhaWS,
-                MunicipioSenha = Empresas.Configuracoes[emp].SenhaWS,
-                MunicipioUsuario = Empresas.Configuracoes[emp].UsuarioWS
-            };
+            var configuracao = resolucao.CriarConfiguracao(Empresas.Configuracoes[emp]);
 
             var registrarEvento = new Unimake.Business.DFe.Servicos.NFSe.RecepcionarEvento(conteudoXML, configuracao);
             registrarEvento.Executar();

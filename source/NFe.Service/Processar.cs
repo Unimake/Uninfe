@@ -106,6 +106,12 @@ namespace NFe.Service
                             }
                         }
                     }
+                    catch (XmlException ex) when (servico == Servicos.Nulo &&
+                        (servico = IdentificarServicoNFSePorSufixo(Path.GetFileName(arquivo), exigirSufixo: true)) != Servicos.Nulo)
+                    {
+                        GravaErroERP(arquivo, servico, ex, ErroPadrao.ErroNaoDetectado);
+                        return;
+                    }
                     catch (Exception ex)
                     {
                         throw new Exception("Não pode identificar o tipo de serviço baseado no arquivo " + arquivo + " - Motivo: " + ex.GetAllMessages());
@@ -1149,7 +1155,6 @@ namespace NFe.Service
                             throw;
                         }
 
-
                         switch (nameTag)
                         {
                             #region DFe
@@ -1655,138 +1660,15 @@ namespace NFe.Service
                                     break;
                                 }
 
-                                #region NFS-e
-
-                                if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedLoteRps).EnvioXML) >= 0)
+                                tipoServico = IdentificarServicoNFSePorSufixo(arq);
+                                if (tipoServico != Servicos.Nulo)
                                 {
-                                    tipoServico = Servicos.NFSeConsultarLoteRps;
+                                    break;
                                 }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedCanNFSe).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeCancelar;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedSitLoteRps).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeConsultarSituacaoLoteRps;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.EnvLoteRps).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeRecepcionarLoteRps;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedSitNFSe).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeConsultar;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedSitNFSeRps).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeConsultarPorRps;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedURLNFSe).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeConsultarURL;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedURLNFSeSerie).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeConsultarURLSerie;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedNFSePNG).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeConsultarNFSePNG;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedInuNFSe).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeInutilizarNFSe;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedNFSePDF).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeConsultarNFSePDF;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedNFSeXML).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeObterNotaFiscal;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedSeqLoteNotaRPS).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeConsultaSequenciaLoteNotaRPS;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedConsRpsDisp).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeConsultarRpsDisponivel;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedSubstNfse).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeSubstituirNfse;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedSitNFSeRec).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeConsultarNFSeRecebidas;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedNFSeEmit).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeConsultarNFSeEmitidas;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedSitNFSeTom).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeConsultarNFSeTomados;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedStaNFse).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeConsultarStatusNota;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedSitCanNFSe).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeConsultarSituacaoCancelamento;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedConvenio).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeConsultarConvenioMunicipal;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedAliquotas).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeConsultarAliquotasMunicipais;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedHistorico).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeConsultarHistoricoAliquotasMunicipais;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedRegimes).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeConsultarRegimesEspeciaisMunicipais;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedRetencoes).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeConsultarRetencoesMunicipais;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedBeneficio).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeConsultarBeneficioMunicipal;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedRegEvento).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeRecepcionarEventosDiversos;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedConsEventosNfse).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeConsultarEventosDiversos;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedConsNsuNfse).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeConsultarDistribuicaoNFSeNSU;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedConsEventosNFSeChaveAcesso).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeConsultarEventosNFSeChaveAcesso;
-                                }
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.PedConsDadosCadastraisNFSe).EnvioXML) >= 0)
-                                {
-                                    tipoServico = Servicos.NFSeConsultarDadosCadastraisNFSe;
-                                }
-
-                                #endregion NFS-e
 
                                 #region CFS-e
 
-                                else if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.EnvLoteCFSe).EnvioXML) >= 0)
+                                if (arq.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.EnvLoteCFSe).EnvioXML) >= 0)
                                 {
                                     tipoServico = Servicos.RecepcionarLoteCfse;
                                 }
@@ -1830,6 +1712,58 @@ namespace NFe.Service
             }
 
             return tipoServico;
+        }
+
+        private static readonly (Propriedade.TipoEnvio Extensao, Servicos Servico)[] OperacoesNFSe =
+        {
+            (Propriedade.TipoEnvio.PedLoteRps, Servicos.NFSeConsultarLoteRps),
+            (Propriedade.TipoEnvio.PedCanNFSe, Servicos.NFSeCancelar),
+            (Propriedade.TipoEnvio.PedSitLoteRps, Servicos.NFSeConsultarSituacaoLoteRps),
+            (Propriedade.TipoEnvio.EnvLoteRps, Servicos.NFSeRecepcionarLoteRps),
+            (Propriedade.TipoEnvio.PedSitNFSe, Servicos.NFSeConsultar),
+            (Propriedade.TipoEnvio.PedSitNFSeRps, Servicos.NFSeConsultarPorRps),
+            (Propriedade.TipoEnvio.PedURLNFSe, Servicos.NFSeConsultarURL),
+            (Propriedade.TipoEnvio.PedURLNFSeSerie, Servicos.NFSeConsultarURLSerie),
+            (Propriedade.TipoEnvio.PedNFSePNG, Servicos.NFSeConsultarNFSePNG),
+            (Propriedade.TipoEnvio.PedInuNFSe, Servicos.NFSeInutilizarNFSe),
+            (Propriedade.TipoEnvio.PedNFSePDF, Servicos.NFSeConsultarNFSePDF),
+            (Propriedade.TipoEnvio.PedNFSeXML, Servicos.NFSeObterNotaFiscal),
+            (Propriedade.TipoEnvio.PedSeqLoteNotaRPS, Servicos.NFSeConsultaSequenciaLoteNotaRPS),
+            (Propriedade.TipoEnvio.PedConsRpsDisp, Servicos.NFSeConsultarRpsDisponivel),
+            (Propriedade.TipoEnvio.PedSubstNfse, Servicos.NFSeSubstituirNfse),
+            (Propriedade.TipoEnvio.PedSitNFSeRec, Servicos.NFSeConsultarNFSeRecebidas),
+            (Propriedade.TipoEnvio.PedNFSeEmit, Servicos.NFSeConsultarNFSeEmitidas),
+            (Propriedade.TipoEnvio.PedSitNFSeTom, Servicos.NFSeConsultarNFSeTomados),
+            (Propriedade.TipoEnvio.PedStaNFse, Servicos.NFSeConsultarStatusNota),
+            (Propriedade.TipoEnvio.PedSitCanNFSe, Servicos.NFSeConsultarSituacaoCancelamento),
+            (Propriedade.TipoEnvio.PedConvenio, Servicos.NFSeConsultarConvenioMunicipal),
+            (Propriedade.TipoEnvio.PedAliquotas, Servicos.NFSeConsultarAliquotasMunicipais),
+            (Propriedade.TipoEnvio.PedHistorico, Servicos.NFSeConsultarHistoricoAliquotasMunicipais),
+            (Propriedade.TipoEnvio.PedRegimes, Servicos.NFSeConsultarRegimesEspeciaisMunicipais),
+            (Propriedade.TipoEnvio.PedRetencoes, Servicos.NFSeConsultarRetencoesMunicipais),
+            (Propriedade.TipoEnvio.PedBeneficio, Servicos.NFSeConsultarBeneficioMunicipal),
+            (Propriedade.TipoEnvio.PedRegEvento, Servicos.NFSeRecepcionarEventosDiversos),
+            (Propriedade.TipoEnvio.PedConsEventosNfse, Servicos.NFSeConsultarEventosDiversos),
+            (Propriedade.TipoEnvio.PedConsNsuNfse, Servicos.NFSeConsultarDistribuicaoNFSeNSU),
+            (Propriedade.TipoEnvio.PedConsEventosNFSeChaveAcesso, Servicos.NFSeConsultarEventosNFSeChaveAcesso),
+            (Propriedade.TipoEnvio.PedConsDadosCadastraisNFSe, Servicos.NFSeConsultarDadosCadastraisNFSe),
+        };
+
+        /// <summary>Identifica a operação pelo sufixo do ERP, preservando a busca legada quando o XML pode ser lido.</summary>
+        private static Servicos IdentificarServicoNFSePorSufixo(string arquivo, bool exigirSufixo = false)
+        {
+            foreach (var operacao in OperacoesNFSe)
+            {
+                var extensao = Propriedade.Extensao(operacao.Extensao).EnvioXML;
+                var corresponde = exigirSufixo
+                    ? arquivo.EndsWith(extensao, StringComparison.OrdinalIgnoreCase)
+                    : arquivo.IndexOf(extensao) >= 0;
+                if (corresponde)
+                {
+                    return operacao.Servico;
+                }
+            }
+            return Servicos.Nulo;
         }
 
         #endregion DefinirTipoServico()
@@ -2059,8 +1993,15 @@ namespace NFe.Service
             {
                 for (var i = 0; i < Empresas.Configuracoes.Count; i++)
                 {
-                    if (Empresas.Configuracoes[i].Servico == TipoAplicativo.Nfse ||
-                        Empresas.Configuracoes[i].Servico == TipoAplicativo.eSocial ||
+                    var empresa = Empresas.Configuracoes[i];
+                    if (empresa.Servico == TipoAplicativo.Nfse)
+                    {
+                        NFSe.UniDanfeNfsePendente.Reprocessar(empresa);
+                        hasAll = true;
+                        continue;
+                    }
+
+                    if (empresa.Servico == TipoAplicativo.eSocial ||
                         Empresas.Configuracoes[i].Servico == TipoAplicativo.EFDReinf ||
                         Empresas.Configuracoes[i].Servico == TipoAplicativo.EFDReinfeSocial ||
                         Empresas.Configuracoes[i].Servico == TipoAplicativo.GNREeDARE)
@@ -2534,7 +2475,8 @@ namespace NFe.Service
             return arquivos;
         }
 
-        private void Limpar(int empresa, string diretorio, string subdir, int diasLimpeza)
+        /// <summary>Remove arquivos antigos, preservando os registros usados pelas rotinas de recuperação.</summary>
+        internal void Limpar(int empresa, string diretorio, string subdir, int diasLimpeza)
         {
             // danasa 27-2-2011
             if (diasLimpeza == 0 || string.IsNullOrEmpty(diretorio))
@@ -2574,6 +2516,11 @@ namespace NFe.Service
                             cadastros.Any(cadastro => CaminhosIguais(pasta.Parent?.FullName, cadastro.PastaXmlErro)))
                         {
                             // A limpeza comum pode alcançar os registros de outra empresa por pastas aninhadas.
+                            continue;
+                        }
+
+                        if (cadastros.Any(cadastro => NFSe.UniDanfeNfsePendente.EhRegistroRecuperacao(fi, cadastro)))
+                        {
                             continue;
                         }
 
@@ -2729,7 +2676,14 @@ namespace NFe.Service
             var extRetERR = string.Empty;
             var extRet = string.Empty;
 
-            if (!TryGetExtensoesErroNFeABI(servico, out extRet, out extRetERR))
+            var indiceNFSe = Array.FindIndex(OperacoesNFSe, operacao => operacao.Servico == servico);
+            var extensaoNFSe = indiceNFSe >= 0 ? Propriedade.Extensao(OperacoesNFSe[indiceNFSe].Extensao) : null;
+            if (!string.IsNullOrEmpty(extensaoNFSe?.RetornoERR))
+            {
+                extRet = extensaoNFSe.EnvioXML;
+                extRetERR = extensaoNFSe.RetornoERR;
+            }
+            else if (!TryGetExtensoesErroNFeABI(servico, out extRet, out extRetERR))
             {
                 switch (servico)
                 {
@@ -2908,95 +2862,6 @@ namespace NFe.Service
 
                 #endregion NFe / CTe / MDFe
 
-                #region NFSe
-
-                case Servicos.NFSeRecepcionarLoteRps:
-                    extRet = Propriedade.Extensao(Propriedade.TipoEnvio.EnvLoteRps).EnvioXML;
-                    extRetERR = Propriedade.ExtRetorno.RetEnvLoteRps_ERR;
-                    break;
-
-                case Servicos.NFSeConsultarSituacaoLoteRps:
-                    extRet = Propriedade.Extensao(Propriedade.TipoEnvio.PedSitLoteRps).EnvioXML;
-                    extRetERR = Propriedade.ExtRetorno.SitLoteRps_ERR;
-                    break;
-
-                case Servicos.NFSeConsultarPorRps:
-                    extRet = Propriedade.Extensao(Propriedade.TipoEnvio.PedSitNFSeRps).EnvioXML;
-                    extRetERR = Propriedade.ExtRetorno.SitNfseRps_ERR;
-                    break;
-
-                case Servicos.NFSeConsultar:
-                    extRet = Propriedade.Extensao(Propriedade.TipoEnvio.PedSitNFSe).EnvioXML;
-                    extRetERR = Propriedade.ExtRetorno.SitNfse_ERR;
-                    break;
-
-                case Servicos.NFSeConsultarLoteRps:
-                    extRet = Propriedade.Extensao(Propriedade.TipoEnvio.PedLoteRps).EnvioXML;
-                    extRetERR = Propriedade.ExtRetorno.LoteRps_ERR;
-                    break;
-
-                case Servicos.NFSeConsultarRpsDisponivel:
-                    extRet = Propriedade.Extensao(Propriedade.TipoEnvio.PedConsRpsDisp).EnvioXML;
-                    extRetERR = Propriedade.ExtRetorno.ConsRpsDisp_ERR;
-                    break;
-
-                case Servicos.NFSeCancelar:
-                    extRet = Propriedade.Extensao(Propriedade.TipoEnvio.PedCanNFSe).EnvioXML;
-                    extRetERR = Propriedade.ExtRetorno.CanNfse_ERR;
-                    break;
-
-                case Servicos.NFSeConsultarConvenioMunicipal:
-                    extRet = Propriedade.Extensao(Propriedade.TipoEnvio.PedConvenio).EnvioXML;
-                    extRetERR = Propriedade.ExtRetorno.Convenio_ERR;
-                    break;
-
-                case Servicos.NFSeConsultarAliquotasMunicipais:
-                    extRet = Propriedade.Extensao(Propriedade.TipoEnvio.PedAliquotas).EnvioXML;
-                    extRetERR = Propriedade.ExtRetorno.Aliquotas_ERR;
-                    break;
-
-                case Servicos.NFSeConsultarHistoricoAliquotasMunicipais:
-                    extRet = Propriedade.Extensao(Propriedade.TipoEnvio.PedHistorico).EnvioXML;
-                    extRetERR = Propriedade.ExtRetorno.Historico_ERR;
-                    break;
-
-                case Servicos.NFSeConsultarRegimesEspeciaisMunicipais:
-                    extRet = Propriedade.Extensao(Propriedade.TipoEnvio.PedRegimes).EnvioXML;
-                    extRetERR = Propriedade.ExtRetorno.Regimes_ERR;
-                    break;
-
-                case Servicos.NFSeConsultarRetencoesMunicipais:
-                    extRet = Propriedade.Extensao(Propriedade.TipoEnvio.PedRetencoes).EnvioXML;
-                    extRetERR = Propriedade.ExtRetorno.Retencoes_ERR;
-                    break;
-
-                case Servicos.NFSeConsultarBeneficioMunicipal:
-                    extRet = Propriedade.Extensao(Propriedade.TipoEnvio.PedBeneficio).EnvioXML;
-                    extRetERR = Propriedade.ExtRetorno.Beneficio_ERR;
-                    break;
-
-                case Servicos.NFSeRecepcionarEventosDiversos:
-                    extRet = Propriedade.Extensao(Propriedade.TipoEnvio.PedRegEvento).EnvioXML;
-                    extRetERR = Propriedade.ExtRetorno.PedRegEvento_ERR;
-                    break;
-
-                case Servicos.NFSeConsultarEventosDiversos:
-                    extRet = Propriedade.Extensao(Propriedade.TipoEnvio.PedConsEventosNfse).EnvioXML;
-                    extRetERR = Propriedade.ExtRetorno.ConsEventosNfse_ERR;
-                    break;
-
-                case Servicos.NFSeConsultarDistribuicaoNFSeNSU:
-                    extRet = Propriedade.Extensao(Propriedade.TipoEnvio.PedConsNsuNfse).EnvioXML;
-                    extRetERR = Propriedade.ExtRetorno.ConsNsuNfse_ERR;
-                    break;
-
-                case Servicos.NFSeConsultarEventosNFSeChaveAcesso:
-                    extRet = Propriedade.Extensao(Propriedade.TipoEnvio.PedConsEventosNFSeChaveAcesso).EnvioXML;
-                    extRetERR = Propriedade.ExtRetorno.ConsEventosNFSeChaveAcesso_ERR;
-                    break;
-
-                #endregion NFSe
-
                 #region Diversos
 
                 //case Servicos.UniNFeAlterarConfiguracoes:
@@ -3034,7 +2899,14 @@ namespace NFe.Service
                 try
                 {
                     //Gravar o arquivo de erro de retorno para o ERP, caso ocorra
-                    TFunctions.GravarArqErroServico(arquivo, extRet, extRetERR, ex, erroPadrao, true);
+                    if (extensaoNFSe != null)
+                    {
+                        TFunctions.GravarArqErroNFSe(arquivo, extRet, extRetERR, ex, erroPadrao);
+                    }
+                    else
+                    {
+                        TFunctions.GravarArqErroServico(arquivo, extRet, extRetERR, ex, erroPadrao, true);
+                    }
                 }
                 catch
                 {

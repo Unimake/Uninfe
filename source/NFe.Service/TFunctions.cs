@@ -28,6 +28,72 @@ namespace NFe.Service
         /// <param name="exception">Exception gerada</param>
         public static void GravarArqErroServico(string arquivo, string finalArqEnvio, string finalArqErro, Exception exception) => GravarArqErroServico(arquivo, finalArqEnvio, finalArqErro, exception, ErroPadrao.ErroNaoDetectado, true);
 
+        /// <summary>Preserva a entrada de NFS-e fora da fila antes de publicar o erro para o ERP.</summary>
+        internal static void GravarArqErroNFSe(string arquivo, string finalArqEnvio, string finalArqErro, Exception exception,
+            ErroPadrao erroPadrao = ErroPadrao.ErroNaoDetectado)
+        {
+            try
+            {
+                ArquivarEntradaErroNFSe(arquivo);
+            }
+            catch (Exception ex)
+            {
+                Auxiliar.WriteLogComEsperaLimitada($"NFS-e. Falha ao retirar '{Path.GetFileName(arquivo)}' da fila. {ex.Message}");
+                throw;
+            }
+            finally
+            {
+                GravarArqErroServico(arquivo, finalArqEnvio, finalArqErro, exception, erroPadrao, false);
+            }
+        }
+
+        /// <summary>Move a entrada para Erro ou para uma subpasta fora da varredura quando Erro está indisponível.</summary>
+        internal static void ArquivarEntradaErroNFSe(string arquivo)
+        {
+            if (!File.Exists(arquivo))
+            {
+                return;
+            }
+
+            var empresa = Empresas.Configuracoes[Empresas.FindEmpresaByThread()];
+            if (Directory.Exists(empresa.PastaXmlErro))
+            {
+                try
+                {
+                    Functions.Move(arquivo, Path.Combine(empresa.PastaXmlErro, Path.GetFileName(arquivo)));
+                    return;
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                {
+                    Auxiliar.WriteLogComEsperaLimitada($"NFS-e. Falha ao arquivar '{Path.GetFileName(arquivo)}' na pasta Erro. {ex.Message}");
+                }
+            }
+
+            var pasta = Path.Combine(Path.GetDirectoryName(arquivo), "Erro NFSe");
+            var nome = Guid.NewGuid().ToString("N") + Path.GetExtension(arquivo);
+            string destino;
+            try
+            {
+                destino = MoverEntradaNFSe(arquivo, pasta, nome);
+            }
+            catch (IOException ex) when ((ex is PathTooLongException || ex is DirectoryNotFoundException) &&
+                !string.IsNullOrWhiteSpace(empresa.PastaXmlRetorno))
+            {
+                // O limite legado também pode impedir a subpasta ao lado da entrada.
+                destino = MoverEntradaNFSe(arquivo, Path.Combine(empresa.PastaXmlRetorno, "Erro NFSe"), nome);
+            }
+            Auxiliar.WriteLogComEsperaLimitada($"NFS-e. A pasta Erro estava indisponível. Entrada '{Path.GetFileName(arquivo)}' preservada em '{destino}'.");
+        }
+
+        /// <summary>Arquiva a entrada com o nome de contingência e retorna o caminho usado.</summary>
+        private static string MoverEntradaNFSe(string arquivo, string pasta, string nome)
+        {
+            Directory.CreateDirectory(pasta);
+            var destino = Path.Combine(pasta, nome);
+            File.Move(arquivo, destino);
+            return destino;
+        }
+
         #endregion GravarArqErroServico()
 
         #region GravarArqErroServico()

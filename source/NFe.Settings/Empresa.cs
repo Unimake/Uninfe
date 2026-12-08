@@ -1547,8 +1547,8 @@ namespace NFe.Settings
             PastaXmlEmLote = Servico == TipoAplicativo.Nfse ? "" : ConfiguracaoApp.RemoveEndSlash(PastaXmlEmLote);
             PastaDownloadNFeDest = Servico == TipoAplicativo.Nfse ? "" : ConfiguracaoApp.RemoveEndSlash(PastaDownloadNFeDest);
             PastaDanfeMon = Servico == TipoAplicativo.Nfse ? "" : ConfiguracaoApp.RemoveEndSlash(PastaDanfeMon);
-            PastaExeUniDanfe = Servico == TipoAplicativo.Nfse ? "" : ConfiguracaoApp.RemoveEndSlash(PastaExeUniDanfe);
-            PastaConfigUniDanfe = Servico == TipoAplicativo.Nfse ? "" : ConfiguracaoApp.RemoveEndSlash(PastaConfigUniDanfe);
+            PastaExeUniDanfe = ConfiguracaoApp.RemoveEndSlash(PastaExeUniDanfe, preservarRaiz: true);
+            PastaConfigUniDanfe = ConfiguracaoApp.RemoveEndSlash(PastaConfigUniDanfe, preservarRaiz: true);
         }
 
         /// <summary>
@@ -1565,8 +1565,8 @@ namespace NFe.Settings
             PastaXmlEmLote = Servico == TipoAplicativo.Nfse ? "" : ConfiguracaoApp.FixAbsolutePath(PastaXmlEmLote);
             PastaDownloadNFeDest = Servico == TipoAplicativo.Nfse ? "" : ConfiguracaoApp.FixAbsolutePath(PastaDownloadNFeDest);
             PastaDanfeMon = Servico == TipoAplicativo.Nfse ? "" : ConfiguracaoApp.FixAbsolutePath(PastaDanfeMon);
-            PastaExeUniDanfe = Servico == TipoAplicativo.Nfse ? "" : ConfiguracaoApp.FixAbsolutePath(PastaExeUniDanfe);
-            PastaConfigUniDanfe = Servico == TipoAplicativo.Nfse ? "" : ConfiguracaoApp.FixAbsolutePath(PastaConfigUniDanfe);
+            PastaExeUniDanfe = ConfiguracaoApp.FixAbsolutePath(PastaExeUniDanfe);
+            PastaConfigUniDanfe = ConfiguracaoApp.FixAbsolutePath(PastaConfigUniDanfe);
         }
 
         #region SalvarConfiguracao()

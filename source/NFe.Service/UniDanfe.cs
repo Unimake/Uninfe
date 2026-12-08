@@ -183,7 +183,13 @@ namespace NFe.Service
             return null;
         }
 
-        public static void Executar(string nomeArquivoRecebido, DateTime dataEmissaoNFe, Empresa emp, Dictionary<string, string> args = null)
+        public static void Executar(string nomeArquivoRecebido, DateTime dataEmissaoNFe, Empresa emp, Dictionary<string, string> args = null) =>
+            ExecutarComLancador(nomeArquivoRecebido, dataEmissaoNFe, emp, args, (executavel, argumentos) =>
+                System.Diagnostics.Process.Start(executavel, argumentos));
+
+        /// <summary>Prepara o documento e os argumentos antes de acionar o executável do UniDANFE.</summary>
+        internal static void ExecutarComLancador(string nomeArquivoRecebido, DateTime dataEmissaoNFe, Empresa emp,
+            Dictionary<string, string> args, Action<string, string> iniciarProcesso)
         {
 #if DEBUG
             Auxiliar.WriteLog("ExecutaUniDanfe: Preparando a execução do UniDANFe p/ o arquivo: \"" + nomeArquivoRecebido + "\"", false);
@@ -216,7 +222,11 @@ namespace NFe.Service
                 var doc = new XmlDocument();
                 doc.Load(nomeArquivoRecebido);
 
-                switch (doc.DocumentElement.Name)
+                var raiz = doc.DocumentElement;
+                var nomeRaiz = raiz.LocalName == "NFSe" && raiz.NamespaceURI == NFSe.ResolucaoCentralizadaNFSe.NamespaceNacional
+                    ? raiz.LocalName
+                    : raiz.Name;
+                switch (nomeRaiz)
                 {
                     case "nfcomProc":
                         arqProcNFe = nomeArquivoRecebido;
@@ -670,7 +680,13 @@ namespace NFe.Service
 
                     if (!string.IsNullOrEmpty(emp.PastaConfigUniDanfe))
                     {
-                        Args += " PC=\"" + emp.PastaConfigUniDanfe + "\"";
+                        var pastaConfig = emp.PastaConfigUniDanfe;
+                        // A barra final de uma raiz escaparia as aspas na linha de comando do Windows.
+                        if (pastaConfig.EndsWith("\\", StringComparison.Ordinal))
+                        {
+                            pastaConfig = Path.Combine(pastaConfig, ".");
+                        }
+                        Args += " PC=\"" + pastaConfig + "\"";
                     }
 
                     if (isEPEC)
@@ -891,7 +907,7 @@ namespace NFe.Service
                     //saida erros para arquivo e nome do arquivo de erro
                     Args += " S=A AE=\"" + Path.Combine(emp.PastaXmlRetorno, Path.GetFileName(fAuxiliar)) + "\"";
                     Auxiliar.WriteLog("ExecutaUniDanfe: Iniciou a execução do UniDANFe.", false);
-                    System.Diagnostics.Process.Start(Path.Combine(emp.PastaExeUniDanfe, "unidanfe.exe"), Args);
+                    iniciarProcesso(Path.Combine(emp.PastaExeUniDanfe, "unidanfe.exe"), Args);
                     Auxiliar.WriteLog("ExecutaUniDanfe: Encerrou a execução do UniDANFe.", false);
 
                     if (args != null)

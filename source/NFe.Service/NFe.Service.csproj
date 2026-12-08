@@ -373,6 +373,7 @@
     <Compile Include="NFSe\TaskConsultarNfsePorRps.cs" />
     <Compile Include="NFSe\TaskConsultaSituacaoLoteRps.cs" />
     <Compile Include="NFSe\TaskRecepcionarLoteRps.cs" />
+    <Compile Include="NFSe\UniDanfeNfsePendente.cs" />
     <Compile Include="PIX\TaskPIXConsultaRequest.cs" />
     <Compile Include="PIX\TaskPIXGetRequest.cs" />
     <Compile Include="PIX\TaskPIXCobrancaCreateRequest.cs" />
