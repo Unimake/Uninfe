@@ -49,6 +49,8 @@ Este indice organiza a documentacao Markdown do UniNFe. As paginas devem ser cri
 
 ## Servicos
 
+- [NFS-e Nacional e municipal pelo mesmo cadastro de empresa](servicos/nfse/roteamento-nacional-e-municipal.md)
+
 - [Apuração Assistida da CBS (AACBS)](servicos/aacbs/consulta-debitos-creditos.md)
   - [Consultar débitos da CBS](servicos/aacbs/consultar-debitos.md)
   - [Consultar créditos da CBS](servicos/aacbs/consultar-creditos.md)

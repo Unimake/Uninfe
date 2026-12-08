@@ -2,7 +2,7 @@
 
 Consulte as notas, os informes e as demais publicações marcados como **SIM** na coluna **NT Vigente?** da [planilha Notas técnicas e prazos](https://docs.google.com/spreadsheets/d/1vW6Gu_joO2mvua4rGjnBQ5LccVUVljvEpUtYin30BFs/edit?gid=0#gid=0).
 
-**Conteúdo atualizado em 07/12/2026.** Esta edição reúne 49 registros da planilha em 28 fichas, consolidando duplicatas equivalentes e cronogramas por etapa.
+**Conteúdo atualizado em 08/12/2026.** Esta edição reúne 49 registros da planilha em 28 fichas, consolidando duplicatas equivalentes e cronogramas por etapa.
 
 A seleção indica vigência no acompanhamento da planilha. A presença de uma publicação nesta página não confirma sua implantação em produção nem o atendimento por uma versão específica do UniNFe.
 
@@ -29,7 +29,7 @@ Selecione uma publicação para abrir sua ficha. As datas de produção aparecem
 | BPe | [NT 2026.006 v1.00 — Confirmação do embarque](#nt-bpe-2026-006-v1-00) | Todas as UFs | Em 03/2027 |
 | CTe | [NT 2026.004 v1.02 — Valores, eventos e pagamento antecipado](#nt-cte-2026-004-v1-02) | Todas as UFs | Em 14/12/2026; Em 01/03/2027 |
 | CTe | [NT 2026.005 v1.01 — Simples Nacional](#nt-cte-2026-005-v1-01) | Todas as UFs | Em 14/12/2026; Implementação futura |
-| DCe | [NT 2024.001 v1.40 — Leiaute e correções da DC-e](#nt-dce-2024-001-v1-40) | Todas as UFs | Consultar o cronograma oficial |
+| DCe | [NT 2024.001 v1.40 — Leiaute e correções da DC-e](#nt-dce-2024-001-v1-40) | Todas as UFs | Em 27/01/2027 |
 | DF-e | [Ato Técnico Conjunto nº 13/2026 — Aprovação da documentação técnica](#nt-dfe-ato-tecnico-conjunto-13-2026) | Todas as UFs | Em 14/12/2026 |
 | eSocial | [NT eSocial S-1.3 nº 07/2026 — Revisão de 20/10/2026](#nt-esocial-s-1-3-07-2026-rev-2026-10-20) | Todas as UFs | Em 14/12/2026; Em 18/01/2027 |
 | eSocial | [NT eSocial S-1.3 nº 08/2026 — Jornadas e bases de contribuição](#nt-esocial-s-1-3-08-2026) | Todas as UFs | Em 01/12/2026; Em 14/12/2026 |
@@ -73,7 +73,7 @@ Amplia a verificação da existência do GTIN no Cadastro Centralizado de GTIN (
 
 ### Documentos e links
 
-- [Nota técnica](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=ENot2yWE72Q=)
+- [NT 2021.003 v1.50 — Validação de GTIN](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=ENot2yWE72Q=)
 
 </details>
 
@@ -101,7 +101,7 @@ As observações também apontam o fim da inutilização de numeração em **Acr
 
 ### Documentos e links
 
-- [Nota técnica](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=DCFRgnlk4g8=)
+- [NT 2023.002 v1.02 — Autorização síncrona](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=DCFRgnlk4g8=)
 
 </details>
 
@@ -111,7 +111,7 @@ As observações também apontam o fim da inutilização de numeração em **Acr
 **Documento fiscal na planilha:** NFe/NFCe.  
 **Abrangência:** Todas as UFs.  
 **Publicação:** 04/12/2026.  
-**Análise pela Unimake:** 04/12/2026.
+**Análise pela Unimake:** 07/12/2026; 04/12/2026.
 
 ### Prazos
 
@@ -126,6 +126,8 @@ As observações também apontam o fim da inutilização de numeração em **Acr
 ### Principais alterações e orientações
 
 Publicada antecipadamente em 04/12/2026, antes do Ato Técnico Conjunto nº 14. A implantação está dividida em três etapas: **a data do schema não ativa automaticamente todas as regras das etapas posteriores**.
+
+O pacote oficial de schemas **010i v1.02**, publicado em **07/12/2026**, acompanha esta NT e a NT 2026.011 v1.00. Sua publicação mantém os prazos específicos de ativação.
 
 **Etapa 1 — Schema e regras iniciais**
 
@@ -166,8 +168,9 @@ A **`UB12-10` permanece com implementação futura em produção**. Implantaçã
 
 ### Documentos e links
 
-- [Nota técnica](https://dfe-portal.svrs.rs.gov.br/NFE/DownloadArquivoEstatico/?sistema=NFE&tipoArquivo=3&nomeArquivo=NT_2025.002_v1.60_RTC_NF-e_IBS_CBS_IS.pdf)
-- [Portal oficial — notas técnicas e schemas](https://dfe-portal.svrs.rs.gov.br/NFe/Documentos)
+- [NT 2025.002 v1.60 — Schema, validações e totalização](https://dfe-portal.svrs.rs.gov.br/NFE/DownloadArquivoEstatico/?sistema=NFE&tipoArquivo=3&nomeArquivo=NT_2025.002_v1.60_RTC_NF-e_IBS_CBS_IS.pdf)
+- [Portal oficial — documentos técnicos](https://dfe-portal.svrs.rs.gov.br/NFe/Documentos)
+- [Pacote de schemas 010i v1.02](https://dfe-portal.svrs.rs.gov.br/NFE/DownloadArquivoEstatico/?sistema=NFE&tipoArquivo=2&nomeArquivo=PL_010i_v1.02.zip)
 
 </details>
 
@@ -193,7 +196,7 @@ A produção dessas regras passou de 05/10/2026 para **14/12/2026**. Revise a ge
 
 ### Documentos e links
 
-- [Nota técnica](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=m8aACnFLK/Y=)
+- [NT 2026.002 v1.11 — DANFE Simplificado Tipo 2](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=m8aACnFLK/Y=)
 
 </details>
 
@@ -222,8 +225,8 @@ A disponibilização técnica não equivale à obrigatoriedade fiscal de 01/03/2
 
 ### Documentos e links
 
-- [Nota técnica](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=zSgnErINMF8%3D)
-- [Portal oficial — notas técnicas e schemas](https://dfe-portal.svrs.rs.gov.br/Nfe/Documentos)
+- [NT 2026.005 v1.01 — Simples Nacional](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=zSgnErINMF8%3D)
+- [Portal oficial — documentos técnicos](https://dfe-portal.svrs.rs.gov.br/Nfe/Documentos)
 - [Ato Técnico Conjunto nº 13/2026](https://cgibs.gov.br/upload/arquivos/202612/01174325-ato-tecnico-conjunto-13-2026-dfes-nfse-dere.pdf)
 
 </details>
@@ -250,8 +253,8 @@ Os campos de Split Payment têm caráter preparatório, sem exigência de uso ou
 
 ### Documentos e links
 
-- [Nota técnica](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=G/xTZsy3NEA%3D)
-- [Portal oficial — notas técnicas e schemas](https://dfe-portal.svrs.rs.gov.br/Nfe/Documentos)
+- [NT 2026.006 v1.02 — Vinculação de pagamento](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=G/xTZsy3NEA%3D)
+- [Portal oficial — documentos técnicos](https://dfe-portal.svrs.rs.gov.br/Nfe/Documentos)
 - [Ato Técnico Conjunto nº 13/2026](https://cgibs.gov.br/upload/arquivos/202612/01174325-ato-tecnico-conjunto-13-2026-dfes-nfse-dere.pdf)
 
 </details>
@@ -290,8 +293,8 @@ Essa revisão não introduz nova fórmula nem implica correção da Rejeição 1
 
 ### Documentos e links
 
-- [Nota técnica](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=rOcNQUi7Alw%3D)
-- [Portal oficial — notas técnicas e schemas](https://dfe-portal.svrs.rs.gov.br/Nfe/Documentos)
+- [NT 2026.008 v1.02 — Valores líquidos e composição do item](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=rOcNQUi7Alw%3D)
+- [Portal oficial — documentos técnicos](https://dfe-portal.svrs.rs.gov.br/Nfe/Documentos)
 - [Ato Técnico Conjunto nº 13/2026](https://cgibs.gov.br/upload/arquivos/202612/01174325-ato-tecnico-conjunto-13-2026-dfes-nfse-dere.pdf)
 
 </details>
@@ -322,7 +325,7 @@ O prazo de produção é **até janeiro de 2027, sem dia definido**.
 
 ### Documentos e links
 
-- [Pacote oficial de documentos — Ato Técnico Conjunto nº 14/2026](https://www.cgibs.gov.br/upload/arquivos/202612/05073729-acesse-as-nts-do-ato-tecnico-conjunto-14-2026-cgibs.zip)
+- [NT 2026.010 v1.10 — DANFE da RTC](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=bKlqICSxX2g=)
 
 </details>
 
@@ -343,7 +346,7 @@ O prazo de produção é **até janeiro de 2027, sem dia definido**.
 
 ### Principais alterações e orientações
 
-Organiza eventos da RTC em duas etapas.
+Organiza eventos da RTC em duas etapas. O pacote oficial de schemas **010i v1.02**, publicado em **07/12/2026**, acompanha esta NT e a NT 2025.002 v1.60, preservando as datas específicas de ativação.
 
 **Etapa 1**
 
@@ -360,7 +363,8 @@ Altera campos e validações de `110001`, `112110`, `112130`, `112150`, `211110`
 
 ### Documentos e links
 
-- [Pacote oficial de documentos — Ato Técnico Conjunto nº 14/2026](https://www.cgibs.gov.br/upload/arquivos/202612/05073729-acesse-as-nts-do-ato-tecnico-conjunto-14-2026-cgibs.zip)
+- [NT 2026.011 v1.00 — Eventos RTC](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=lCYgbVn2A/A=)
+- [Pacote de schemas 010i v1.02](https://dfe-portal.svrs.rs.gov.br/NFE/DownloadArquivoEstatico/?sistema=NFE&tipoArquivo=2&nomeArquivo=PL_010i_v1.02.zip)
 
 </details>
 
@@ -388,7 +392,7 @@ Mantém as versões **2 e 3 do QR Code**. O cronograma de 2018 citado na seção
 
 ### Documentos e links
 
-- [Pacote oficial de documentos — Ato Técnico Conjunto nº 14/2026](https://www.cgibs.gov.br/upload/arquivos/202612/05073729-acesse-as-nts-do-ato-tecnico-conjunto-14-2026-cgibs.zip)
+- [Pacote de documentos — Ato Técnico Conjunto nº 14/2026](https://www.cgibs.gov.br/upload/arquivos/202612/05073729-acesse-as-nts-do-ato-tecnico-conjunto-14-2026-cgibs.zip)
 
 </details>
 
@@ -422,9 +426,9 @@ A SVRS confirmou atualização em homologação em 04/12/2026; preserve os crono
 
 ### Documentos e links
 
-- [Portal oficial — notas técnicas e schemas](https://dfe-portal.svrs.rs.gov.br/Bpe/Documentos)
+- [NT 2026.004 v1.02 — Valores e compras governamentais](https://www.cte.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=D2LzkpdQzQ4=)
 - [Ato Técnico Conjunto nº 13/2026](https://cgibs.gov.br/upload/arquivos/202612/01174325-ato-tecnico-conjunto-13-2026-dfes-nfse-dere.pdf)
-- [SVRS — homologação atualizada em 04/12/2026](https://dfe-portal.svrs.rs.gov.br/DFE/Avisos/3023)
+- [SVRS — atualização de homologação e cronograma de produção](https://dfe-portal.svrs.rs.gov.br/DFE/Avisos/3023)
 
 </details>
 
@@ -456,9 +460,9 @@ A SVRS confirmou atualização em homologação em 04/12/2026; preserve os crono
 
 ### Documentos e links
 
-- [Portal oficial — notas técnicas e schemas](https://dfe-portal.svrs.rs.gov.br/Bpe/Documentos)
+- [NT 2026.005 v1.01 — Simples Nacional](https://dfe-portal.svrs.rs.gov.br/BPE/DownloadArquivoEstatico/?sistema=BPE&tipoArquivo=3&nomeArquivo=BPe_Nota_Tecnica_2026_005_SN_v1.01.pdf)
 - [Ato Técnico Conjunto nº 13/2026](https://cgibs.gov.br/upload/arquivos/202612/01174325-ato-tecnico-conjunto-13-2026-dfes-nfse-dere.pdf)
-- [SVRS — homologação atualizada em 04/12/2026](https://dfe-portal.svrs.rs.gov.br/DFE/Avisos/3023)
+- [SVRS — atualização de homologação e cronograma de produção](https://dfe-portal.svrs.rs.gov.br/DFE/Avisos/3023)
 
 </details>
 
@@ -486,7 +490,7 @@ O cronograma informa apenas os meses: homologação em **02/2027** e produção 
 
 ### Documentos e links
 
-- [Pacote oficial de documentos — Ato Técnico Conjunto nº 14/2026](https://www.cgibs.gov.br/upload/arquivos/202612/05073729-acesse-as-nts-do-ato-tecnico-conjunto-14-2026-cgibs.zip)
+- [NT 2026.006 v1.00 — Confirmação do embarque](https://www.cte.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=41lDzlbw3co=)
 
 </details>
 
@@ -524,9 +528,9 @@ A SVRS confirmou atualização em homologação em 04/12/2026; preserve os crono
 
 ### Documentos e links
 
-- [Portal oficial — notas técnicas e schemas](https://dfe-portal.svrs.rs.gov.br/Cte/Documentos)
+- [NT 2026.004 v1.02 — Valores, eventos e pagamento antecipado](https://www.cte.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=FFpcPHMUmas=)
 - [Ato Técnico Conjunto nº 13/2026](https://cgibs.gov.br/upload/arquivos/202612/01174325-ato-tecnico-conjunto-13-2026-dfes-nfse-dere.pdf)
-- [SVRS — homologação atualizada em 04/12/2026](https://dfe-portal.svrs.rs.gov.br/DFE/Avisos/3023)
+- [SVRS — atualização de homologação e cronograma de produção](https://dfe-portal.svrs.rs.gov.br/DFE/Avisos/3023)
 
 </details>
 
@@ -558,9 +562,9 @@ A SVRS confirmou atualização em homologação em 04/12/2026; preserve os crono
 
 ### Documentos e links
 
-- [Portal oficial — notas técnicas e schemas](https://dfe-portal.svrs.rs.gov.br/Cte/Documentos)
+- [NT 2026.005 v1.01 — Simples Nacional](https://dfe-portal.svrs.rs.gov.br/Cte/Documentos)
 - [Ato Técnico Conjunto nº 13/2026](https://cgibs.gov.br/upload/arquivos/202612/01174325-ato-tecnico-conjunto-13-2026-dfes-nfse-dere.pdf)
-- [SVRS — homologação atualizada em 04/12/2026](https://dfe-portal.svrs.rs.gov.br/DFE/Avisos/3023)
+- [SVRS — atualização de homologação e cronograma de produção](https://dfe-portal.svrs.rs.gov.br/DFE/Avisos/3023)
 
 </details>
 
@@ -572,24 +576,31 @@ A SVRS confirmou atualização em homologação em 04/12/2026; preserve os crono
 **Documento fiscal na planilha:** DCe.  
 **Abrangência:** Todas as UFs.  
 **Publicação:** 02/12/2026.  
-**Análise pela Unimake:** 03/12/2026.
+**Análise pela Unimake:** 08/12/2026.
 
 ### Prazos
 
 | Etapa | Homologação | Produção |
 |---|---|---|
-| Leiaute e correções | Consultar o cronograma oficial | Consultar o cronograma oficial |
+| RV C02-30 — exceção para MEI | Em 06/01/2027 | Em 27/01/2027 |
 
 ### Principais alterações e orientações
 
-Publicada em 02/12/2026, revisa o leiaute e corrige aspectos relacionados ao Manual da Declaração de Conteúdo (MODC).
+Publicada em 02/12/2026, a versão 1.40 altera exclusivamente a **RV C02-30**, associada à **Rejeição 812**.
 
-Consulte a NT para identificar as regras afetadas e seus prazos de implantação.
+A verificação de contribuinte do ICMS não se aplica quando as duas condições são atendidas:
+
+- O emitente está enquadrado como **MEI**, com `regTrib=2` na LCC-RFB.
+- O destinatário é consumidor final identificado por **CPF (`E03`) ou `idOutros` (`E03a`)**.
+
+Os demais contribuintes do ICMS permanecem sujeitos ao bloqueio. O cronograma da regra prevê homologação em **06/01/2027** e produção em **27/01/2027**.
 
 ### Documentos e links
 
-- [Nota técnica — leiaute e correções](https://dfe-portal.svrs.rs.gov.br/DCE/DownloadArquivoEstatico?nomeArquivo=NT2024.001_v1.40%20-%20Altera%C3%A7%C3%A3o%20de%20Leiaute%20e%20Corre%C3%A7%C3%B5es.pdf&sistema=DCE&tipoArquivo=3)
-- [Portal oficial — notas técnicas e schemas](https://dfe-portal.svrs.rs.gov.br/Dce/Documentos)
+- [NT 2024.001 v1.40 — Leiaute e correções da DC-e](https://dfe-portal.svrs.rs.gov.br/DCE/DownloadArquivoEstatico?nomeArquivo=NT2024.001_v1.40%20-%20Altera%C3%A7%C3%A3o%20de%20Leiaute%20e%20Corre%C3%A7%C3%B5es.pdf&sistema=DCE&tipoArquivo=3)
+- [MOC DC-e — histórico de alterações](https://moc.sped.fazenda.pr.gov.br/DCe/HistoricoDeAlteracoes.html)
+- [MOC DC-e — regras de validação](https://moc.sped.fazenda.pr.gov.br/DCe/RegrasDeValidacao.html)
+- [Portal oficial — documentos técnicos](https://dfe-portal.svrs.rs.gov.br/Dce/Documentos)
 
 </details>
 
@@ -629,10 +640,10 @@ Esses marcos de entrega e disponibilidade da DeRE são distintos da data geral d
 
 ### Documentos e links
 
-- [Ato Técnico Conjunto nº 13/2026](https://cgibs.gov.br/upload/arquivos/202612/01174325-ato-tecnico-conjunto-13-2026-dfes-nfse-dere.pdf)
-- [Portal oficial da DeRE](https://cgibs.gov.br/declaracao-de-regimes-especificos-dere)
-- [DeRE — quadro de versões XSD por ambiente](https://cgibs.gov.br/upload/arquivos/202612/03190756-06-versoes-dos-esquemas-xsd-da-dere-04-12-2026.pdf)
-- [DeRE — publicação da documentação v1.4.0](https://www.cgibs.gov.br/cgibs-e-receita-federal-publicam-a-versao-1-4-0-da-documentacao-tecnica-da-dere)
+- [Ato Técnico Conjunto nº 13/2026 — Aprovação da documentação técnica](https://cgibs.gov.br/upload/arquivos/202612/01174325-ato-tecnico-conjunto-13-2026-dfes-nfse-dere.pdf)
+- [DeRE — documentação oficial](https://cgibs.gov.br/declaracao-de-regimes-especificos-dere)
+- [DeRE — versões dos esquemas XSD de 04/12/2026](https://cgibs.gov.br/upload/arquivos/202612/03190756-06-versoes-dos-esquemas-xsd-da-dere-04-12-2026.pdf)
+- [Comunicado — documentação técnica DeRE v1.4.0](https://www.cgibs.gov.br/cgibs-e-receita-federal-publicam-a-versao-1-4-0-da-documentacao-tecnica-da-dere)
 
 </details>
 
@@ -673,7 +684,7 @@ As datas representam a previsão da NT; não confirmam, por si só, a implantaç
 
 ### Documentos e links
 
-- [Nota técnica](https://www.gov.br/esocial/pt-br/documentacao-tecnica/manuais/nota-tecnica-s-1-3-07-2026-rev-20-10-2026.pdf)
+- [NT eSocial S-1.3 nº 07/2026 — Revisão de 20/10/2026](https://www.gov.br/esocial/pt-br/documentacao-tecnica/manuais/nota-tecnica-s-1-3-07-2026-rev-20-10-2026.pdf)
 
 </details>
 
@@ -706,7 +717,7 @@ O cronograma distingue os XSD previstos para produção em **01/12** e **14/12/2
 
 ### Documentos e links
 
-- [Nota técnica](https://www.gov.br/esocial/pt-br/documentacao-tecnica/manuais/nota-tecnica-s-1-3-08-2026.pdf)
+- [NT eSocial S-1.3 nº 08/2026 — Jornadas e bases de contribuição](https://www.gov.br/esocial/pt-br/documentacao-tecnica/manuais/nota-tecnica-s-1-3-08-2026.pdf)
 
 </details>
 
@@ -739,10 +750,10 @@ A SVRS confirmou atualização em homologação em 04/12/2026; preserve os crono
 
 ### Documentos e links
 
-- [Nota técnica](https://dfe-portal.svrs.rs.gov.br/NF3E/DownloadArquivoEstatico?nomeArquivo=NF3e_Nota_Tecnica_2026_004_v1.02.pdf&sistema=NF3E&tipoArquivo=3)
-- [Portal oficial — notas técnicas e schemas](https://dfe-portal.svrs.rs.gov.br/NF3e/Documentos)
+- [NT 2026.004 v1.02 — Valores e etapas específicas da NF3e](https://dfe-portal.svrs.rs.gov.br/NF3E/DownloadArquivoEstatico?nomeArquivo=NF3e_Nota_Tecnica_2026_004_v1.02.pdf&sistema=NF3E&tipoArquivo=3)
+- [Portal oficial — documentos técnicos](https://dfe-portal.svrs.rs.gov.br/NF3e/Documentos)
 - [Ato Técnico Conjunto nº 13/2026](https://cgibs.gov.br/upload/arquivos/202612/01174325-ato-tecnico-conjunto-13-2026-dfes-nfse-dere.pdf)
-- [SVRS — homologação atualizada em 04/12/2026](https://dfe-portal.svrs.rs.gov.br/DFE/Avisos/3023)
+- [SVRS — atualização de homologação e cronograma de produção](https://dfe-portal.svrs.rs.gov.br/DFE/Avisos/3023)
 
 </details>
 
@@ -771,8 +782,8 @@ O XSD permanece na versão **1.00** nessa fase. A retirada física das tags est�
 
 ### Documentos e links
 
-- [Nota técnica](https://dfe-portal.svrs.rs.gov.br/NF3E/DownloadArquivoEstatico?nomeArquivo=NF3e_Nota_Tecnica_2026_004_v1.02.pdf&sistema=NF3E&tipoArquivo=3)
-- [MOC NF3e — regras e cronograma do Paraná](https://moc.sped.fazenda.pr.gov.br/NF3e/RegrasDeValidacao.html)
+- [NT 2026.004 v1.02 — NF3e Normal com Ajuste no Paraná](https://dfe-portal.svrs.rs.gov.br/NF3E/DownloadArquivoEstatico?nomeArquivo=NF3e_Nota_Tecnica_2026_004_v1.02.pdf&sistema=NF3E&tipoArquivo=3)
+- [MOC NF3e — regras de validação](https://moc.sped.fazenda.pr.gov.br/NF3e/RegrasDeValidacao.html)
 
 </details>
 
@@ -805,8 +816,8 @@ As datas indicam o cronograma técnico dos ambientes e não devem ser confundida
 
 ### Documentos e links
 
-- [Nota técnica](https://www.nfe.fazenda.gov.br/pOrtal/exibirArquivo.aspx?conteudo=vDwdfHkjfNc%3D)
-- [Comunicado oficial — cronograma](https://www.cte.fazenda.gov.br/portal/informe.aspx?informe=185)
+- [NT 2026.001 v1.00 — NF-e ABI, modelo 77](https://www.nfe.fazenda.gov.br/pOrtal/exibirArquivo.aspx?conteudo=vDwdfHkjfNc%3D)
+- [Comunicado oficial — cronograma NF-e ABI](https://www.cte.fazenda.gov.br/portal/informe.aspx?informe=185)
 
 </details>
 
@@ -838,9 +849,9 @@ A SVRS confirmou atualização em homologação em 04/12/2026; preserve os crono
 
 ### Documentos e links
 
-- [Portal oficial — notas técnicas e schemas](https://dfe-portal.svrs.rs.gov.br/Nfag/Documentos)
+- [NT 2026.004 v1.02 — Valores da NFAg](https://dfe-portal.svrs.rs.gov.br/Nfag/Documentos)
 - [Ato Técnico Conjunto nº 13/2026](https://cgibs.gov.br/upload/arquivos/202612/01174325-ato-tecnico-conjunto-13-2026-dfes-nfse-dere.pdf)
-- [SVRS — homologação atualizada em 04/12/2026](https://dfe-portal.svrs.rs.gov.br/DFE/Avisos/3023)
+- [SVRS — atualização de homologação e cronograma de produção](https://dfe-portal.svrs.rs.gov.br/DFE/Avisos/3023)
 
 </details>
 
@@ -871,7 +882,7 @@ As demais regras de validação mantêm produção em **31/08/2026**; a posterga
 
 ### Documentos e links
 
-- [Nota técnica](https://dfe-portal.svrs.rs.gov.br/NFCOM/DownloadArquivoEstatico/?sistema=NFCOM&tipoArquivo=3&nomeArquivo=NFCom_Nota_Tecnica_2026_002%20v1.01a.pdf)
+- [NT 2026.002 v1.01a — Rejeição 261](https://dfe-portal.svrs.rs.gov.br/NFCOM/DownloadArquivoEstatico/?sistema=NFCOM&tipoArquivo=3&nomeArquivo=NFCom_Nota_Tecnica_2026_002%20v1.01a.pdf)
 
 </details>
 
@@ -904,11 +915,11 @@ A SVRS confirmou atualização em homologação em 04/12/2026; preserve os crono
 
 ### Documentos e links
 
-- [Nota técnica](https://dfe-portal.svrs.rs.gov.br/NFCOM/DownloadArquivoEstatico?nomeArquivo=NFCom_Nota_Tecnica_2026_004_v1.02.pdf&sistema=NFCOM&tipoArquivo=3)
-- [Portal oficial — notas técnicas e schemas](https://dfe-portal.svrs.rs.gov.br/NFCom/Documentos)
+- [NT 2026.004 v1.02 — Valores e ICMS previsto da NFCom](https://dfe-portal.svrs.rs.gov.br/NFCOM/DownloadArquivoEstatico?nomeArquivo=NFCom_Nota_Tecnica_2026_004_v1.02.pdf&sistema=NFCOM&tipoArquivo=3)
+- [Portal oficial — documentos técnicos](https://dfe-portal.svrs.rs.gov.br/NFCom/Documentos)
 - [Ato Técnico Conjunto nº 13/2026](https://cgibs.gov.br/upload/arquivos/202612/01174325-ato-tecnico-conjunto-13-2026-dfes-nfse-dere.pdf)
-- [SVRS — homologação atualizada em 04/12/2026](https://dfe-portal.svrs.rs.gov.br/DFE/Avisos/3023)
-- [MOC — histórico de implantação](https://moc.sped.fazenda.pr.gov.br/NFCom/HistoricoDeImplantacao.html)
+- [SVRS — atualização de homologação e cronograma de produção](https://dfe-portal.svrs.rs.gov.br/DFE/Avisos/3023)
+- [MOC NFCom — histórico de implantação](https://moc.sped.fazenda.pr.gov.br/NFCom/HistoricoDeImplantacao.html)
 
 </details>
 
@@ -940,9 +951,9 @@ A SVRS confirmou atualização em homologação em 04/12/2026; preserve os crono
 
 ### Documentos e links
 
-- [Nota técnica](https://dfe-portal.svrs.rs.gov.br/NFCOM/DownloadArquivoEstatico?nomeArquivo=NFCom_Nota_Tecnica_2026_005_SN_v1.01.pdf&sistema=NFCOM&tipoArquivo=3)
+- [NT 2026.005 v1.01 — Simples Nacional](https://dfe-portal.svrs.rs.gov.br/NFCOM/DownloadArquivoEstatico?nomeArquivo=NFCom_Nota_Tecnica_2026_005_SN_v1.01.pdf&sistema=NFCOM&tipoArquivo=3)
 - [Ato Técnico Conjunto nº 13/2026](https://cgibs.gov.br/upload/arquivos/202612/01174325-ato-tecnico-conjunto-13-2026-dfes-nfse-dere.pdf)
-- [SVRS — homologação atualizada em 04/12/2026](https://dfe-portal.svrs.rs.gov.br/DFE/Avisos/3023)
+- [SVRS — atualização de homologação e cronograma de produção](https://dfe-portal.svrs.rs.gov.br/DFE/Avisos/3023)
 
 </details>
 
@@ -975,10 +986,10 @@ A SVRS confirmou atualização em homologação em 04/12/2026; preserve os crono
 
 ### Documentos e links
 
-- [Nota técnica](https://dfe-portal.svrs.rs.gov.br/NFGAS/DownloadArquivoEstatico?nomeArquivo=NFGas_Nota_Tecnica_2026_004_v1.02.pdf&sistema=NFGAS&tipoArquivo=3)
-- [Portal oficial — notas técnicas e schemas](https://dfe-portal.svrs.rs.gov.br/NFGas/Documentos)
+- [NT 2026.004 v1.02 — Valores e ICMS previsto da NFGas](https://dfe-portal.svrs.rs.gov.br/NFGAS/DownloadArquivoEstatico?nomeArquivo=NFGas_Nota_Tecnica_2026_004_v1.02.pdf&sistema=NFGAS&tipoArquivo=3)
+- [Portal oficial — documentos técnicos](https://dfe-portal.svrs.rs.gov.br/NFGas/Documentos)
 - [Ato Técnico Conjunto nº 13/2026](https://cgibs.gov.br/upload/arquivos/202612/01174325-ato-tecnico-conjunto-13-2026-dfes-nfse-dere.pdf)
-- [SVRS — homologação atualizada em 04/12/2026](https://dfe-portal.svrs.rs.gov.br/DFE/Avisos/3023)
+- [SVRS — atualização de homologação e cronograma de produção](https://dfe-portal.svrs.rs.gov.br/DFE/Avisos/3023)
 
 </details>
 
@@ -1054,14 +1065,14 @@ Adequações ao Simples Nacional (2.4) nos emissores nacionais, DANFSe, leiaute 
 
 ### Documentos e links
 
-- [Nota técnica](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-009-se-cgnfse-v1-02.pdf)
-- [Comunicado oficial — release 1](https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-disponibilizadas-no-ambiente-de-testes-o-release-1-das-evolucoes-da-nota-tecnica-009/)
-- [Comunicado oficial — releases 1 a 4](https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-disponibilizado-no-ambiente-de-testes-o-release-2-das-evolucoes-da-nota-tecnica-009)
-- [Obrigatoriedade fiscal — Ato Conjunto RFB/CGIBS nº 7/2026](https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-ato-conjunto-rfb-cgibs-no-7-2026-atualiza-o-cronograma-de-obrigatoriedade-de-emissao-da-nfs-e-para-ibs-e-cbs)
-- [Anexo VI v1.04.02 — leiautes e regras de negócio](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexovi-leiautesrn_rtc_ibscbs-v1-04-02-nt009.xlsx)
-- [Cronograma oficial dos releases](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009)
-- [Comunicado oficial — produção e transição de endpoints](https://www.gov.br/nfse/pt-br/noticias/releases-1-2-e-3-da-nota-tecnica-009-entram-em-producao-em-07-de-dezembro)
-- [Atualizações oficiais — tabela cIndOp e calculadora](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/atualizacoes-e-implantacoes)
+- [NT SE/CGNFS-e nº 009 v1.02 — NFS-e Nacional](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-009-se-cgnfse-v1-02.pdf)
+- [Comunicado — Release 1 em testes](https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-disponibilizadas-no-ambiente-de-testes-o-release-1-das-evolucoes-da-nota-tecnica-009/)
+- [Comunicado — Release 2 e cronograma](https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-disponibilizado-no-ambiente-de-testes-o-release-2-das-evolucoes-da-nota-tecnica-009)
+- [Comunicado — obrigatoriedade da NFS-e](https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-ato-conjunto-rfb-cgibs-no-7-2026-atualiza-o-cronograma-de-obrigatoriedade-de-emissao-da-nfs-e-para-ibs-e-cbs)
+- [Anexo VI — leiautes e regras de negócio v1.04.02](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexovi-leiautesrn_rtc_ibscbs-v1-04-02-nt009.xlsx)
+- [Cronograma oficial dos releases da NT 009](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009)
+- [Comunicado — releases 1, 2 e 3 e transição de endpoints](https://www.gov.br/nfse/pt-br/noticias/releases-1-2-e-3-da-nota-tecnica-009-entram-em-producao-em-07-de-dezembro)
+- [NFS-e — atualizações e implantações](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/atualizacoes-e-implantacoes)
 
 </details>
 

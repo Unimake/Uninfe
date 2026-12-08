@@ -1,6 +1,52 @@
 # Catalogo Da Documentacao
 
-## Notas técnicas vigentes — seleção corrente de 07/12/2026
+## Integração de NFS-e por XML
+
+- [Roteamento de NFS-e Nacional e municipal por XML](servicos/nfse/roteamento-nacional-e-municipal.md) descreve emissão com o mesmo cadastro, consultas e eventos, e a indicação explícita do Ambiente Nacional para leiautes compartilhados. Evidências em `NFe.Service/NFSe/ResolucaoCentralizadaNFSe.cs`, nas tarefas de NFS-e, nos modelos Paulistana e Nacional e no catálogo embarcado na versão `20261207.1832.22` de `Unimake.DFe`. Acompanhar o suporte a 1.02 no pacote.
+
+## Notas técnicas vigentes — seleção corrente de 08/12/2026
+
+- Fonte: planilha autorizada `1vW6Gu_joO2mvua4rGjnBQ5LccVUVljvEpUtYin30BFs`, aba `Unimake - NTs e Prazos` (gid 0), leitura integral atual de `A1:K990`, cabeçalhos A–K na linha 3. Metadados da fonte: modificação em `2026-12-08T11:19:15.201Z`.
+- Seleção exclusiva por `trim(valor).toUpperCase() === 'SIM'`: **49 registros em 28 fichas**. Reconstrução integral dos conteúdos, cronogramas, observações e links; as 28 identidades anteriores permaneceram selecionadas, sem inclusões ou exclusões nesta leitura.
+- Mapeamento de linhas atuais para fichas estáveis:
+  - 53 → `nt-nfe-nfce-2021-003-v1-50`.
+  - 52 → `nt-nfe-nfce-2023-002-v1-02`.
+  - 62, 63, 64 → `nt-nfe-nfce-2025-002-v1-60`.
+  - 18 → `nt-nfe-nfce-2026-002-v1-11`.
+  - 27, 61 → `nt-nfe-nfce-2026-005-v1-01`.
+  - 20 → `nt-nfe-nfce-2026-006-v1-02`.
+  - 29, 47, 57 → `nt-nfe-nfce-2026-008-v1-02`.
+  - 66 → `nt-nfe-nfce-2026-010-v1-10`.
+  - 65, 73 → `nt-nfe-nfce-2026-011-v1-00`.
+  - 67 → `it-nfe-nfce-manual-danfe-nfce-qr-code-v6-1`.
+  - 21 → `nt-bpe-2026-004-v1-02`.
+  - 33, 40, 59 → `nt-bpe-2026-005-v1-01`.
+  - 68 → `nt-bpe-2026-006-v1-00`.
+  - 22, 50 → `nt-cte-2026-004-v1-02`.
+  - 32, 39, 58 → `nt-cte-2026-005-v1-01`.
+  - 55 → `nt-dce-2024-001-v1-40`.
+  - 44 → `nt-dfe-ato-tecnico-conjunto-13-2026`.
+  - 69, 70 → `nt-esocial-s-1-3-07-2026-rev-2026-10-20`.
+  - 71, 72 → `nt-esocial-s-1-3-08-2026`.
+  - 26, 51 → `nt-nf3e-2026-004-v1-02`.
+  - 54 → `nt-nf3e-2026-004-v1-02-pr`.
+  - 42 → `nt-nfeabi-2026-001-v1-00`.
+  - 43 → `nt-nfag-2026-004-v1-02`.
+  - 46 → `nt-nfcom-2026-002-v1-01a`.
+  - 24, 48 → `nt-nfcom-2026-004-v1-02`.
+  - 35, 41, 60 → `nt-nfcom-2026-005-v1-01`.
+  - 25, 49 → `nt-nfgas-2026-004-v1-02`.
+  - 15, 16, 17, 45 → `nt-nfse-009-v1-02`.
+- Linha 55, DC-e 2024.001 v1.40: resolvida a pendência de cronograma da leitura anterior. Homologação **06/01/2027** e produção **27/01/2027**, confirmadas no [histórico do MOC DC-e](https://moc.sped.fazenda.pr.gov.br/DCe/HistoricoDeAlteracoes.html). A alteração é exclusivamente da RV C02-30 (Rejeição 812): exceção quando emitente MEI (`regTrib=2` na LCC-RFB) e destinatário consumidor final CPF (`E03`) ou `idOutros` (`E03a`), conforme [regras de validação do MOC](https://moc.sped.fazenda.pr.gov.br/DCe/RegrasDeValidacao.html). Os demais contribuintes do ICMS continuam bloqueados.
+- Linhas 62 e 65: incorporada a publicação de **07/12/2026** do pacote de schemas **010i v1.02**, relacionado às NTs 2025.002 v1.60 e 2026.011 v1.00, conforme observações atuais e [portal oficial de documentos NF-e](https://dfe-portal.svrs.rs.gov.br/Nfe/Documentos). Publicação do pacote não altera por inferência as datas de ativação de cada etapa.
+- Atualizados os links oficiais atuais de BP-e, CT-e, DANFE RTC e eventos RTC, incluindo PDFs diretos onde informados. Manual DANFE NFC-e/QR Code mantém o pacote oficial indicado na fonte. NFS-e aponta para NT009 v1.02, sem conservar o PDF v1.01 superado nas observações.
+- Linha 43, NFAg: homologação permanece `A confirmar` na coluna. O [aviso SVRS de 04/12](https://dfe-portal.svrs.rs.gov.br/DFE/Avisos/3023) confirma atualização do ambiente, mas não resolve a data específica da linha. Campo público: **Consultar o cronograma oficial**; produção preservada em 14/12/2026.
+- Linha 70, eSocial S-1.3 07/2026, etapa 3.6: a fonte registra homologação `A confirmar`; o PDF oficial não informa data própria para esta etapa. Publicado **Sem prazo informado**, sem copiar a homologação da etapa 3.5; produção em 18/01/2027.
+- Preservadas datas mensais (DANFE até 01/2027; BP-e homologação em 02/2027 e produção em 03/2027), qualificadores Em/Até, etapas de implementação futura, exceção NF3e restrita ao PR e marcos próprios da NFS-e. O comunicado da NFS-e mantém a publicação de novos endpoints como previsão, sem confirmar implantação nem inventar endereços.
+- Página pública reconstruída em `docs/referencias/notas-tecnicas-vigentes.md`; integrações existentes no índice, referências e página de notícias mantidas. Manifesto e busca regenerados. Conferidos cobertura integral, IDs, âncoras, cronogramas e links locais; prévia visual não executada.
+- Planilha somente consultada. Alterações preexistentes de roteamento NFSe, inclusive no catálogo, índice e arquivos do viewer, preservadas. Não houve publicação nem commit nesta rotina.
+
+## Histórico — leitura de 07/12/2026 (49 registros e 28 fichas)
 
 - Fonte: planilha `1vW6Gu_joO2mvua4rGjnBQ5LccVUVljvEpUtYin30BFs`, aba `Unimake - NTs e Prazos` (gid 0). Metadados: 990 linhas, 33 colunas, três linhas congeladas. Leitura completa A1:K990; cabeçalhos A3:K3; filtro F = SIM após trim/maiúsculas. Planilha consultada somente para leitura.
 - Reconstrução integral: **49 registros SIM em 28 fichas**. Seleção: 15, 16, 17, 18, 20, 21, 22, 24, 25, 26, 27, 29, 32, 33, 35, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73. Os 37 registros da leitura anterior continuam SIM; não houve exclusão por vencimento. Preservados os 20 IDs anteriores e criados oito novos, inclusive a ficha PR separada.
@@ -125,7 +171,7 @@ Este arquivo e um controle interno da documentacao Markdown do UniNFe. Atualize-
 
 | Titulo | Caminho do arquivo | Assunto/modulo | Publico-alvo | Status | Evidencias analisadas | Pendencias |
 |---|---|---|---|---|---|---|
-| Notas técnicas vigentes e prazos | `docs/referencias/notas-tecnicas-vigentes.md` | Consulta rápida e fichas expansíveis das publicações marcadas SIM na planilha; cronogramas por etapa e UF | Desenvolvedor integrador, suporte | Reconstruído em 07/12/2026 | Planilha autorizada `1vW6Gu_joO2mvua4rGjnBQ5LccVUVljvEpUtYin30BFs`, aba `Unimake - NTs e Prazos`, A1:K990; 49 registros SIM em 28 fichas; MOC PR, aviso SVRS, NFS-e, eSocial e DeRE registrados acima | Confirmar data de homologação NFAg (43) e prazos DC-e (55); acompanhar publicação dos endpoints NFS-e, datas mensais e cronogramas próprios; reconstruir a seleção a cada solicitação |
+| Notas técnicas vigentes e prazos | `docs/referencias/notas-tecnicas-vigentes.md` | Consulta rápida e fichas expansíveis das publicações marcadas SIM na planilha; cronogramas por etapa e UF | Desenvolvedor integrador, suporte | Reconstruído em 08/12/2026 | Planilha autorizada `1vW6Gu_joO2mvua4rGjnBQ5LccVUVljvEpUtYin30BFs`, aba `Unimake - NTs e Prazos`, A1:K990; 49 registros SIM em 28 fichas; MOC PR, aviso SVRS, NFS-e, eSocial e DeRE registrados acima | Confirmar data de homologação NFAg (43); acompanhar publicação dos endpoints NFS-e, datas mensais e cronogramas próprios; reconstruir a seleção a cada solicitação |
 | Visualizador da documentação | `docs/viewer/README.md` | Navegação, busca, links diretos e comportamento de acordeão do FAQ e de erros e soluções | Usuario, suporte, desenvolvedor integrador | Revisado | Solicitação do usuário; `docs/viewer/app.js`; `docs/viewer/index.html`; páginas com identificadores `faq-` e `erro-` | Nenhuma |
 | FAQ - Impressão de IBS e CBS no DANFE | `docs/referencias/perguntas-frequentes.md#faq-impressao-ibs-cbs-danfe` | Diferença entre os grupos tributários do XML e o leiaute de impressão do DANFE convencional ou Simplificado Tipo 2 | Usuario, suporte, desenvolvedor integrador | Revisado | Solicitação do usuário; Wiki UniNFe duv15; Portal Nacional da NF-e; Nota Técnica 2025.002; Nota Técnica 2026.003; `source/NFe.Service/UniDanfe.cs`; `docs/contingencia/off-line.md`; `docs/referencias/reforma-tributaria-nfe-nfce.md` | Acompanhar novas versões das notas técnicas e a publicação do leiaute oficial dos novos tributos no DANFE convencional |
 | FAQ - Documentação e modelos XML da NFS-e Nacional | `docs/referencias/perguntas-frequentes.md#faq-documentacao-modelos-xml-nfse-nacional` | Localização e uso da planilha oficial, XSD, regras de negócio e modelos XML da NFS-e Nacional 1.01 | Usuario, suporte, desenvolvedor integrador | Revisado | Solicitação do usuário; Wiki UniNFe duv17; Portal Nacional da NFS-e, páginas de documentação atual e produção restrita; modelos públicos da Unimake; `exemplos xml/NFSe/NACIONAL/1.01`; `source/NFe.Service/NFSe/TaskRecepcionarLoteRps.cs`; `source/NFe.Service/NFSe/TaskCancelarNfse.cs`; `source/NFe.Service/NFSe/TaskRecepcionarEventos.cs`; `source/NFe.Service/NFSe/TaskConsultarDistribuicaoNSUNFSe.cs`; `docs/referencias/reforma-tributaria-nfse.md` | Acompanhar revisões dos anexos, XSD, regras de negócio e modelos do Ambiente Nacional |

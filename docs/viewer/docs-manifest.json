@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T20:23:22.788Z",
+  "generatedAt": "2026-12-08T13:25:50.614Z",
   "documents": [
     {
       "id": "introducao-o-que-e-uninfe-md",
@@ -672,6 +672,12 @@
       "title": "Eventos da NFGas",
       "path": "servicos/nfgas/eventos.md",
       "category": "servicos/nfgas"
+    },
+    {
+      "id": "servicos-nfse-roteamento-nacional-e-municipal-md",
+      "title": "Roteamento de NFS-e Nacional e municipal por XML",
+      "path": "servicos/nfse/roteamento-nacional-e-municipal.md",
+      "category": "servicos/nfse"
     },
     {
       "id": "servicos-pix-consultar-movimentos-md",
