@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<eventoBPe versao="1.00" xmlns="http://www.portalfiscal.inf.br/bpe">
+	<infEvento Id="ID1121403526121234567800019563001000000022112345678401">
+		<cOrgao>43</cOrgao>
+		<tpAmb>2</tpAmb>
+		<CNPJ>12345678000195</CNPJ>
+		<chBPe>35261212345678000195630010000000221123456784</chBPe>
+		<dhEvento>2026-12-09T15:00:00-03:00</dhEvento>
+		<tpEvento>112140</tpEvento>
+		<nSeqEvento>1</nSeqEvento>
+		<detEvento versaoEvento="1.00">
+			<evFornNaoRealizBPe>
+				<descEvento>Fornecimento Não Realizado</descEvento>
+				<nProt>143260000000022</nProt>
+				<vIBS>0.10</vIBS>
+				<vCBS>0.90</vCBS>
+			</evFornNaoRealizBPe>
+		</detEvento>
+	</infEvento>
+</eventoBPe>

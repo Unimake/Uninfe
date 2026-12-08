@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<BPeTA xmlns="http://www.portalfiscal.inf.br/bpe">
+	<infBPe versao="1.00" Id="BPe35261212345678000195630010000000221123456784">
+		<ide>
+			<cUF>35</cUF>
+			<tpAmb>2</tpAmb>
+			<mod>63</mod>
+			<serie>1</serie>
+			<nBP>22</nBP>
+			<cBP>12345678</cBP>
+			<cDV>4</cDV>
+			<modal>2</modal>
+			<dhEmi>2026-12-07T08:00:00-03:00</dhEmi>
+			<tpEmis>1</tpEmis>
+			<verProc>1.0</verProc>
+			<tpBPe>0</tpBPe>
+			<tpCompra>0</tpCompra>
+			<indPres>1</indPres>
+			<UFIni>SP</UFIni>
+			<cMunIni>3550308</cMunIni>
+			<UFFim>RJ</UFFim>
+			<cMunFim>3304557</cMunFim>
+		</ide>
+		<emit>
+			<CNPJ>12345678000195</CNPJ>
+			<IE>123456789012</IE>
+			<xNome>EMPRESA BP-E TA</xNome>
+			<CRT>3</CRT>
+			<enderEmit>
+				<xLgr>RUA TESTE</xLgr>
+				<nro>100</nro>
+				<xBairro>CENTRO</xBairro>
+				<cMun>3550308</cMun>
+				<xMun>SAO PAULO</xMun>
+				<UF>SP</UF>
+				<email>emitente@example.com.br</email>
+			</enderEmit>
+		</emit>
+		<comp>
+			<xNome>COMPRADOR TESTE</xNome>
+			<CPF>12345678901</CPF>
+			<enderComp>
+				<xLgr>RUA TESTE</xLgr>
+				<nro>100</nro>
+				<xBairro>CENTRO</xBairro>
+				<cMun>3550308</cMun>
+				<xMun>SAO PAULO</xMun>
+				<UF>SP</UF>
+				<email>comprador@example.com.br</email>
+			</enderComp>
+		</comp>
+		<agencia>
+			<xNome>AGENCIA TESTE</xNome>
+			<CNPJ>12345678000276</CNPJ>
+			<enderAgencia>
+				<xLgr>RUA TESTE</xLgr>
+				<nro>100</nro>
+				<xBairro>CENTRO</xBairro>
+				<cMun>3550308</cMun>
+				<xMun>SAO PAULO</xMun>
+				<UF>SP</UF>
+				<email>agencia@example.com.br</email>
+			</enderAgencia>
+		</agencia>
+		<infPassagem>
+			<dhEmb>2026-12-09T10:00:00-03:00</dhEmb>
+			<dhValidade>2026-12-10T10:00:00-03:00</dhValidade>
+			<infPassageiro>
+				<xNome>PASSAGEIRO TESTE</xNome>
+				<CPF>12345678901</CPF>
+				<tpDoc>1</tpDoc>
+				<nDoc>12345678</nDoc>
+				<email>passageiro@example.com.br</email>
+			</infPassageiro>
+		</infPassagem>
+		<infViagem>
+			<nroVoo>1234</nroVoo>
+			<SiglaCiaOperVoo>UMK</SiglaCiaOperVoo>
+			<tpViagem>00</tpViagem>
+			<cAeroOrig>GRU</cAeroOrig>
+			<cAeroDest>GIG</cAeroDest>
+			<tpServ>12</tpServ>
+			<tpAcomodacao>6</tpAcomodacao>
+			<tpTrecho>1</tpTrecho>
+			<dhViagem>2026-12-09T10:00:00-03:00</dhViagem>
+		</infViagem>
+		<infValorBPe>
+			<vBP>100.00</vBP>
+			<vBPLiq>100.00</vBPLiq>
+			<vDesconto>0.00</vDesconto>
+			<vPgto>100.00</vPgto>
+			<vTroco>0.00</vTroco>
+			<Comp>
+				<tpComp>01</tpComp>
+				<vComp>100.00</vComp>
+			</Comp>
+		</infValorBPe>
+		<imp>
+			<IBSCBS>
+				<CST>000</CST>
+				<cClassTrib>000001</cClassTrib>
+				<gIBSCBS>
+					<vBC>100.00</vBC>
+					<gIBSUF>
+						<pIBSUF>0.1000</pIBSUF>
+						<vIBSUF>0.10</vIBSUF>
+					</gIBSUF>
+					<gIBSMun>
+						<pIBSMun>0.0000</pIBSMun>
+						<vIBSMun>0.00</vIBSMun>
+					</gIBSMun>
+					<vIBS>0.10</vIBS>
+					<gCBS>
+						<pCBS>0.9000</pCBS>
+						<vCBS>0.90</vCBS>
+					</gCBS>
+				</gIBSCBS>
+			</IBSCBS>
+			<vTotDFe>100.00</vTotDFe>
+		</imp>
+		<pag>
+			<tPag>01</tPag>
+			<vPag>100.00</vPag>
+		</pag>
+		<infRespTec>
+			<CNPJ>12345678000357</CNPJ>
+			<xContato>RESPONSAVEL TECNICO TESTE</xContato>
+			<email>suporte@example.com.br</email>
+			<fone>1130000000</fone>
+		</infRespTec>
+	</infBPe>
+	<infBPeSupl>
+		<qrCodBPe>https://example.com/bpe/qrcode?chBPe=35261212345678000195630010000000221123456784&amp;tpAmb=2</qrCodBPe>
+	</infBPeSupl>
+</BPeTA>
