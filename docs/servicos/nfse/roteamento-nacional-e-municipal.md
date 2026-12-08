@@ -62,11 +62,11 @@ flowchart TD
 | Cancelar | `-ped-cannfse.xml` | `pedRegEvento/infPedReg` com `e101101` |
 | Registrar evento | `-ped-regev.xml` | `pedRegEvento/infPedReg` com os dados do evento |
 | Consultar evento específico | `-ped-consevennfse.xml` | `consPedRegEvento/infConsPedRegEvento` |
-| Consultar eventos por chave | `-cons-chaveacesso.xml` | `consultaEventosNFSeChaveAcesso/ChaveNFSe` sem namespace. Sufixo exclusivo do Ambiente Nacional |
-| Distribuir por NSU | `-cons-nsunfse.xml` | `distribuicaoNFSe/NSU` sem namespace. Sufixo exclusivo do Ambiente Nacional |
+| Consultar eventos por chave | `-cons-chaveacesso.xml` | `consultaEventosNFSeChaveAcesso/ChaveNFSe`. Sufixo exclusivo do Ambiente Nacional |
+| Distribuir por NSU | `-cons-nsunfse.xml` | `distribuicaoNFSe/NSU`. Sufixo exclusivo do Ambiente Nacional |
 | Substituir NFS-e Nacional | `-env-loterps.xml` | Nova `DPS` com o grupo `infDPS/subst` |
 
-Os cinco primeiros pedidos da tabela e a DPS de substituição usam o namespace nacional. Pedidos genéricos seguem o destino legado conforme o cadastro e o leiaute. Para consultar no Ambiente Nacional, use a estrutura correspondente na tabela. Tamanho da chave, número do RPS, CNPJ e código IBGE, por si sós, não indicam o autorizador.
+As consultas com sufixo exclusivo aceitam XML sem namespace ou no namespace nacional, com ou sem prefixo. O elemento que contém a chave ou o NSU deve usar o mesmo namespace da raiz. Os demais pedidos nacionais da tabela usam o namespace nacional. Pedidos genéricos seguem o destino legado conforme o cadastro e o leiaute. Tamanho da chave, número do RPS, CNPJ e código IBGE, por si sós, não indicam o autorizador.
 
 Há provedores municipais que aceitam as mesmas raízes `DPS`, `NFSe` ou `pedRegEvento` no namespace nacional. Quando o catálogo da DLL também reconhece o pedido para a operação do provedor cadastrado, vale o roteamento legado. Para indicar o Ambiente Nacional nesse caso, inclua `<?uninfe-nfse nacional?>` antes da raiz, após a declaração XML, se presente. A instrução exige uma das estruturas nacionais descritas neste guia e é removida antes de chamar a DLL.
 

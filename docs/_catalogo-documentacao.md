@@ -2,7 +2,7 @@
 
 ## Integração de NFS-e por XML
 
-- [Roteamento de NFS-e Nacional e municipal por XML](servicos/nfse/roteamento-nacional-e-municipal.md) descreve emissão com o mesmo cadastro, consultas e eventos, e a indicação explícita do Ambiente Nacional para leiautes compartilhados. Evidências em `NFe.Service/NFSe/ResolucaoCentralizadaNFSe.cs`, nas tarefas de NFS-e, nos modelos Paulistana e Nacional e no catálogo embarcado na versão `20261207.1832.22` de `Unimake.DFe`. Acompanhar o suporte a 1.02 no pacote.
+- [Roteamento de NFS-e Nacional e municipal por XML](servicos/nfse/roteamento-nacional-e-municipal.md) descreve emissão com o mesmo cadastro, consultas e eventos, e a indicação explícita do Ambiente Nacional para leiautes compartilhados. As consultas por NSU e de eventos por chave aceitam pedidos sem namespace ou com o namespace nacional. Evidências em `NFe.Service/NFSe/ResolucaoCentralizadaNFSe.cs`, nas tarefas de NFS-e, nos testes de roteamento, nos modelos Paulistana e Nacional e no catálogo embarcado na versão `20261207.1832.22` de `Unimake.DFe`. Acompanhar o suporte a 1.02 no pacote.
 
 ## Notas técnicas vigentes — seleção corrente de 08/12/2026
 
