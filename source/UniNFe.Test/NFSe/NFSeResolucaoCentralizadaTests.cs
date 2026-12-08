@@ -1,5 +1,7 @@
 using System.Xml;
+using NFe.Components;
 using NFe.Service.NFSe;
+using NFe.Settings;
 using Unimake.Business.DFe;
 using Unimake.Business.DFe.Servicos;
 using Xunit;
@@ -8,6 +10,88 @@ namespace UniNFe.Test.NFSe
 {
     public class NFSeResolucaoCentralizadaTests
     {
+        private const string Ns = "http://www.sped.fazenda.gov.br/nfse";
+
+        [Theory]
+        [InlineData(3550308)]
+        [InlineData(4125506)]
+        [InlineData(2304400)]
+        [InlineData(1001058)]
+        public void EncaminhaDpsAoNacionalMesmoComExcecaoMunicipal(int municipio)
+        {
+            var xml = CriarXml(NFSeNacionalTestContext.Dps);
+            var empresa = new Empresa { UnidadeFederativaCodigo = municipio, AmbienteCodigo = 2 };
+            var resolucao = ResolucaoCentralizadaNFSe.ResolverOperacao(xml, Servicos.NFSeRecepcionarLoteRps, empresa, null);
+
+            Assert.Equal(PadraoNFSe.NACIONAL, resolucao.Padrao);
+            Assert.Equal(1001058, resolucao.CodigoAutorizador);
+            Assert.Equal(municipio, empresa.UnidadeFederativaCodigo);
+        }
+
+        [Theory]
+        [InlineData(Servicos.NFSeConsultar,
+            "<n:NFSe xmlns:n=\"" + Ns + "\"><n:infNFSe Id=\"NFS123\"/></n:NFSe>", Servico.NFSeConsultarNfse)]
+        [InlineData(Servicos.NFSeConsultarPorRps,
+            "<DPS xmlns=\"" + Ns + "\"><infDPS Id=\"DPS123\"/></DPS>", Servico.NFSeConsultarNfsePorRps)]
+        [InlineData(Servicos.NFSeCancelar,
+            "<pedRegEvento xmlns=\"" + Ns + "\"><infPedReg Id=\"PRE123\"><tpAmb>2</tpAmb><chNFSe>123</chNFSe><e101101><xDesc>TESTE</xDesc></e101101></infPedReg></pedRegEvento>", Servico.NFSeCancelarNfse)]
+        [InlineData(Servicos.NFSeRecepcionarEventosDiversos,
+            "<pedRegEvento xmlns=\"" + Ns + "\"><infPedReg Id=\"PRE123\"><tpAmb>2</tpAmb><chNFSe>123</chNFSe><e202201/></infPedReg></pedRegEvento>", Servico.NFSeRecepcionarEventosDiversos)]
+        [InlineData(Servicos.NFSeConsultarEventosDiversos,
+            "<consPedRegEvento xmlns=\"" + Ns + "\"><infConsPedRegEvento><chNFSe>123</chNFSe><tipoEvento>101101</tipoEvento><numSeqEvento>1</numSeqEvento></infConsPedRegEvento></consPedRegEvento>", Servico.NFSeConsultarEventosDiversos)]
+        [InlineData(Servicos.NFSeConsultarEventosNFSeChaveAcesso,
+            "<consultaEventosNFSeChaveAcesso><ChaveNFSe>123</ChaveNFSe></consultaEventosNFSeChaveAcesso>", Servico.NFSeConsultarEventosNFSeChaveAcesso)]
+        [InlineData(Servicos.NFSeConsultarEventosNFSeChaveAcesso,
+            "<consultaEventosNFSeChaveAcesso xmlns=\"" + Ns + "\"><ChaveNFSe>123</ChaveNFSe></consultaEventosNFSeChaveAcesso>", Servico.NFSeConsultarEventosNFSeChaveAcesso)]
+        [InlineData(Servicos.NFSeConsultarEventosNFSeChaveAcesso,
+            "<n:consultaEventosNFSeChaveAcesso xmlns:n=\"" + Ns + "\"><n:ChaveNFSe>123</n:ChaveNFSe></n:consultaEventosNFSeChaveAcesso>", Servico.NFSeConsultarEventosNFSeChaveAcesso)]
+        [InlineData(Servicos.NFSeConsultarDistribuicaoNFSeNSU,
+            "<distribuicaoNFSe><NSU>1</NSU></distribuicaoNFSe>", Servico.NFSeConsultarDistribuicaoNFSeNSU)]
+        [InlineData(Servicos.NFSeConsultarDistribuicaoNFSeNSU,
+            "<distribuicaoNFSe xmlns=\"" + Ns + "\"><NSU>1</NSU></distribuicaoNFSe>", Servico.NFSeConsultarDistribuicaoNFSeNSU)]
+        [InlineData(Servicos.NFSeConsultarDistribuicaoNFSeNSU,
+            "<n:distribuicaoNFSe xmlns:n=\"" + Ns + "\"><n:NSU>1</n:NSU></n:distribuicaoNFSe>", Servico.NFSeConsultarDistribuicaoNFSeNSU)]
+        public void EncaminhaConsultaCancelamentoEEventoPelaEstruturaEServico(Servicos operacao, string xml, Servico servico)
+        {
+            var empresa = new Empresa { UnidadeFederativaCodigo = 3550308, AmbienteCodigo = 2 };
+            var resultado = ResolucaoCentralizadaNFSe.ResolverOperacao(CriarXml(xml), operacao, empresa, null);
+
+            Assert.Equal(servico, resultado.Servico);
+            Assert.Equal(PadraoNFSe.NACIONAL, resultado.Padrao);
+            Assert.Equal(1001058, resultado.CodigoAutorizador);
+        }
+
+        [Fact]
+        public void PreservaConsultaMunicipalERejeitaDpsNoPedidoDeSubstituicao()
+        {
+            var empresa = new Empresa { UnidadeFederativaCodigo = 3550308, AmbienteCodigo = 2 };
+            var pedido = CriarXml("<PedidoConsultaNFe xmlns=\"http://www.prefeitura.sp.gov.br/nfe\"><Cabecalho Versao=\"1\"/>" +
+                "<Detalhe><ChaveNFe><NumeroNFe>12345678901234567890123456789012345678901234567890</NumeroNFe></ChaveNFe></Detalhe></PedidoConsultaNFe>");
+            var resultado = ResolucaoCentralizadaNFSe.ResolverOperacao(pedido, Servicos.NFSeConsultar, empresa, null);
+            Assert.Equal(PadraoNFSe.PAULISTANA, resultado.Padrao);
+
+            var dps = CriarXml(NFSeNacionalTestContext.Dps);
+            var erro = Assert.Throws<System.InvalidOperationException>(() =>
+                ResolucaoCentralizadaNFSe.ResolverOperacao(dps, Servicos.NFSeSubstituirNfse, empresa, null, Servico.NFSeSubstituirNfse));
+            Assert.Contains("incompatível", erro.Message);
+        }
+
+        [Fact]
+        public void UsaInstrucaoNacionalSomenteQuandoErpIndicaODestinoCompartilhado()
+        {
+            var empresa = new Empresa { UnidadeFederativaCodigo = 4303905, AmbienteCodigo = 2 };
+            var xml = CriarXml(NFSeNacionalTestContext.Dps);
+            var legado = ResolucaoCentralizadaNFSe.ResolverOperacao(xml, Servicos.NFSeRecepcionarLoteRps, empresa, null);
+            Assert.Equal(PadraoNFSe.GIF, legado.Padrao);
+            Assert.Equal(4303905, legado.CodigoAutorizador);
+
+            xml = CriarXml("<?uninfe-nfse nacional?>" + NFSeNacionalTestContext.Dps);
+            var nacional = ResolucaoCentralizadaNFSe.ResolverOperacao(xml, Servicos.NFSeRecepcionarLoteRps, empresa, null);
+            Assert.Equal(PadraoNFSe.NACIONAL, nacional.Padrao);
+            Assert.Equal(1001058, nacional.CodigoAutorizador);
+            Assert.IsType<XmlElement>(xml.FirstChild);
+        }
+
         [Theory]
         [InlineData(PadraoNFSe.DSF, "<ns1:ConsultaSeqRps xmlns:ns1=\"urn:dsf\"><Cabecalho Versao=\"1.00\" /></ns1:ConsultaSeqRps>", 0, Servico.NFSeConsultarSequenciaLoteNotaRPS)]
         [InlineData(PadraoNFSe.PAULISTANA, "<p1:PedidoInformacoesLote xmlns:p1=\"http://www.prefeitura.sp.gov.br/nfe\"><Cabecalho Versao=\"1\" /></p1:PedidoInformacoesLote>", 3550308, Servico.NFSeConsultaInformacoesLote)]
