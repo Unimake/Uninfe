@@ -6,7 +6,7 @@
 				<p1:Numero>1</p1:Numero>
 				<p1:Cnpj>99999999999999</p1:Cnpj>
 				<p1:InscricaoMunicipal>99999999999999</p1:InscricaoMunicipal>
-				<p1:CodigoMunicipio>999999</p1:CodigoMunicipio>
+				<p1:CodigoMunicipio>9999999</p1:CodigoMunicipio>
 			</p1:IdentificacaoNfse>
 			<p1:CodigoCancelamento>E12</p1:CodigoCancelamento>
 		</p1:InfPedidoCancelamento>
