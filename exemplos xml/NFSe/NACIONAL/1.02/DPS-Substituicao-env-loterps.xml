@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Substituição de NFS-e identificada em chSubstda e destinatário nacional distinto do tomador. Dados fictícios. -->
+<DPS xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.02">
+  <infDPS Id="DPS410690229999999900019100001000000000000002">
+    <tpAmb>2</tpAmb>
+    <dhEmi>2026-12-09T10:00:00-03:00</dhEmi>
+    <verAplic>EXEMPLO_1.02</verAplic>
+    <serie>1</serie>
+    <nDPS>2</nDPS>
+    <dCompet>2026-12-09</dCompet>
+    <tpEmit>1</tpEmit>
+    <finNFSe>0</finNFSe>
+    <cLocEmi>4106902</cLocEmi>
+    <subst>
+      <chSubstda>410690222999999990001910000000000001261200001DEMO0</chSubstda>
+      <cMotivo>99</cMotivo>
+      <xMotivo>Correcao do documento de exemplo</xMotivo>
+    </subst>
+    <prest>
+      <CNPJ>99999999000191</CNPJ>
+      <regTrib>
+        <opSimpNac>1</opSimpNac>
+        <regEspTrib>0</regEspTrib>
+      </regTrib>
+    </prest>
+    <toma>
+      <CNPJ>99999999000272</CNPJ>
+      <xNome>TOMADOR EXEMPLO</xNome>
+    </toma>
+    <indDest>1</indDest>
+    <dest>
+      <CNPJ>99999999000353</CNPJ>
+<xNome>DESTINATARIO NACIONAL EXEMPLO</xNome>
+<end>
+  <endNac>
+    <cMun>4106902</cMun>
+    <CEP>80000000</CEP>
+  </endNac>
+  <xLgr>RUA EXEMPLO</xLgr>
+  <nro>100</nro>
+  <xCpl>SALA 2</xCpl>
+  <xBairro>BAIRRO EXEMPLO</xBairro>
+</end>
+<email>destinatario@example.com</email></dest>
+    <serv>
+      <locPrest>
+        <cLocPrestacao>4106902</cLocPrestacao>
+      </locPrest>
+      <cServ>
+        <cTribNac>010101</cTribNac>
+        <xDescServ>SERVICO PARA SUBSTITUICAO</xDescServ>
+      </cServ>
+    </serv>
+    <valores>
+      <vServPrest>
+        <vServ>1000.00</vServ>
+      </vServPrest>
+      <trib>
+        <tribMun>
+          <tribISSQN>1</tribISSQN>
+          <tpRetISSQN>1</tpRetISSQN>
+        </tribMun>
+        <totTrib>
+          <indTotTrib>0</indTotTrib>
+        </totTrib>
+      </trib>
+    </valores>
+  </infDPS>
+</DPS>

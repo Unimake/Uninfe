@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pedido de evento em homologação, com chave e autor fictícios. -->
+<pedRegEvento xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.02">
+  <infPedReg Id="PRE410690222999999990001910000000000001261200001DEMO0203202">
+    <tpAmb>2</tpAmb>
+    <verAplic>Teste_1.02</verAplic>
+    <dhEvento>2026-12-09T11:00:00-03:00</dhEvento>
+    <CNPJAutor>99999999000272</CNPJAutor>
+    <chNFSe>410690222999999990001910000000000001261200001DEMO0</chNFSe>
+    <e203202>
+      <xDesc>Manifestação de NFS-e - Confirmação do Tomador</xDesc>
+    </e203202>
+  </infPedReg>
+</pedRegEvento>

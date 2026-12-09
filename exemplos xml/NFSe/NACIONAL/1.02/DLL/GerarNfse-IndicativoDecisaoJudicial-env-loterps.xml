@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modelo para GerarNfseIndicativoDecisaoJudicial da DLL. A DLL gera as assinaturas. Dados fictícios. -->
+<NFSe versao="1.02" xmlns="http://www.sped.fazenda.gov.br/nfse">
+  <infNFSe Id="NFS410690212999999990001910000000000010261200001DEMO1">
+    <xLocEmi>CURITIBA</xLocEmi>
+    <xLocPrestacao>CURITIBA</xLocPrestacao>
+    <nNFSe>10</nNFSe>
+    <xTribNac>SERVICO TESTE</xTribNac>
+    <verAplic>TESTE</verAplic>
+    <ambGer>1</ambGer>
+    <tpEmis>1</tpEmis>
+    <cStat>102</cStat>
+    <dhProc>2026-12-09T10:05:00-03:00</dhProc>
+    <nDFSe>10</nDFSe>
+    <emit>
+      <CNPJ>99999999000191</CNPJ>
+      <xNome>EMITENTE DECISAO JUDICIAL EXEMPLO</xNome>
+      <enderNac>
+        <xLgr>RUA EXEMPLO</xLgr>
+        <nro>100</nro>
+        <xBairro>BAIRRO EXEMPLO</xBairro>
+        <cMun>4106902</cMun>
+        <UF>PR</UF>
+        <CEP>80000000</CEP>
+      </enderNac>
+    </emit>
+    <valores>
+      <vLiq>1000.00</vLiq>
+    </valores>
+    <DPS xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.02">
+      <infDPS Id="DPS410690229999999900019100001000000000000010">
+        <tpAmb>2</tpAmb>
+        <dhEmi>2026-12-09T10:00:00-03:00</dhEmi>
+        <verAplic>TESTE</verAplic>
+        <serie>1</serie>
+        <nDPS>10</nDPS>
+        <dCompet>2026-12-09</dCompet>
+        <tpEmit>1</tpEmit>
+        <finNFSe>0</finNFSe>
+        <cLocEmi>4106902</cLocEmi>
+        <prest>
+          <CNPJ>99999999000191</CNPJ>
+          <regTrib>
+            <opSimpNac>1</opSimpNac>
+            <regEspTrib>0</regEspTrib>
+          </regTrib>
+        </prest>
+        <toma>
+          <CNPJ>99999999000272</CNPJ>
+        </toma>
+        <indDest>0</indDest>
+        <serv>
+          <locPrest>
+            <cLocPrestacao>4106902</cLocPrestacao>
+          </locPrest>
+          <cServ>
+            <cTribNac>010101</cTribNac>
+            <cNBS>115022000</cNBS>
+            <cIntContrib>TESTE</cIntContrib>
+            <xDescServ>SERVICO TESTE</xDescServ>
+          </cServ>
+        </serv>
+        <valores>
+          <vServPrest>
+            <vServ>1000.00</vServ>
+          </vServPrest>
+          <vAjusteBC>
+            <pAjusteBCISSQN>10.00</pAjusteBCISSQN>
+            <documentos>
+              <docAjusteBC>
+                <tpAjusteBC>2</tpAjusteBC>
+                <vTotDoc>100.00</vTotDoc>
+                <vAjusteAplic>50.00</vAjusteAplic>
+                <docOutro>
+                  <nDoc>1</nDoc>
+                  <xDoc>DOCUMENTO TESTE</xDoc>
+                </docOutro>
+                <fornec>
+                  <CNPJ>99999999000272</CNPJ>
+                </fornec>
+              </docAjusteBC>
+              <docAjusteBC>
+                <tpAjusteBC>105</tpAjusteBC>
+                <vTotDoc>100.00</vTotDoc>
+                <vAjusteAplic>50.00</vAjusteAplic>
+                <dtEmiDoc>2026-10-20</dtEmiDoc>
+                <dtCompDoc>2026-10-01</dtCompDoc>
+                <docFiscalOutro>
+                  <cMunDocFiscal>4106902</cMunDocFiscal>
+                  <nDocFiscal>2</nDocFiscal>
+                  <xDocFiscal>DOCUMENTO FISCAL TESTE</xDocFiscal>
+                </docFiscalOutro>
+              </docAjusteBC>
+            </documentos>
+          </vAjusteBC>
+          <trib>
+            <tribMun>
+              <tribISSQN>1</tribISSQN>
+              <tpRetISSQN>1</tpRetISSQN>
+            </tribMun>
+            <totTrib>
+              <vTotTrib>
+                <vTotTribFed>0.00</vTotTribFed>
+                <vTotTribEst>0.00</vTotTribEst>
+                <vTotTribMun>0.00</vTotTribMun>
+              </vTotTrib>
+            </totTrib>
+          </trib>
+        </valores>
+        <IBSCBS>
+          <imovel>
+            <cMun>4106902</cMun>
+            <gLocacao>
+              <pCopropriedade>50.00</pCopropriedade>
+              <vTotOper>1000.00</vTotOper>
+              <vDescIncondTot>0.00</vDescIncondTot>
+              <dVencOrig>2026-11-01</dVencOrig>
+            </gLocacao>
+            <gUnidImob>
+              <inscImobFisc>000123</inscImobFisc>
+              <cCIB>12345678</cCIB>
+              <gAjusteBCLocImoveis>
+                <tpAjusteBCLocImoveis>01</tpAjusteBCLocImoveis>
+                <vAjusteBCLocImoveis>10.00</vAjusteBCLocImoveis>
+              </gAjusteBCLocImoveis>
+              <gAjusteBCLocImoveis>
+                <tpAjusteBCLocImoveis>04</tpAjusteBCLocImoveis>
+                <vAjusteBCLocImoveis>20.00</vAjusteBCLocImoveis>
+              </gAjusteBCLocImoveis>
+            </gUnidImob>
+            <gUnidImob>
+              <end>
+                <CEP>80000000</CEP>
+                <xLgr>RUA EXEMPLO</xLgr>
+                <nro>1</nro>
+              </end>
+            </gUnidImob>
+          </imovel>
+          <bensMoveis>
+            <cNCMBemMovel>01012100</cNCMBemMovel>
+            <xNCMBemMovel>BEM TESTE</xNCMBemMovel>
+            <qtdNCMBemMovel>1</qtdNCMBemMovel>
+          </bensMoveis>
+          <bensMoveis>
+            <cNCMBemMovel>01012900</cNCMBemMovel>
+            <xNCMBemMovel>OUTRO BEM TESTE</xNCMBemMovel>
+            <qtdNCMBemMovel>2</qtdNCMBemMovel>
+          </bensMoveis>
+          <valores>
+            <trib>
+              <CST>000</CST>
+              <cClassTrib>000001</cClassTrib>
+            </trib>
+          </valores>
+        </IBSCBS>
+      </infDPS>
+    </DPS>
+  </infNFSe>
+</NFSe>

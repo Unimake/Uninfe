@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tributação de IBS/CBS e retenções federais em grupos distintos. Dados fictícios. -->
+<DPS xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.02">
+  <infDPS Id="DPS410690229999999900019100001000000000000003">
+    <tpAmb>2</tpAmb>
+    <dhEmi>2026-12-09T10:00:00-03:00</dhEmi>
+    <verAplic>EXEMPLO_1.02</verAplic>
+    <serie>1</serie>
+    <nDPS>3</nDPS>
+    <dCompet>2026-12-09</dCompet>
+    <tpEmit>1</tpEmit>
+    <finNFSe>0</finNFSe>
+    <cLocEmi>4106902</cLocEmi>
+    <prest>
+      <CNPJ>99999999000191</CNPJ>
+      <regTrib>
+        <opSimpNac>1</opSimpNac>
+        <regEspTrib>0</regEspTrib>
+      </regTrib>
+    </prest>
+    <toma>
+      <CNPJ>99999999000272</CNPJ>
+      <xNome>TOMADOR EXEMPLO</xNome>
+    </toma>
+    <indDest>0</indDest>
+    <serv>
+      <locPrest>
+        <cLocPrestacao>4106902</cLocPrestacao>
+      </locPrest>
+      <cServ>
+        <cTribNac>010101</cTribNac>
+        <cNBS>115022000</cNBS>
+        <cIntContrib>SERVICO001</cIntContrib>
+        <xDescServ>SERVICO COM RETENCOES</xDescServ>
+      </cServ>
+    </serv>
+    <valores>
+      <vServPrest>
+        <vServ>100.00</vServ>
+      </vServPrest>
+      <trib>
+        <tribMun>
+          <tribISSQN>1</tribISSQN>
+          <tpRetISSQN>1</tpRetISSQN>
+        </tribMun>
+        <tribFed>
+          <piscofins>
+            <CST>01</CST>
+            <vBCPisCofins>100.00</vBCPisCofins>
+            <pAliqPis>0.65</pAliqPis>
+            <pAliqCofins>3.00</pAliqCofins>
+            <vPis>0.65</vPis>
+            <vCofins>3.00</vCofins>
+            <tpRetPisCofins>1</tpRetPisCofins>
+          </piscofins>
+          <vRetIRRF>1.50</vRetIRRF>
+          <vRetCSLL>1.00</vRetCSLL>
+        </tribFed>
+        <totTrib>
+          <vTotTrib>
+            <vTotTribFed>3.00</vTotTribFed>
+            <vTotTribEst>12.00</vTotTribEst>
+            <vTotTribMun>10.00</vTotTribMun>
+          </vTotTrib>
+        </totTrib>
+      </trib>
+    </valores>
+    <IBSCBS>
+      <indFinal>0</indFinal>
+<cIndOp>100301</cIndOp>
+<valores>
+  <trib>
+    <CST>000</CST>
+    <cClassTrib>000001</cClassTrib>
+  </trib>
+</valores></IBSCBS>
+  </infDPS>
+</DPS>

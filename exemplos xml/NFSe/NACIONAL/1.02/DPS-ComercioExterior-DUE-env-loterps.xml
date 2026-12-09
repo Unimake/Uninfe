@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Operação vinculada a DU-E, destinatário distinto e ajuste monetário da base. Dados fictícios. -->
+<DPS xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.02">
+  <infDPS Id="DPS410690229999999900019100001000000000000005">
+    <tpAmb>2</tpAmb>
+    <dhEmi>2026-12-09T10:00:00-03:00</dhEmi>
+    <verAplic>EXEMPLO_1.02</verAplic>
+    <serie>1</serie>
+    <nDPS>5</nDPS>
+    <dCompet>2026-12-09</dCompet>
+    <tpEmit>1</tpEmit>
+    <finNFSe>0</finNFSe>
+    <cLocEmi>4106902</cLocEmi>
+    <prest>
+      <CNPJ>99999999000191</CNPJ>
+      <regTrib>
+        <opSimpNac>1</opSimpNac>
+        <regEspTrib>0</regEspTrib>
+      </regTrib>
+    </prest>
+    <toma>
+      <CNPJ>99999999000272</CNPJ>
+      <xNome>TOMADOR EXEMPLO</xNome>
+    </toma>
+    <indDest>1</indDest>
+    <dest>
+      <NIF>EXEMPLO123</NIF>
+      <xNome>DESTINATARIO EXTERIOR EXEMPLO</xNome>
+      <end>
+        <endExt>
+  <cPais>US</cPais>
+  <cEndPost>00000</cEndPost>
+  <xCidade>CIDADE EXEMPLO</xCidade>
+  <xEstProvReg>REGIAO EXEMPLO</xEstProvReg>
+</endExt>
+<xLgr>RUA EXEMPLO</xLgr>
+<nro>100</nro>
+<xBairro>BAIRRO EXEMPLO</xBairro></end>
+    </dest>
+    <serv>
+      <locPrest>
+        <cPaisPrestacao>US</cPaisPrestacao>
+      </locPrest>
+      <cServ>
+        <cTribNac>010101</cTribNac>
+        <xDescServ>SERVICO VINCULADO A EXPORTACAO</xDescServ>
+      </cServ>
+      <comExt>
+        <mdPrestacao>4</mdPrestacao>
+        <vincPrest>0</vincPrest>
+        <tpMoeda>220</tpMoeda>
+        <nFatura>000123</nFatura>
+        <vFatura>300.50</vFatura>
+        <mecAFComexP>01</mecAFComexP>
+        <mecAFComexT>01</mecAFComexT>
+        <movTempBens>3</movTempBens>
+        <nDUE>26BR0000000001</nDUE>
+        <mdic>0</mdic>
+        <nContCambio>000456</nContCambio>
+      </comExt>
+    </serv>
+    <valores>
+      <vServPrest>
+        <vServ>1000.00</vServ>
+      </vServPrest>
+      <vAjusteBC>
+        <vAjusteBCISSQN>50.00</vAjusteBCISSQN>
+        <vAjusteBCIBSCBSComExt>-50.00</vAjusteBCIBSCBSComExt>
+      </vAjusteBC>
+      <trib>
+        <tribMun>
+          <tribISSQN>3</tribISSQN>
+          <cPaisResult>US</cPaisResult>
+          <tpRetISSQN>1</tpRetISSQN>
+        </tribMun>
+        <totTrib>
+          <indTotTrib>0</indTotTrib>
+        </totTrib>
+      </trib>
+    </valores>
+  </infDPS>
+</DPS>

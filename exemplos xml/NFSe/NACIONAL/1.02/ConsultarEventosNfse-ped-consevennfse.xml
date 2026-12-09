@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dados fictícios para referência de integração. -->
+<consPedRegEvento versao="1.02" xmlns="http://www.sped.fazenda.gov.br/nfse">
+  <infConsPedRegEvento>
+    <chNFSe>410690222999999990001910000000000001261200001DEMO0</chNFSe>
+    <tipoEvento>101101</tipoEvento>
+    <numSeqEvento>001</numSeqEvento>
+  </infConsPedRegEvento>
+</consPedRegEvento>

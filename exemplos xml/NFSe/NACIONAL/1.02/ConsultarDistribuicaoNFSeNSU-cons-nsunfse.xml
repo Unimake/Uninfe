@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dados fictícios para referência de integração. -->
+<distribuicaoNFSe versao="1.02">
+  <NSU>1</NSU>
+  <tipoNSU>DISTRIBUICAO</tipoNSU>
+  <lote>false</lote>
+</distribuicaoNFSe>

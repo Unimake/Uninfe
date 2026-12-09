@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dados fictícios para referência de integração. -->
+<ConsultaParametros versao="1.02" xmlns="http://www.sped.fazenda.gov.br/nfse">
+  <infConsulta>
+    <codigoMunicipio>4106902</codigoMunicipio>
+    <codigoServico>010101000</codigoServico>
+    <competencia>2026-12-09</competencia>
+    <tipoParametro>regimesespeciais</tipoParametro>
+  </infConsulta>
+</ConsultaParametros>
