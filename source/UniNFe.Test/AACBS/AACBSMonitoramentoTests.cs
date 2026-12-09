@@ -521,6 +521,86 @@ namespace UniNFe.Test.AACBS
             }
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void WatcherLiberaPedidoComMesmoNomeNaPastaGeral(bool existeArquivoNoErro)
+        {
+            using (var contexto = new ContextoMonitor(TipoAplicativo.Nfe))
+            {
+                const string sufixo = "-alt-con.xml";
+                const string xmlAnterior = "<altConfUniNFe><!-- anterior --></altConfUniNFe>";
+                const string xmlNovo = "<altConfUniNFe />";
+                const string xmlArquivado = "<altConfUniNFe><!-- arquivado --></altConfUniNFe>";
+                var pastaErro = Path.Combine(Propriedade.PastaGeral, "Erro", "Duplicados");
+                // O caminho original cabe no limite tradicional do Windows, mas acrescentar o GUID ao nome o excederia.
+                var nome = (existeArquivoNoErro ? new string('a', 250 - pastaErro.Length - 1 - sufixo.Length) : "pedido") + sufixo;
+                var temporario = contexto.CriarArquivo(nome, xmlAnterior, Path.Combine("Geral", "Temp"));
+                var entrada = contexto.CriarArquivo(nome, xmlNovo, "Geral");
+                var despachado = Path.Combine(contexto.PastaTemporaria, "despachado.xml");
+                var erro = Path.Combine(pastaErro, nome);
+                if (existeArquivoNoErro)
+                {
+                    Directory.CreateDirectory(pastaErro);
+                    File.WriteAllText(erro, xmlArquivado);
+                }
+
+                File.SetCreationTimeUtc(entrada, DateTime.UtcNow.AddMinutes(-2));
+                contexto.Iniciar(item => File.Move(item.FileInfo.FullName, despachado));
+
+                Assert.True(AguardarArquivo(despachado, TempoLimite));
+                Assert.Equal(xmlNovo, File.ReadAllText(despachado));
+                Assert.False(File.Exists(entrada));
+                Assert.False(File.Exists(temporario));
+                var arquivos = Directory.GetFiles(pastaErro);
+                var arquivado = Assert.Single(arquivos, arquivo => arquivo != erro);
+                Assert.Equal(".xml", Path.GetExtension(arquivado));
+                Assert.True(Propriedade.EhArquivoDuplicadoGeral(Path.GetFileName(arquivado)));
+                Assert.Equal(xmlAnterior, File.ReadAllText(arquivado));
+                if (existeArquivoNoErro)
+                {
+                    Assert.Equal(xmlArquivado, File.ReadAllText(erro));
+                }
+                else
+                {
+                    Assert.False(File.Exists(erro));
+                }
+            }
+        }
+
+        [Fact]
+        public void LimpezaGeralRemoveApenasDuplicadosComDezDias()
+        {
+            using (var contexto = new ContextoMonitor(TipoAplicativo.Nfe))
+            {
+                const string pastaArquivamento = @"Geral\Erro\Duplicados";
+                var subpasta = Path.Combine(pastaArquivamento, "ERP");
+                Directory.CreateDirectory(Path.Combine(contexto.PastaTemporaria, subpasta));
+                var empresa = Assert.Single(Empresas.Configuracoes);
+                empresa.PastaXmlRetorno = Propriedade.PastaGeralDuplicados;
+                empresa.DiasLimpeza = 0;
+
+                var nomeAntigo = Propriedade.NomeArquivoDuplicadoGeral(".xml");
+                var antigo = contexto.CriarArquivo(nomeAntigo, "<altConfUniNFe />", pastaArquivamento);
+                var recente = contexto.CriarArquivo(Propriedade.NomeArquivoDuplicadoGeral(".xml"), "<altConfUniNFe />", pastaArquivamento);
+                var nomeRetorno = Path.GetFileNameWithoutExtension(nomeAntigo) + "-ret-alt-con.xml";
+                var retorno = contexto.CriarArquivo(nomeRetorno, "<retAltConfUniNFe />", pastaArquivamento);
+                var arquivoNaSubpasta = contexto.CriarArquivo(nomeAntigo, "<altConfUniNFe />", subpasta);
+                File.SetLastWriteTime(antigo, DateTime.Today.AddDays(-10));
+                File.SetLastWriteTime(recente, DateTime.Today.AddDays(-9));
+                File.SetLastWriteTime(retorno, DateTime.Today.AddDays(-11));
+                File.SetLastWriteTime(arquivoNaSubpasta, DateTime.Today.AddDays(-11));
+
+                typeof(Processar).GetMethod("ExecutaLimpeza", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(new Processar(), null);
+
+                Assert.False(File.Exists(antigo));
+                Assert.True(File.Exists(recente));
+                Assert.True(File.Exists(retorno));
+                Assert.True(File.Exists(arquivoNaSubpasta));
+            }
+        }
+
         private static void ProcessarArquivo(ThreadItem item) =>
             new Processar().ProcessaArquivo(item.Empresa, item.FileInfo.FullName);
 

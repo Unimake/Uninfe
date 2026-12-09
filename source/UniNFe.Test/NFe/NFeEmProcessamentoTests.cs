@@ -412,6 +412,7 @@ namespace UniNFe.Test.Autorizacao
         [InlineData("Log", 0, true)]
         [InlineData("Retorno", 0, false)]
         [InlineData("Erros", 0, false)]
+        [InlineData("Duplicados", 0, false)]
         public void DestinoEmOutraArvoreRespeitaLimpezaAtiva(string tipoPasta, int diasLimpeza, bool bloqueado)
         {
             using (var contexto = new NFeRecepcaoTestContext(quantidade: 0))
@@ -432,9 +433,10 @@ namespace UniNFe.Test.Autorizacao
                 {
                     { "Retorno", outra.PastaXmlRetorno },
                     { "Erros", outra.PastaXmlErro },
-                    { "Log", Propriedade.PastaLog }
+                    { "Log", Propriedade.PastaLog },
+                    { "Duplicados", Propriedade.PastaGeralDuplicados }
                 }[tipoPasta];
-                var destino = Path.Combine(raiz, "arquivo", "erros");
+                var destino = tipoPasta == "Duplicados" ? raiz : Path.Combine(raiz, "arquivo", "erros");
                 Directory.CreateDirectory(destino);
                 contexto.Empresa.PastaXmlErro = @"\\?\" + destino;
                 contexto.Empresa.DiasLimpeza = 0;
