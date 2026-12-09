@@ -224,7 +224,7 @@ namespace NFe.Service.NFSe
         /// <param name="emp">Empresa que está enviando o XML</param>
         private void ExecuteDLL(int emp)
         {
-            var conteudoXML = new XmlDocument();
+            var conteudoXML = new XmlDocument { PreserveWhitespace = true };
             conteudoXML.Load(NomeArquivoXML);
 
             var finalArqEnvio = Propriedade.Extensao(Propriedade.TipoEnvio.EnvLoteRps).EnvioXML;

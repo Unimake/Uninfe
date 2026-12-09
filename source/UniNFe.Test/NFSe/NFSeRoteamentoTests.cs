@@ -6,9 +6,11 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using System.Security.Cryptography.Xml;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
+using System.Xml.Linq;
 using Unimake.Business.DFe.Servicos;
 using Xunit;
 
@@ -324,6 +326,55 @@ namespace UniNFe.Test.NFSe
                 Assert.Equal("1.02", dpsAssinada.DocumentElement.GetAttribute("versao"));
                 Assert.Single(dpsAssinada.GetElementsByTagName("Signature", "http://www.w3.org/2000/09/xmldsig#"));
                 Assert.False(File.Exists(contexto.ArquivoEnvio));
+                Assert.Equal(NFSeNacionalTestContext.XmlAutorizado, File.ReadAllText(contexto.ArquivoRetorno));
+            }
+        }
+
+        [Fact]
+        public void DpsAssinadaIndentadaPreservaAValidadeDaAssinatura()
+        {
+            using (var contexto = new NFSeNacionalTestContext(3550308))
+            using (var rsa = RSA.Create(2048))
+            using (var certificado = new CertificateRequest("CN=NFSe TESTE OFFLINE", rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1)
+                .CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1)))
+            {
+                contexto.Empresa.X509Certificado = certificado;
+                var dps = new XmlDocument { PreserveWhitespace = true };
+                dps.LoadXml(XDocument.Parse(NFSeNacionalTestContext.Dps).ToString());
+                var assinatura = new SignedXml(dps) { SigningKey = rsa, KeyInfo = new KeyInfo() };
+                assinatura.KeyInfo.AddClause(new KeyInfoX509Data(certificado));
+                var referencia = new Reference("#" + dps.DocumentElement["infDPS", Ns].GetAttribute("Id"));
+                referencia.AddTransform(new XmlDsigEnvelopedSignatureTransform());
+                referencia.AddTransform(new XmlDsigC14NTransform());
+                assinatura.AddReference(referencia);
+                assinatura.ComputeSignature();
+                dps.DocumentElement.AppendChild(dps.ImportNode(assinatura.GetXml(), true));
+                var xmlOriginal = dps.OuterXml;
+                Assert.Contains("\n  <infDPS", xmlOriginal);
+                Assert.True(assinatura.CheckSignature(rsa));
+                File.WriteAllText(contexto.ArquivoEnvio, xmlOriginal);
+
+                XmlDocument dpsRecebida = null;
+                fixture.Executar(contexto.ArquivoEnvio, (documento, configuracao) =>
+                {
+                    dpsRecebida = documento;
+                    using (var servico = new Unimake.Business.DFe.Servicos.NFSe.GerarNfse(documento, configuracao))
+                    {
+                        dpsRecebida = servico.ConteudoXMLAssinado;
+                    }
+
+                    return NFSeNacionalTestContext.XmlAutorizado;
+                });
+
+                Assert.NotNull(dpsRecebida);
+                Assert.Equal(string.Empty, dpsRecebida.DocumentElement.Prefix);
+                Assert.Equal(Ns, dpsRecebida.DocumentElement.NamespaceURI);
+                var assinaturas = dpsRecebida.GetElementsByTagName("Signature", SignedXml.XmlDsigNamespaceUrl);
+                var verificador = new SignedXml(dpsRecebida);
+                verificador.LoadXml(Assert.IsType<XmlElement>(Assert.Single(assinaturas)));
+                Assert.True(verificador.CheckSignature(rsa), "A assinatura deve continuar válida após a leitura da DPS.");
+                Assert.Equal(xmlOriginal, dpsRecebida.OuterXml);
+                Assert.False(File.Exists(contexto.ArquivoRetornoErro));
                 Assert.Equal(NFSeNacionalTestContext.XmlAutorizado, File.ReadAllText(contexto.ArquivoRetorno));
             }
         }
