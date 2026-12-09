@@ -127,6 +127,20 @@ namespace NFe.Components
         /// </summary>
         public static string PastaGeralTemporaria => Propriedade.PastaGeral + "\\Temp";
 
+        public static string PastaGeralDuplicados => Path.Combine(PastaGeral, "Erro", "Duplicados");
+
+        private const string PrefixoDuplicadoGeral = "uninfe-duplicado-";
+
+        public static string NomeArquivoDuplicadoGeral(string extensao) => $"{PrefixoDuplicadoGeral}{Guid.NewGuid():N}{extensao}";
+
+        public static bool EhArquivoDuplicadoGeral(string nome)
+        {
+            var nomeSemExtensao = Path.GetFileNameWithoutExtension(nome);
+            return nomeSemExtensao?.Length == PrefixoDuplicadoGeral.Length + 32 &&
+                nomeSemExtensao.StartsWith(PrefixoDuplicadoGeral, StringComparison.OrdinalIgnoreCase) &&
+                Guid.TryParseExact(nomeSemExtensao.Substring(PrefixoDuplicadoGeral.Length), "N", out _);
+        }
+
         /// <summary>
         /// Pasta de comunicação geral do ERP com o UniNFe (Retornos)
         /// </summary>

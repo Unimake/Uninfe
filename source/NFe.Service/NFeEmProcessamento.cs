@@ -279,7 +279,7 @@ namespace NFe.Service
 
                             etapa = "verificação das regras de limpeza do destino";
                             var pastaConfirmada = XMLSemRaiz.ObterCaminhoFinal(diretorioDestino);
-                            var limpeza = ObterRegraDeLimpezaQueAbrangeDestino(cadastros, empresa, destino, pastaErro, pastaConfirmada);
+                            var limpeza = ObterRegraDeLimpezaQueAbrangeDestino(cadastros, empresa, destino, pastaErro, pastaConfirmada, arquivo.Name);
                             if (limpeza != null)
                             {
                                 recuperacao = limpeza.Temporaria
@@ -369,14 +369,19 @@ namespace NFe.Service
         }
 
         private static Processar.RegraLimpeza ObterRegraDeLimpezaQueAbrangeDestino(Empresa[] cadastros, Empresa empresa,
-            XMLSemRaiz.Arquivo destino, string pastaConfigurada, string pastaConfirmada)
+            XMLSemRaiz.Arquivo destino, string pastaConfigurada, string pastaConfirmada, string nomeArquivo)
         {
-            var regras = new[] { Processar.ObterRegraLimpezaLog() }.Concat(cadastros.SelectMany(configurada =>
+            var regras = Processar.ObterRegrasLimpezaGerais().Concat(cadastros.SelectMany(configurada =>
                 Processar.ObterRegrasLimpezaEmpresa(configurada)
                     .Where(regra => !ReferenceEquals(empresa, configurada) || !regra.PastaDeErros)));
             List<XMLSemRaiz.Arquivo> ancestrais = null;
             foreach (var regra in regras)
             {
+                if (regra.IncluirNomeNaRaiz != null && !regra.IncluirNomeNaRaiz(nomeArquivo))
+                {
+                    continue;
+                }
+
                 using (var diretorio = XMLSemRaiz.AbrirDiretorio(regra.Caminho, aceitarAusente: true))
                 {
                     if (diretorio == null)
@@ -388,6 +393,10 @@ namespace NFe.Service
                     if (destino.MesmaIdentidade(raiz))
                     {
                         return regra;
+                    }
+                    if (regra.IncluirNomeNaRaiz != null)
+                    {
+                        continue;
                     }
 
                     // O caminho configurado também pode passar por um alias dentro da árvore da limpeza.

@@ -2371,6 +2371,8 @@ namespace NFe.Service
 
         #region Executa Limpeza
 
+        private const int DiasLimpezaTemporarios = 10;
+
         /// <summary>
         /// executa a limpeza das pastas temp e retorno
         /// </summary>
@@ -2379,8 +2381,10 @@ namespace NFe.Service
         {
             lock (this)
             {
-                var regraLog = ObterRegraLimpezaLog();
-                Limpar(-1, regraLog.Diretorio, regraLog.Subpasta, regraLog.Dias);
+                foreach (var regra in ObterRegrasLimpezaGerais())
+                {
+                    LimparRegra(-1, regra);
+                }
                 AACBSTentativa.LimparEntregasConcluidas(Empresas.Configuracoes.ToArray(), DateTime.UtcNow.AddDays(-10));
 
                 for (var i = 0; i < Empresas.Configuracoes.Count; i++)
@@ -2389,13 +2393,19 @@ namespace NFe.Service
                     TFunctions.LimparTemporariosXmlRetorno(empresa.PastaXmlRetorno, DateTime.UtcNow.AddDays(-1));
                     foreach (var regra in ObterRegrasLimpezaEmpresa(empresa))
                     {
-                        Limpar(i, regra.Diretorio, regra.Subpasta, regra.Dias);
+                        LimparRegra(i, regra);
                     }
                 }
             }
         }
 
-        internal static RegraLimpeza ObterRegraLimpezaLog() => new RegraLimpeza(Propriedade.PastaLog, string.Empty, 60);
+        internal static IEnumerable<RegraLimpeza> ObterRegrasLimpezaGerais()
+        {
+            yield return new RegraLimpeza(Propriedade.PastaLog, string.Empty, 60);
+            yield return new RegraLimpeza(Propriedade.PastaGeral, "Temp", DiasLimpezaTemporarios);
+            yield return new RegraLimpeza(Propriedade.PastaGeralDuplicados, string.Empty, 10, pastaDeErros: true,
+                incluirNomeNaRaiz: Propriedade.EhArquivoDuplicadoGeral);
+        }
 
         internal static IEnumerable<RegraLimpeza> ObterRegrasLimpezaEmpresa(Empresa empresa)
         {
@@ -2403,7 +2413,7 @@ namespace NFe.Service
             {
                 if (!string.IsNullOrEmpty(pasta))
                 {
-                    yield return new RegraLimpeza(pasta, "temp", 10);
+                    yield return new RegraLimpeza(pasta, "temp", DiasLimpezaTemporarios);
                 }
             }
 
@@ -2430,15 +2440,17 @@ namespace NFe.Service
             internal string Subpasta { get; }
             internal int Dias { get; }
             internal bool PastaDeErros { get; }
+            internal Predicate<string> IncluirNomeNaRaiz { get; }
             internal bool Temporaria => !string.IsNullOrEmpty(Subpasta);
             internal string Caminho => Temporaria ? Path.Combine(Diretorio, Subpasta) : Diretorio;
 
-            internal RegraLimpeza(string diretorio, string subpasta, int dias, bool pastaDeErros = false)
+            internal RegraLimpeza(string diretorio, string subpasta, int dias, bool pastaDeErros = false, Predicate<string> incluirNomeNaRaiz = null)
             {
                 Diretorio = diretorio;
                 Subpasta = subpasta;
                 Dias = dias;
                 PastaDeErros = pastaDeErros;
+                IncluirNomeNaRaiz = incluirNomeNaRaiz;
             }
         }
 
@@ -2476,8 +2488,14 @@ namespace NFe.Service
         }
 
         /// <summary>Remove arquivos antigos, preservando os registros usados pelas rotinas de recuperação.</summary>
-        internal void Limpar(int empresa, string diretorio, string subdir, int diasLimpeza)
+        internal void Limpar(int empresa, string diretorio, string subdir, int diasLimpeza) =>
+            LimparRegra(empresa, new RegraLimpeza(diretorio, subdir, diasLimpeza));
+
+        private void LimparRegra(int empresa, RegraLimpeza regra)
         {
+            var diretorio = regra.Diretorio;
+            var subdir = regra.Subpasta;
+            var diasLimpeza = regra.Dias;
             // danasa 27-2-2011
             if (diasLimpeza == 0 || string.IsNullOrEmpty(diretorio))
             {
@@ -2501,7 +2519,9 @@ namespace NFe.Service
 
             try
             {
-                var files = EnumerarArquivosParaLimpeza(diretorio, File.GetAttributes);
+                var files = regra.IncluirNomeNaRaiz == null
+                    ? (IEnumerable<string>)EnumerarArquivosParaLimpeza(diretorio, File.GetAttributes)
+                    : Directory.GetFiles(diretorio, "*.*", SearchOption.TopDirectoryOnly);
                 var UltimaData = DateTime.Today.AddDays(-diasLimpeza);
                 var cadastros = Empresas.Configuracoes.ToArray();
 
@@ -2509,7 +2529,7 @@ namespace NFe.Service
                 {
                     var fi = new FileInfo(file);
                     //usar a última data de acesso, e não a data de criação
-                    if (fi.LastWriteTime <= UltimaData)
+                    if (fi.LastWriteTime <= UltimaData && (regra.IncluirNomeNaRaiz == null || regra.IncluirNomeNaRaiz(fi.Name)))
                     {
                         var pasta = fi.Directory;
                         if (string.Equals(pasta.Name, AACBSRetornos.PastaRegistros, StringComparison.OrdinalIgnoreCase) &&

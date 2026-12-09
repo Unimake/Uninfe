@@ -213,10 +213,16 @@ namespace NFe.Threadings
 
                                                     if (tempoDesdeCriacao.TotalMinutes >= 1)
                                                     {
-                                                        //Se o XML estiver parado a mais de 1 minuto na pasta temp, não será mais processado, será movido para a pasta de erro.
-                                                        Functions.Move(arqTemp, Path.Combine(Empresas.Configuracoes[emp].PastaXmlErro, fi.Name));
-
-                                                        Auxiliar.WriteLog($"O arquivo '{arqTemp}' permaneceu na pasta 'Temp' por mais de 1 minuto sem ser processado. Por isso, foi movido para a pasta de XMLs com erro.", false);
+                                                        if (emp < 0)
+                                                        {
+                                                            var arquivoArquivado = MoverDuplicadoDaPastaGeralParaErro(arqTemp, fi.Extension);
+                                                            Auxiliar.WriteLog($"O arquivo '{arqTemp}' foi arquivado em '{arquivoArquivado}' para liberar o pedido de mesmo nome na pasta Geral.", false);
+                                                        }
+                                                        else
+                                                        {
+                                                            Functions.Move(arqTemp, Path.Combine(Empresas.Configuracoes[emp].PastaXmlErro, fi.Name));
+                                                            Auxiliar.WriteLog($"O arquivo '{arqTemp}' permaneceu na pasta 'Temp' por mais de 1 minuto sem ser processado. Por isso, foi movido para a pasta de XMLs com erro.", false);
+                                                        }
                                                     }
                                                     else
                                                     {
@@ -266,6 +272,16 @@ namespace NFe.Threadings
                     }
                 }
             }
+        }
+
+        private static string MoverDuplicadoDaPastaGeralParaErro(string arquivoTemporario, string extensao)
+        {
+            var pastaDuplicados = Propriedade.PastaGeralDuplicados;
+            System.IO.Directory.CreateDirectory(pastaDuplicados);
+
+            var destino = Path.Combine(pastaDuplicados, Propriedade.NomeArquivoDuplicadoGeral(extensao));
+            File.Move(arquivoTemporario, destino);
+            return destino;
         }
 
         private static bool TentarClassificarAACBS(int empresa, FileInfo arquivo,
