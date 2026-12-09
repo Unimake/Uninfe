@@ -145,14 +145,14 @@ namespace UniNFe.Test.NFSe
         }
 
         [Theory]
-        [InlineData("1.01", "cLocEmi")]
-        [InlineData("1.02", "1.02")]
-        public void RecusaXmlInvalidoOuVersaoAusenteNaDll(string versao, string motivo)
+        [InlineData("1.01")]
+        [InlineData("1.02")]
+        public void DpsSemLocalDeEmissaoGeraErroAntesDoEnvio(string versao)
         {
             using (var contexto = new NFSeNacionalTestContext(3550308))
             {
-                var xml = versao == "1.02" ? NFSeNacionalTestContext.Dps.Replace("versao=\"1.01\"", "versao=\"1.02\"")
-                    : NFSeNacionalTestContext.Dps.Replace("<cLocEmi>3550308</cLocEmi>", "");
+                var xml = NFSeNacionalTestContext.Dps.Replace("versao=\"1.01\"", $"versao=\"{versao}\"")
+                    .Replace("<cLocEmi>3550308</cLocEmi>", "");
                 File.WriteAllText(contexto.ArquivoEnvio, xml);
                 var envios = 0;
                 fixture.Executar(contexto.ArquivoEnvio, (documento, configuracao) =>
@@ -161,7 +161,7 @@ namespace UniNFe.Test.NFSe
                     return RetornoMunicipal;
                 });
                 Assert.Equal(0, envios);
-                Assert.Contains(motivo, File.ReadAllText(contexto.ArquivoRetornoErro));
+                Assert.Contains("cLocEmi", File.ReadAllText(contexto.ArquivoRetornoErro));
                 Assert.Equal(xml, File.ReadAllText(Path.Combine(contexto.Empresa.PastaXmlErro, Path.GetFileName(contexto.ArquivoEnvio))));
                 Assert.False(File.Exists(contexto.ArquivoEnvio));
                 Assert.False(File.Exists(contexto.ArquivoRetorno));
@@ -280,29 +280,51 @@ namespace UniNFe.Test.NFSe
             }
         }
 
-        [Fact]
-        public void DpsComFinalidadeNt009SemEndpointRecebeErroDaDll()
+        [Theory]
+        [InlineData(TipoAmbiente.Producao, "https://sefin.nfse.gov.br/v2/nfse")]
+        [InlineData(TipoAmbiente.Homologacao, "https://sefin.producaorestrita.nfse.gov.br/SefinNacional/nfse")]
+        public void Dps102SelecionaEndpointEPublicaRetorno(TipoAmbiente ambiente, string endpoint)
         {
             using (var contexto = new NFSeNacionalTestContext(3550308))
             using (var rsa = RSA.Create(2048))
             using (var certificado = new CertificateRequest("CN=NFSe TESTE OFFLINE", rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1)
                 .CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1)))
             {
+                contexto.Empresa.AmbienteCodigo = (int)ambiente;
                 contexto.Empresa.X509Certificado = certificado;
-                var xml = NFSeNacionalTestContext.Dps.Replace("<cLocEmi>", "<finNFSe>0</finNFSe><cLocEmi>");
+                var xml = NFSeNacionalTestContext.Dps.Replace("versao=\"1.01\"", "versao=\"1.02\"")
+                    .Replace("<tpAmb>2</tpAmb>", $"<tpAmb>{(int)ambiente}</tpAmb>")
+                    .Replace("<cLocEmi>", "<finNFSe>0</finNFSe><cLocEmi>")
+                    .Replace("<serv>", "<indDest>0</indDest><serv>");
                 File.WriteAllText(contexto.ArquivoEnvio, xml);
+                var enviosSimulados = 0;
+                Configuracao configuracaoDoEnvio = null;
+                XmlDocument dpsAssinada = null;
 
                 fixture.Executar(contexto.ArquivoEnvio, (documento, configuracao) =>
                 {
-                    // O construtor configura e valida. O teste não invoca Executar.
-                    using (new Unimake.Business.DFe.Servicos.NFSe.GerarNfse(documento, configuracao))
+                    enviosSimulados++;
+                    // O construtor configura, assina e valida a DPS. O retorno é simulado pelo teste.
+                    using (var servico = new Unimake.Business.DFe.Servicos.NFSe.GerarNfse(documento, configuracao))
                     {
-                        return NFSeNacionalTestContext.XmlAutorizado;
+                        configuracaoDoEnvio = configuracao;
+                        dpsAssinada = servico.ConteudoXMLAssinado;
                     }
+
+                    return NFSeNacionalTestContext.XmlAutorizado;
                 });
 
-                Assert.Contains("NT 009", File.ReadAllText(contexto.ArquivoRetornoErro));
-                Assert.False(File.Exists(contexto.ArquivoRetorno));
+                Assert.Equal(1, enviosSimulados);
+                var erro = File.Exists(contexto.ArquivoRetornoErro) ? File.ReadAllText(contexto.ArquivoRetornoErro) : null;
+                Assert.True(erro == null, erro);
+                Assert.Equal(Servico.NFSeGerarNfse, configuracaoDoEnvio.Servico);
+                Assert.Equal(ambiente, configuracaoDoEnvio.TipoAmbiente);
+                Assert.Equal("1.02", configuracaoDoEnvio.SchemaVersao);
+                Assert.Equal(endpoint, configuracaoDoEnvio.RequestURI);
+                Assert.Equal("1.02", dpsAssinada.DocumentElement.GetAttribute("versao"));
+                Assert.Single(dpsAssinada.GetElementsByTagName("Signature", "http://www.w3.org/2000/09/xmldsig#"));
+                Assert.False(File.Exists(contexto.ArquivoEnvio));
+                Assert.Equal(NFSeNacionalTestContext.XmlAutorizado, File.ReadAllText(contexto.ArquivoRetorno));
             }
         }
 
