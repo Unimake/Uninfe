@@ -453,6 +453,8 @@ namespace NFe.Components
             AACBSConsultarSituacaoSolicitacao,
             AACBSConsultarLinkDownload,
             AACBSBaixarArquivoRetorno,
+            AACBSGerarDarfAdquirente,
+            AACBSGerarDarfContribuinte,
         }
 
         private static readonly Dictionary<TipoEnvio, ExtensaoClass> ListaExtensoes = CriarListaExtensoes();
@@ -1270,6 +1272,8 @@ namespace NFe.Components
             ListaExtensoes.Add(TipoEnvio.AACBSConsultarSituacaoSolicitacao, ExtensaoAACBS("consultar-situacao-solicitacao", "AACBS - Consulta de situação"));
             ListaExtensoes.Add(TipoEnvio.AACBSConsultarLinkDownload, ExtensaoAACBS("consultar-link-download", "AACBS - Consulta de link"));
             ListaExtensoes.Add(TipoEnvio.AACBSBaixarArquivoRetorno, ExtensaoAACBS("baixar-arquivo", "AACBS - Download do retorno"));
+            ListaExtensoes.Add(TipoEnvio.AACBSGerarDarfAdquirente, ExtensaoAACBS("gerar-darf-adquirente", "AACBS - Solicitação de DARF do adquirente"));
+            ListaExtensoes.Add(TipoEnvio.AACBSGerarDarfContribuinte, ExtensaoAACBS("gerar-darf-contribuinte", "AACBS - Solicitação de DARF do contribuinte"));
 
             #endregion AACBS
 

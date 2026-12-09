@@ -19,7 +19,9 @@ namespace NFe.Components
                 { Servicos.AACBSConsultarCreditos, Propriedade.TipoEnvio.AACBSConsultarCreditos },
                 { Servicos.AACBSConsultarSituacaoSolicitacao, Propriedade.TipoEnvio.AACBSConsultarSituacaoSolicitacao },
                 { Servicos.AACBSConsultarLinkDownload, Propriedade.TipoEnvio.AACBSConsultarLinkDownload },
-                { Servicos.AACBSBaixarArquivoRetorno, Propriedade.TipoEnvio.AACBSBaixarArquivoRetorno }
+                { Servicos.AACBSBaixarArquivoRetorno, Propriedade.TipoEnvio.AACBSBaixarArquivoRetorno },
+                { Servicos.AACBSGerarDarfAdquirente, Propriedade.TipoEnvio.AACBSGerarDarfAdquirente },
+                { Servicos.AACBSGerarDarfContribuinte, Propriedade.TipoEnvio.AACBSGerarDarfContribuinte }
             };
 
         public static Propriedade.ExtensaoClass Extensao(Servicos servico) =>
@@ -85,8 +87,6 @@ namespace NFe.Components
                 case "autenticar":
                 case "consultar-pagamentos":
                 case "consultar-recolhimentos":
-                case "gerar-darf-adquirente":
-                case "gerar-darf-contribuinte":
                     return true;
                 default:
                     return false;

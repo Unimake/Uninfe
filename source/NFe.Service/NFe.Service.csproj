@@ -389,6 +389,8 @@
     <Compile Include="AACBS\TaskAACBSConsultarSituacaoSolicitacao.cs" />
     <Compile Include="AACBS\TaskAACBSConsultarLinkDownload.cs" />
     <Compile Include="AACBS\TaskAACBSBaixarArquivoRetorno.cs" />
+    <Compile Include="AACBS\TaskAACBSGerarDarfAdquirente.cs" />
+    <Compile Include="AACBS\TaskAACBSGerarDarfContribuinte.cs" />
     <Compile Include="NFe\TaskAssinarValidarNFe.cs" />
     <Compile Include="NFe\TaskCadastroContribuinte.cs" />
     <Compile Include="NFe\TaskConsultaStatus.cs" />

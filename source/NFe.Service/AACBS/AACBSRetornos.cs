@@ -112,11 +112,13 @@ namespace NFe.Service.AACBS
 
         internal static void PublicarXml(string arquivo, Servicos servico, Empresa empresa, string xml)
         {
-            var extensao = AACBSArquivos.Extensao(servico);
-            var destino = Path.Combine(empresa.PastaXmlRetorno, NomeRetorno(arquivo, extensao, extensao.RetornoXML));
-            Publicar(destino, xml);
+            Publicar(CaminhoXml(empresa, arquivo, servico), xml);
+            RemoverErroAnterior(empresa, arquivo, servico);
+        }
 
-            var erroAnterior = Path.Combine(empresa.PastaXmlRetorno, NomeRetorno(arquivo, extensao, extensao.RetornoERR));
+        internal static void RemoverErroAnterior(Empresa empresa, string arquivo, Servicos servico)
+        {
+            var erroAnterior = CaminhoErro(empresa, arquivo, servico);
             Excluir(erroAnterior, servico, "Não foi possível remover o erro anterior da pasta Retorno.");
         }
 
@@ -214,13 +216,7 @@ namespace NFe.Service.AACBS
                 var pastaErro = erro.Contains("\r\nResultadoIndeterminado|true")
                     ? Path.Combine(empresa.PastaXmlErro, PastaRegistros)
                     : empresa.PastaXmlErro;
-                Directory.CreateDirectory(pastaErro);
-                var destino = Path.Combine(pastaErro, Path.GetFileName(arquivo));
-                if (File.Exists(destino))
-                {
-                    destino = Path.Combine(pastaErro, Guid.NewGuid().ToString("N") + "-" + Path.GetFileName(arquivo));
-                }
-                File.Move(arquivo, destino);
+                MoverParaErro(arquivo, pastaErro);
             }
             catch (Exception)
             {
@@ -228,13 +224,45 @@ namespace NFe.Service.AACBS
             }
         }
 
+        internal static bool ArquivarXmlIncompativel(Empresa empresa, string arquivo, Servicos servico)
+        {
+            try
+            {
+                var pastaErro = Path.Combine(empresa.PastaXmlErro, PastaRegistros);
+                if (Processar.CaminhosIguais(pastaErro, empresa.PastaXmlRetorno))
+                {
+                    pastaErro = Path.Combine(pastaErro, "RetornosInvalidos");
+                }
+                MoverParaErro(arquivo, pastaErro);
+                return true;
+            }
+            catch (FileNotFoundException) when (AACBSArquivos.AusenciaConfirmada(arquivo)) { return true; }
+            catch (Exception)
+            {
+                Registrar(servico, "Não foi possível arquivar o XML de retorno incompatível.");
+                return false;
+            }
+        }
+
+        private static void MoverParaErro(string arquivo, string pastaErro)
+        {
+            Directory.CreateDirectory(pastaErro);
+            var nome = Path.GetFileName(arquivo);
+            var destino = Path.Combine(pastaErro, nome);
+            if (File.Exists(destino))
+            {
+                destino = Path.Combine(pastaErro, Guid.NewGuid().ToString("N") + "-" + nome);
+            }
+            File.Move(arquivo, destino);
+        }
+
         internal static void RemoverPedido(string arquivo, Servicos servico) =>
             Excluir(arquivo, servico, "Não foi possível remover o pedido processado.");
 
-        internal static bool XmlPublicado(Empresa empresa, string arquivo, Servicos servico)
+        internal static string CaminhoXml(Empresa empresa, string arquivo, Servicos servico)
         {
             var extensao = AACBSArquivos.Extensao(servico);
-            return File.Exists(Path.Combine(empresa.PastaXmlRetorno, NomeRetorno(arquivo, extensao, extensao.RetornoXML)));
+            return Path.Combine(empresa.PastaXmlRetorno, NomeRetorno(arquivo, extensao, extensao.RetornoXML));
         }
 
         private static void Publicar(string destino, string conteudo)

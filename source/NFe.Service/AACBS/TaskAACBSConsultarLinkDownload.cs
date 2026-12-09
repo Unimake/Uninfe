@@ -4,7 +4,7 @@ using DFeAACBS = Unimake.Business.DFe.Servicos.AACBS;
 
 namespace NFe.Service.AACBS
 {
-    /// <summary>Obtém a URL assinada e temporária do resultado de uma solicitação concluída.</summary>
+    /// <summary>Obtém a URL assinada e temporária do resultado de uma solicitação AACBS concluída.</summary>
     /// <remarks>
     /// <para>
     /// Recebe o XML <c>consultarLinkDownload</c> contendo apenas o mesmo

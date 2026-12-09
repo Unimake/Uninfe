@@ -881,7 +881,9 @@ namespace NFe.Components
         AACBSConsultarCreditos,
         AACBSConsultarSituacaoSolicitacao,
         AACBSConsultarLinkDownload,
-        AACBSBaixarArquivoRetorno
+        AACBSBaixarArquivoRetorno,
+        AACBSGerarDarfAdquirente,
+        AACBSGerarDarfContribuinte
 
         #endregion AACBS
     }

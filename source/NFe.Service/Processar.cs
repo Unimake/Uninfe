@@ -819,7 +819,7 @@ namespace NFe.Service
                 else
                 {
                     AACBSRetornos.Rejeitar(empresa, arquivo, servico,
-                        new AACBSFalha("Arquivo", "Pedido AACBS não suportado. Use um dos cinco contratos XML de envio."));
+                        new AACBSFalha("Arquivo", "Pedido AACBS não suportado. Use um contrato XML de envio da integração."));
                 }
             }
             catch (Exception)
@@ -838,6 +838,8 @@ namespace NFe.Service
                 case Servicos.AACBSConsultarSituacaoSolicitacao: return new TaskAACBSConsultarSituacaoSolicitacao(arquivo);
                 case Servicos.AACBSConsultarLinkDownload: return new TaskAACBSConsultarLinkDownload(arquivo);
                 case Servicos.AACBSBaixarArquivoRetorno: return new TaskAACBSBaixarArquivoRetorno(arquivo);
+                case Servicos.AACBSGerarDarfAdquirente: return new TaskAACBSGerarDarfAdquirente(arquivo);
+                case Servicos.AACBSGerarDarfContribuinte: return new TaskAACBSGerarDarfContribuinte(arquivo);
                 default: return null;
             }
         }
@@ -865,7 +867,7 @@ namespace NFe.Service
             else
             {
                 AACBSRetornos.Rejeitar(empresa, arquivo, servico,
-                    new AACBSFalha("Arquivo", "Pedido AACBS não suportado. Use um dos cinco contratos XML de envio."));
+                    new AACBSFalha("Arquivo", "Pedido AACBS não suportado. Use um contrato XML de envio da integração."));
             }
         }
 
