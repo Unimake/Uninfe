@@ -2,7 +2,7 @@
 
 Consulte as notas, os informes e as demais publicações marcados como **SIM** na coluna **NT Vigente?** da [planilha Notas técnicas e prazos](https://docs.google.com/spreadsheets/d/1vW6Gu_joO2mvua4rGjnBQ5LccVUVljvEpUtYin30BFs/edit?gid=0#gid=0).
 
-**Conteúdo atualizado em 08/12/2026.** Esta edição reúne 49 registros da planilha em 28 fichas, consolidando duplicatas equivalentes e cronogramas por etapa.
+**Conteúdo atualizado em 09/12/2026.** Esta edição reúne 48 registros da planilha em 28 fichas, consolidando duplicatas equivalentes e cronogramas por etapa.
 
 A seleção indica vigência no acompanhamento da planilha. A presença de uma publicação nesta página não confirma sua implantação em produção nem o atendimento por uma versão específica do UniNFe.
 
@@ -32,7 +32,7 @@ Selecione uma publicação para abrir sua ficha. As datas de produção aparecem
 | DCe | [NT 2024.001 v1.40 — Leiaute e correções da DC-e](#nt-dce-2024-001-v1-40) | Todas as UFs | Em 27/01/2027 |
 | DF-e | [Ato Técnico Conjunto nº 13/2026 — Aprovação da documentação técnica](#nt-dfe-ato-tecnico-conjunto-13-2026) | Todas as UFs | Em 14/12/2026 |
 | eSocial | [NT eSocial S-1.3 nº 07/2026 — Revisão de 20/10/2026](#nt-esocial-s-1-3-07-2026-rev-2026-10-20) | Todas as UFs | Em 14/12/2026; Em 18/01/2027 |
-| eSocial | [NT eSocial S-1.3 nº 08/2026 — Jornadas e bases de contribuição](#nt-esocial-s-1-3-08-2026) | Todas as UFs | Em 01/12/2026; Em 14/12/2026 |
+| eSocial | [NT eSocial S-1.3 nº 08/2026 — Bases de contribuição](#nt-esocial-s-1-3-08-2026) | Todas as UFs | Em 14/12/2026 |
 | NF3e | [NT 2026.004 v1.02 — Valores e etapas específicas da NF3e](#nt-nf3e-2026-004-v1-02) | Todas as UFs | Em 14/12/2026; Em 01/03/2027 |
 | NF3e | [NT 2026.004 v1.02 — NF3e Normal com Ajuste no Paraná](#nt-nf3e-2026-004-v1-02-pr) | PR | Em 04/01/2027; Implementação futura |
 | NFAbi | [NT 2026.001 v1.00 — NF-e ABI, modelo 77](#nt-nfeabi-2026-001-v1-00) | Todas as UFs | Em 14/12/2026 |
@@ -41,7 +41,7 @@ Selecione uma publicação para abrir sua ficha. As datas de produção aparecem
 | NFCom | [NT 2026.004 v1.02 — Valores e ICMS previsto da NFCom](#nt-nfcom-2026-004-v1-02) | Todas as UFs | Em 14/12/2026; Em 01/03/2027 |
 | NFCom | [NT 2026.005 v1.01 — Simples Nacional](#nt-nfcom-2026-005-v1-01) | Todas as UFs | Em 14/12/2026; Implementação futura |
 | NFGas | [NT 2026.004 v1.02 — Valores e ICMS previsto da NFGas](#nt-nfgas-2026-004-v1-02) | Todas as UFs | Em 14/12/2026; Em 01/03/2027 |
-| NFSe | [NT SE/CGNFS-e nº 009 v1.02 — NFS-e Nacional](#nt-nfse-009-v1-02) | Todas as UFs | Releases 1–3: Em 07/12/2026; Release 4: Em 24/12/2026; Procurações/perfis: Em 31/10/2026; transição e testes: ver ficha |
+| NFSe | [NT SE/CGNFS-e nº 009 v1.02 — NFS-e Nacional](#nt-nfse-009-v1-02) | Todas as UFs | Releases 1–3: Em 08/12/2026; Release 4: Em 24/12/2026; Emissor Web 99.02–99.05: Até 11/12/2026; marcos específicos: ver ficha |
 
 ## Detalhes por documento fiscal
 
@@ -65,11 +65,11 @@ Abra a ficha para consultar o cronograma completo, as orientações e os documen
 
 ### Principais alterações e orientações
 
-Amplia a verificação da existência do GTIN no Cadastro Centralizado de GTIN (CCG) para o **Grupo V de mercadorias**, com NCMs do segmento de construção civil.
+Amplia a verificação da existência do GTIN no **Cadastro Centralizado de GTIN (CCG)** para os NCMs do **Grupo V**, que abrange mercadorias de construção civil.
 
-- Identificar na NT os NCMs abrangidos e os produtos correspondentes.
-- Revisar os cadastros de GTIN/EAN e o preenchimento de `cEAN` e `cEANTrib`.
-- Preparar os testes de validação.
+- Identifique na NT os NCMs e produtos abrangidos.
+- Confira os cadastros de GTIN/EAN e o preenchimento de `cEAN` e `cEANTrib`.
+- Prepare os testes para a entrada da regra em homologação.
 
 ### Documentos e links
 
@@ -93,11 +93,11 @@ Amplia a verificação da existência do GTIN no Cadastro Centralizado de GTIN (
 
 ### Principais alterações e orientações
 
-Prevê o encerramento da autorização assíncrona de NF-e/NFC-e. A solicitação deverá usar resposta síncrona; `indSinc=0` poderá gerar a **Rejeição 129 — A autorização deve ser solicitada de forma síncrona**.
+Prevê o fim da autorização assíncrona de NF-e/NFC-e. A solicitação deverá ser síncrona; o uso de `indSinc=0` poderá gerar a **Rejeição 129 — A autorização deve ser solicitada de forma síncrona**.
 
-Para a NF-e modelo 55, a orientação considera também a NT 2025.001: **uma NF-e por lote**, com retorno direto da autorização. Revise as rotinas que enviam vários documentos em lote e consultam recibos.
+Para a NF-e modelo 55, a orientação considera também a NT 2025.001: uma NF-e por lote, com resposta direta de autorização. Revise as rotinas de envio de múltiplas notas e consulta de recibo.
 
-As observações também apontam o fim da inutilização de numeração em **Acre, Bahia e São Paulo**. Consulte na NT o alcance e as condições dessa alteração.
+A publicação também trata do fim da inutilização de numeração no **Acre, na Bahia e em São Paulo**. Confira as condições na NT.
 
 ### Documentos e links
 
@@ -125,46 +125,63 @@ As observações também apontam o fim da inutilização de numeração em **Acr
 
 ### Principais alterações e orientações
 
-Publicada antecipadamente em 04/12/2026, antes do Ato Técnico Conjunto nº 14. A implantação está dividida em três etapas: **a data do schema não ativa automaticamente todas as regras das etapas posteriores**.
+Publicada antecipadamente em **04/12/2026**, antes do Ato Técnico Conjunto nº 14, divide a implantação em três etapas. **O prazo do schema não ativa automaticamente as regras das etapas 2 e 3.**
 
-O pacote oficial de schemas **010i v1.02**, publicado em **07/12/2026**, acompanha esta NT e a NT 2026.011 v1.00. Sua publicação mantém os prazos específicos de ativação.
+O pacote oficial **010i v1.02**, publicado em **07/12/2026**, acompanha esta NT e a NT 2026.011 v1.00, mantendo as datas específicas de ativação.
 
-**Etapa 1 — Schema e regras iniciais**
+**Etapa 1 — schema e regras iniciais**
 
-- `tpNFDebito=09`: retorno por recusa parcial, com bloqueio inicial pela `B25.1-30`.
-- `gPagAntecipado` é transferido do cabeçalho `BC` para o item `VD`, com `gRefNFe` e até 99 referências.
-- `vBCIBSCBS` facultativo; `indBemMovelUsado=2/3`; múltiplos `DFeReferenciado` em perdas de estoque.
-- Grupos novos: `emit/gIdentificacaoAdicional` e `dest/gIdentificacaoAdicional`, `gContranotaPR`, `identProd`, `gRedBC`, `gPagAntecipado` e `gRefNFe`.
-- Campos novos: `cCIBObra`, `nDPI`, `indTransicao408`, `competApur`, `dPerda`, `xDecPag` e `indRefPerda`.
+- `tpNFDebito`=09 (retorno por recusa parcial, bloqueio inicial `B25.1-30`);
+- `gPagAntecipado` transferido do cabeçalho BC para item VD (`gRefNFe`, até 99 referências);
+- `vBCIBSCBS` facultativo;
+- `indBemMovelUsado`=2/3;
+- `DFeReferenciado` múltiplo em perda de estoque.
 
-As regras `YA03-10`, `YA03-20` e `YA09-10` passam a comparar pagamentos e troco com `vNFTot`, quando informado, relacionadas às rejeições **865, 866 e 869**. A `YA03-10` permanece com implementação futura para o modelo 55.
+**Novos grupos:** emit/dest `gIdentificacaoAdicional`, `gContranotaPR`, `identProd`, `gRedBC`, `gPagAntecipado`, `gRefNFe`.
 
-As regras `UB26-10`, `UB45-10` e `UB64-10` excepcionam compras governamentais. `UB18-10`, `UB37-10` e `UB56-10` permitem simular alíquotas de 2027 em homologação de 2026; `UB56-10/20` admite CBS zero no enquadramento do art. 408.
+**Novos campos:** `cCIBObra`, `nDPI`, `indTransicao408`, `competApur`, `dPerda`, `xDecPag`, `indRefPerda`.
 
-São removidas `W35-10` (Rejeição 1076), `B25.2-40`, `B34-10` e `BB02-10`. São criadas `B25.1-30`, `UB16a-10` e `UB122a-05`. Consulte a página 6 da NT para as demais alterações e ajustes de redação.
+RVs `YA03-10/20` e `YA09-10` passam a comparar pagamentos/troco com `vNFTot` quando informado (865/866/869;
+- `YA03-10` permanece implementação futura para modelo 55).
 
-**Etapa 2 — Novas regras de validação**
+Regras `UB26-10`/`UB45-10`/`UB64-10` excepcionam compra governamental;
+- `UB18-10`/`UB37-10`/`UB56-10` permitem testes das alíquotas de 2027 em homologação de 2026. `UB56-10/20` admite CBS zero no enquadramento art. 408.
 
-Esta etapa é de ativação de regras, sem representar outra data de schema. Inclui:
+`W35-10` (1076), `B25.2-40`, `B34-10` e `BB02-10` removidas.
 
-- Identificação adicional e contranota: `C24-10/20`, `C25-10/20`, `C26-10/20`, `C27-10/20`, `E22-10/20` e `E23-10/20`.
-- DPI: `I07-10/20/30`.
-- Redução de base: `UB16a-20/30`, `UB16b-10` e `UB16c-10`.
-- Art. 408: `UB56a-10/20`.
-- Perdas: `UB118a-20/30/40` e `UB122a-10`.
-- Referências: `VC01-60`, `VC02-60/70` e `VC04-10/30/32/40`.
-- Antecipação por item: `VD01-10/20` e `VD03-05/10/20/30`.
-- Regra `5E17-90`.
+Novas `B25.1-30`, UB16a-10 e UB122a-05.
 
-Há alterações em tipo de nota, CFOP, CST/`cClassTrib`, `gRed`, monofasia, crédito presumido, referências e antecipação; a lista completa está na página 7. As regras `UB16-10` e `11BC01-10` são removidas conforme o cronograma. Os eventos foram transferidos para documentação específica, o que não significa sua extinção.
+Demais RVs alteradas e ajustes de redação: consultar p. 6. Não confundir prazo do schema com ativação das RVs das etapas 2/3.
 
-**Etapa 3 — Regras complementares e totalização**
+**Etapa 2 — novas regras de validação**
 
-Inclui novas regras `BC01-10` (veda a antecipação antiga no cabeçalho), `I17c-10` (bem móvel usado), `UB12-05` (IBS/CBS indevido em NF-e de ajuste), `UB18-20` e `UB37-20` (alíquotas de IBS em compras governamentais), `UB116-40`, `UB118a-10`, `UB122-20/30/40`, `UB122a-20`, `VC01-70`, `VC02-02/03/72`, `VC04-20/50/60`, `3VC02-10/20` e `5E17-100`.
+- Etapa de regras de validação, não nova data de schema. Criadas: `C24-10/20`, `C25-10/20`, `C26-10/20`, `C27-10/20`, `E22-10/20`, `E23-10/20` (identificação adicional/contranota);
+- `I07-10/20/30` (DPI);
+- UB16a-20/30, UB16b-10, UB16c-10 (redução de BC);
+- UB56a-10/20 (art. 408);
+- UB118a-20/30/40 (perdas);
+- UB122a-10;
+- `VC01-60`, `VC02-60/70`, `VC04-10/30/32/40`;
+- `VD01-10/20`, `VD03-05/10/20/30` (antecipação por item);
+- `5E17-90`.
 
-Altera `VB01-05`, `VC01-30`, `W60-05/10` e `3BA02-20/30`, relacionadas à totalização e às referências. Verifique as condições e exceções de cada regra.
+Alterações nas RVs de tipo de nota, CFOP, CST/`cClassTrib`, `gRed`, monofasia, crédito presumido, referências e antecipação (lista completa p. 7).
 
-A **`UB12-10` permanece com implementação futura em produção**. Implantação técnica não equivale a obrigatoriedade fiscal.
+Removidas `UB16-10` e `11BC01-10` conforme cronograma.
+
+Eventos retirados desta NT para documentação específica;
+- não significa extinção.
+
+**Etapa 3 — regras complementares e totalização**
+
+- Etapa complementar: novas RVs `BC01-10` (veda grupo de antecipação antigo no cabeçalho), I17c-10 (bem móvel usado), `UB12-05` (`IBSCBS` indevido em NF-e ajuste), `UB18-20` e `UB37-20` (alíquotas IBS nas compras governamentais), `UB116-40`, UB118a-10, `UB122-20/30/40`, UB122a-20, `VC01-70`, `VC02-02/03/72`, `VC04-20/50/60`, `3VC02-10/20`, `5E17-100`.
+
+Alteradas `VB01-05`, `VC01-30`, `W60-05/10` (totalização e referências), `3BA02-20/30`.
+
+Verificar exceções e condições por regra.
+
+`UB12-10` continua com implementação futura para produção conforme detalhamento da própria NT;
+- prazos de implantação técnica não equivalem à obrigatoriedade fiscal.
 
 ### Documentos e links
 
@@ -190,9 +207,9 @@ A **`UB12-10` permanece com implementação futura em produção**. Implantaçã
 
 ### Principais alterações e orientações
 
-Atualiza o cronograma de produção das regras `I08-180`, `BA02-35` e `VC02-40`, relacionadas a vendas presenciais e não presenciais com **DANFE Simplificado Tipo 2**.
+A versão 1.11 trata de operações presenciais e não presenciais com **DANFE Simplificado Tipo 2**.
 
-A produção dessas regras passou de 05/10/2026 para **14/12/2026**. Revise a geração do XML e os testes dos cenários abrangidos.
+A implantação em produção das regras `I08-180`, `BA02-35` e `VC02-40`, antes prevista para 05/10/2026, foi prorrogada para **14/12/2026**. Revise a geração do XML e os testes dessas validações.
 
 ### Documentos e links
 
@@ -217,11 +234,11 @@ A produção dessas regras passou de 05/10/2026 para **14/12/2026**. Revise a ge
 
 ### Principais alterações e orientações
 
-A versão 1.01 altera exclusivamente o cronograma geral de produção para **14/12/2026**.
+A v1.01 altera exclusivamente o cronograma geral de produção para **14/12/2026**. Mantém `tpRegimeIBSCBS`, `cAtivSN` por item, `gTribSN` e `gIBSCBS`, conforme o regime.
 
-Mantém `tpRegimeIBSCBS`, `cAtivSN` por item e os grupos `gTribSN` e `gIBSCBS`, conforme o regime. O evento de tributação do Simples Nacional, gerado pela Administração Tributária, permanece com implementação futura.
+O evento de tributação do Simples Nacional, gerado pela Administração Tributária, permanece com implementação futura.
 
-A disponibilização técnica não equivale à obrigatoriedade fiscal de 01/03/2027 para os casos do Simples abrangidos pelo Ato Conjunto RFB/CGIBS nº 7/2026.
+A implantação técnica é distinta da obrigatoriedade fiscal de **01/03/2027** nos casos do Simples abrangidos pelo Ato Conjunto RFB/CGIBS nº 7/2026.
 
 ### Documentos e links
 
@@ -247,9 +264,9 @@ A disponibilização técnica não equivale à obrigatoriedade fiscal de 01/03/2
 
 ### Principais alterações e orientações
 
-A revisão altera somente o prazo geral de produção, de 16/11 para **14/12/2026**. Mantém o grupo `YC`, os eventos e as regras de vinculação da transação financeira.
+Altera exclusivamente a produção de 16/11 para **14/12/2026**, mantendo homologação até 26/10/2026.
 
-Os campos de Split Payment têm caráter preparatório, sem exigência de uso ou preenchimento em produção em 2026. A ativação efetiva é prevista a partir de 2027; consulte as condições na publicação oficial.
+São mantidos o grupo `YC`, os eventos e as regras de vinculação da transação financeira. Os campos de Split Payment são preparatórios, sem exigência de uso ou preenchimento em produção em 2026; a ativação efetiva está prevista a partir de 2027.
 
 ### Documentos e links
 
@@ -277,19 +294,17 @@ Os campos de Split Payment têm caráter preparatório, sem exigência de uso ou
 
 ### Principais alterações e orientações
 
-A versão 1.02 altera somente o cronograma. Permanece a formação dos valores descrita na versão 1.01:
+A v1.02 altera somente o cronograma. Mantém as orientações da v1.01:
 
-- `vProdLiq`: valor sem tributos.
-- `vProd`: sem IBS, CBS e IS.
-- `vItem`: composição fiscal prevista pela NT; **em 2025/2026, não somar IBS/CBS/IS e os valores monofásicos indicados nas exceções da NT**.
-- `vNFTot`: soma dos valores `vItem`.
+- `vProdLiq` sem tributos e `vProd` sem IBS/CBS/IS.
+- `vItem` conforme a composição fiscal; em 2025/2026, não somar IBS/CBS/IS e os valores monofásicos indicados pela NT.
+- `vNFTot` corresponde à soma de `vItem`.
 
-Essa revisão não introduz nova fórmula nem implica correção da Rejeição 1022.
+A revisão não introduz nova fórmula nem implica correção da Rejeição 1022.
 
-**Cronogramas específicos**
+A `NB01-30` (**Rejeição 1281**) exige o grupo de ICMS previsto nas hipóteses de pagamento antecipado definidas pela NT, com cronograma próprio em 2027.
 
-- `NB01-30`, associada à **Rejeição 1281**, exige o grupo de ICMS previsto nas hipóteses de pagamento antecipado definidas na NT; mantém as datas próprias de 2027.
-- `VB01-10` verifica a composição geral de `vItem`; `VB01-20` trata da venda direta de veículos novos (`tpOp=2`). Ambas se relacionam à **Rejeição 1105** e permanecem com implementação futura. Prepare o cálculo sem pressupor que essas rejeições já estejam ativas.
+As regras `VB01-10` (composição geral de `vItem`) e `VB01-20` (venda direta de veículos novos, `tpOp=2`), relacionadas à **Rejeição 1105**, permanecem com implementação futura. Prepare o cálculo sem pressupor validação ativa.
 
 ### Documentos e links
 
@@ -315,13 +330,13 @@ Essa revisão não introduz nova fórmula nem implica correção da Rejeição 1
 
 ### Principais alterações e orientações
 
-O novo DANFE modelo 55 preserva o **preço comercial anunciado ou pactuado**, incluindo IBS, CBS e IS incidentes.
+O novo DANFE do modelo 55 preserva o preço comercial anunciado ou pactuado, incluindo IBS/CBS/IS incidentes.
 
-Durante a transição, **VLR UNIT** e **VLR TOTAL** podem divergir de `vUnCom` e `vProd`. Frete, seguro, desconto e outras despesas comerciais também podem apresentar diferenças. O total deve conciliar com `vNFTot`, quando informado, **sem alterar o XML autorizado**.
+- **VLR UNIT** e **VLR TOTAL** podem divergir transitoriamente de `vUnCom` e `vProd`.
+- Frete, seguro, desconto e outras despesas comerciais também podem apresentar diferenças.
+- O total deve conciliar com `vNFTot`, quando informado, sem alterar o XML autorizado.
 
-Inclui um bloco de IBS/CBS/IS. O QR Code nos formatos retrato e paisagem depende de NT futura.
-
-O prazo de produção é **até janeiro de 2027, sem dia definido**.
+Inclui bloco de IBS/CBS/IS. O QR Code nos formatos retrato e paisagem depende de NT futura. O prazo de produção é **até janeiro de 2027, sem dia definido**.
 
 ### Documentos e links
 
@@ -346,11 +361,11 @@ O prazo de produção é **até janeiro de 2027, sem dia definido**.
 
 ### Principais alterações e orientações
 
-Organiza eventos da RTC em duas etapas. O pacote oficial de schemas **010i v1.02**, publicado em **07/12/2026**, acompanha esta NT e a NT 2025.002 v1.60, preservando as datas específicas de ativação.
+Organiza os eventos em duas etapas. O pacote de schemas **010i v1.02**, publicado em **07/12/2026**, acompanha esta NT e a NT 2025.002 v1.60, mantendo os prazos específicos de ativação.
 
 **Etapa 1**
 
-- `211122`: crédito de CBS nas devoluções de vendas anteriores a janeiro de 2027.
+- `211122`: crédito de CBS de devoluções de vendas anteriores a janeiro de 2027.
 - `211134`: aceite de crédito por nota de débito.
 - `412150`: apresentação para desembaraço em área incentivada.
 - `412154`: conclusão do desembaraço.
@@ -359,7 +374,7 @@ Organiza eventos da RTC em duas etapas. O pacote oficial de schemas **010i v1.02
 
 Cria dez eventos: `112124` e `112160` (pagamento antecipado), `211114`, `211118`, `211144`, `211154`, `211158`, `211170`, `211180` e `211190`.
 
-Altera campos e validações de `110001`, `112110`, `112130`, `112150`, `211110`, `211124`, `211128`, `211130`, `211140`, `211150` e `212120`. Revisa descrições de `112120`, `112140`, `211140`, `211150`, `212110`, `412120` e `412130`.
+Altera campos e validações em `110001`, `112110`, `112130`, `112150`, `211110`, `211124`, `211128`, `211130`, `211140`, `211150` e `212120`; revisa descrições em `112120`, `112140`, `211140`, `211150`, `212110`, `412120` e `412130`.
 
 ### Documentos e links
 
@@ -384,11 +399,11 @@ Altera campos e validações de `110001`, `112110`, `112130`, `112150`, `211110`
 
 ### Principais alterações e orientações
 
-Orienta a apresentação do preço anunciado com IBS, CBS e IS incidentes. Valores comerciais intermediários podem divergir transitoriamente do XML.
+O preço anunciado considera IBS/CBS/IS incidentes. Valores comerciais intermediários podem divergir transitoriamente do XML.
 
-O **Valor a Pagar** deve corresponder ao valor efetivamente cobrado e a `vNFTot`, quando informado. Depois desse valor e das formas de pagamento, apresentar o bloco **TRIBUTOS MERAMENTE INFORMATIVOS**, com os totais do XML; a exibição por item é facultativa.
+O **Valor a Pagar** deve corresponder ao efetivamente cobrado e a `vNFTot`, quando informado. Após esse valor e as formas de pagamento, apresenta o bloco **TRIBUTOS MERAMENTE INFORMATIVOS**, com os totais do XML; a exibição por item é facultativa.
 
-Mantém as versões **2 e 3 do QR Code**. O cronograma de 2018 citado na seção 1 é histórico; não representa um novo prazo específico da versão 6.1.
+São mantidas as versões 2 e 3 do QR Code. O cronograma de 2018 do §1 é histórico e não define novo prazo específico para a v6.1.
 
 ### Documentos e links
 
@@ -414,15 +429,13 @@ Mantém as versões **2 e 3 do QR Code**. O cronograma de 2018 citado na seção
 
 ### Principais alterações e orientações
 
-Atualiza a produção geral para **14/12/2026**, altera a validação de alíquotas em compras governamentais e estende o evento de não fornecimento a **BP-e, BP-e TM e BP-e TA**.
+Revisa a validação de alíquotas em compras governamentais e estende o evento de não fornecimento aos modais BP-e, BP-e TM e BP-e TA.
 
-O pacote de schemas foi atualizado, incluindo a correção anterior que retirou multa e juros do BP-e TM.
+O pacote de schemas foi atualizado, incluindo a correção anterior que retirou multa e juros do BP-e TM. Mantém `vBP` sem IBS/CBS e `vTotDFe` com a soma de IBS/CBS a partir de 2027.
 
-Mantém `vBP` sem IBS/CBS e a soma desses tributos em `vTotDFe` a partir de 2027.
+A homologação geral até 26/10/2026 é o prazo anterior; observe a implantação das mudanças específicas.
 
-A homologação da tabela é o prazo geral anterior, até 26/10/2026.
-
-A SVRS confirmou atualização em homologação em 04/12/2026; preserve os cronogramas próprios e a abrangência dessa autorizadora.
+A SVRS confirmou homologação atualizada em **04/12/2026**. A confirmação não abrange outras autorizadoras nem antecipa regras com cronograma próprio.
 
 ### Documentos e links
 
@@ -450,13 +463,13 @@ A SVRS confirmou atualização em homologação em 04/12/2026; preserve os crono
 
 ### Principais alterações e orientações
 
-A versão 1.01 revisa o cronograma, sem anunciar novas regras de cálculo. Os campos do Simples e as regras de validação têm produção em **14/12/2026**, com homologação em datas distintas.
+A v1.01 revisa o cronograma, sem anunciar novas regras de cálculo. Os campos do Simples e as regras de validação têm produção em **14/12/2026**, com datas distintas de homologação.
 
-A etapa de campos abrange `tpRegimeIBSCBS`, `gTribSN`, `gIBSCBS` e os totalizadores aplicáveis ao documento. O pacote de schemas v1.01 foi publicado em 02/12/2026.
+A etapa de campos inclui `tpRegimeIBSCBS`, `gTribSN`, `gIBSCBS` e os totalizadores aplicáveis ao documento. O pacote de schemas v1.01 foi publicado em 02/12/2026.
 
 O evento de tributação do Simples Nacional e seu cancelamento, quando previstos para o documento, permanecem com implementação futura.
 
-A SVRS confirmou atualização em homologação em 04/12/2026; preserve os cronogramas próprios e a abrangência dessa autorizadora.
+A SVRS confirmou homologação atualizada em **04/12/2026**. A confirmação não abrange outras autorizadoras nem antecipa regras com cronograma próprio.
 
 ### Documentos e links
 
@@ -482,11 +495,11 @@ A SVRS confirmou atualização em homologação em 04/12/2026; preserve os crono
 
 ### Principais alterações e orientações
 
-Cria os eventos **110130 — Confirmação do embarque** e **110131 — Cancelamento da confirmação**, para **BP-e e BP-e TA**. Não abrange BP-e TM.
+Cria os eventos **110130 — Confirmação** e **110131 — Cancelamento**, aplicáveis a **BP-e e BP-e TA**, sem abranger BP-e TM.
 
-Se a tributação do embarque for a mesma da venda, dispensa repetir `gIBSCBS`. Quando houver mudança de alíquota entre venda e embarque, informar o grupo com os valores recalculados.
+Se a tributação no embarque for a mesma da venda, dispensa repetir `gIBSCBS`. Havendo mudança de alíquota entre venda e embarque, o grupo deve conter os valores recalculados.
 
-O cronograma informa apenas os meses: homologação em **02/2027** e produção em **03/2027**, sem dia definido.
+A homologação está prevista para **fevereiro de 2027** e a produção para **março de 2027**, sem dia definido.
 
 ### Documentos e links
 
@@ -513,18 +526,15 @@ O cronograma informa apenas os meses: homologação em **02/2027** e produção 
 
 ### Principais alterações e orientações
 
-Traz as seguintes revisões:
+Revisa a validação das alíquotas em compras governamentais e do valor a receber; altera o evento de apropriação de crédito presumido do tomador de TAC e cria o evento de estorno.
 
-- Validação de alíquotas em compras governamentais e regra do valor a receber.
-- Evento de apropriação de crédito presumido do tomador de TAC e criação do evento de estorno.
-- Eliminação do CT-e Globalizado.
-- Data de referência de pagamento para o modal dutoviário.
+Também elimina o CT-e Globalizado e altera a data de referência de pagamento para o modal dutoviário. Novos EPEC serão bloqueados na implantação, mas CT-e com EPEC anterior continuam recepcionados para conciliação.
 
-Novos EPEC serão bloqueados na implantação; CT-e com EPEC anterior continuam sendo recepcionados para conciliação. Os schemas v1.02 foram publicados em 02/12/2026.
+Os schemas v1.02 foram publicados em 02/12/2026. O prazo original de homologação até 26/10 não confirma isoladamente a implantação de todas as mudanças da v1.02.
 
-A homologação geral até 26/10/2026 é o prazo original. A obrigatoriedade de ICMS previsto em pagamento antecipado (**RV 1053**) mantém cronograma específico de 2027.
+A obrigatoriedade de ICMS previsto em pagamento antecipado (**RV 1053**) tem etapa própria em 2027, distinta do cronograma geral.
 
-A SVRS confirmou atualização em homologação em 04/12/2026; preserve os cronogramas próprios e a abrangência dessa autorizadora.
+A SVRS confirmou homologação atualizada em **04/12/2026**. A confirmação não abrange outras autorizadoras nem antecipa regras com cronograma próprio.
 
 ### Documentos e links
 
@@ -552,17 +562,17 @@ A SVRS confirmou atualização em homologação em 04/12/2026; preserve os crono
 
 ### Principais alterações e orientações
 
-A versão 1.01 revisa o cronograma, sem anunciar novas regras de cálculo. Os campos do Simples e as regras de validação têm produção em **14/12/2026**, com homologação em datas distintas.
+A v1.01 revisa o cronograma, sem anunciar novas regras de cálculo. Os campos do Simples e as regras de validação têm produção em **14/12/2026**, com datas distintas de homologação.
 
-A etapa de campos abrange `tpRegimeIBSCBS`, `gTribSN`, `gIBSCBS` e os totalizadores aplicáveis ao documento. O pacote de schemas v1.01 foi publicado em 02/12/2026.
+A etapa de campos inclui `tpRegimeIBSCBS`, `gTribSN`, `gIBSCBS` e os totalizadores aplicáveis ao documento. O pacote de schemas v1.01 foi publicado em 02/12/2026.
 
 O evento de tributação do Simples Nacional e seu cancelamento, quando previstos para o documento, permanecem com implementação futura.
 
-A SVRS confirmou atualização em homologação em 04/12/2026; preserve os cronogramas próprios e a abrangência dessa autorizadora.
+A SVRS confirmou homologação atualizada em **04/12/2026**. A confirmação não abrange outras autorizadoras nem antecipa regras com cronograma próprio.
 
 ### Documentos e links
 
-- [NT 2026.005 v1.01 — Simples Nacional](https://dfe-portal.svrs.rs.gov.br/Cte/Documentos)
+- [Portal oficial — documentos técnicos](https://dfe-portal.svrs.rs.gov.br/Cte/Documentos)
 - [Ato Técnico Conjunto nº 13/2026](https://cgibs.gov.br/upload/arquivos/202612/01174325-ato-tecnico-conjunto-13-2026-dfes-nfse-dere.pdf)
 - [SVRS — atualização de homologação e cronograma de produção](https://dfe-portal.svrs.rs.gov.br/DFE/Avisos/3023)
 
@@ -586,14 +596,11 @@ A SVRS confirmou atualização em homologação em 04/12/2026; preserve os crono
 
 ### Principais alterações e orientações
 
-Publicada em 02/12/2026, a versão 1.40 altera exclusivamente a **RV C02-30**, associada à **Rejeição 812**.
+A v1.40, publicada em 02/12/2026, altera exclusivamente a **RV C02-30 (Rejeição 812)**.
 
-A verificação de contribuinte do ICMS não se aplica quando as duas condições são atendidas:
+A verificação de contribuinte do ICMS não se aplica quando o emitente é **MEI**, com `regTrib=2` na LCC-RFB, e o destinatário consumidor final está identificado por **CPF (`E03`) ou `idOutros` (`E03a`)**.
 
-- O emitente está enquadrado como **MEI**, com `regTrib=2` na LCC-RFB.
-- O destinatário é consumidor final identificado por **CPF (`E03`) ou `idOutros` (`E03a`)**.
-
-Os demais contribuintes do ICMS permanecem sujeitos ao bloqueio. O cronograma da regra prevê homologação em **06/01/2027** e produção em **27/01/2027**.
+Os demais contribuintes do ICMS continuam sujeitos ao bloqueio. Homologação em **06/01/2027** e produção em **27/01/2027**.
 
 ### Documentos e links
 
@@ -622,21 +629,17 @@ Os demais contribuintes do ICMS permanecem sujeitos ao bloqueio. O cronograma da
 
 ### Principais alterações e orientações
 
-Aprova versões da documentação técnica de NF-e/NFC-e, CT-e/CT-e OS, BP-e, NFCom, NF3e, NFAg, NFGas, NFS-e e DeRE.
+Aprova versões de NF-e/NFC-e, CT-e/OS, BP-e, NFCom, NF3e, NFAg e NFGas, com produção geral em **14/12/2026**, ressalvados os cronogramas específicos das NTs. Consulte as fichas por documento e etapa.
 
-Para as NTs de NF-e/NFC-e, CT-e/OS, BP-e, NFCom, NF3e, NFAg e NFGas abrangidas pelo ato, estabelece produção em **14/12/2026**, ressalvadas as datas específicas previstas nas próprias notas.
-
-A NFS-e NT 009 v1.02 e seu Anexo VI v1.04.02, assim como a documentação DeRE v1.4.0, mantêm cronogramas próprios. Consulte as fichas por documento e etapa. O ato não deve ser interpretado como uma data única de obrigatoriedade fiscal.
+A NFS-e NT009 v1.02 e seu Anexo VI v1.04.02 e a **DeRE v1.4.0** têm cronogramas próprios. As datas de implantação técnica não definem, por si, obrigatoriedade fiscal.
 
 **DeRE — atualização de 04/12/2026**
 
-O CGIBS publicou o pacote XSD de **produção Beta** e o quadro de versões por ambiente.
+O CGIBS publicou o pacote XSD de produção Beta e o quadro de versões por ambiente:
 
-- `D-1011` (PGCC): versão **1.0.4**. Revisar a Tabela 11 antes da entrega de novembro, em **15/12/2026**: 15 códigos numéricos foram reaproveitados com novo significado e podem alterar a apuração sem gerar rejeição.
-- `D-1106`: versão **1.0.0** para novembro e dezembro; versão **1.0.1** a partir de janeiro, com entrega em **15/02/2027**.
-- `D-1121` e `D-1122`: somente na documentação técnica, sem presumir disponibilidade nos ambientes.
-
-Esses marcos de entrega e disponibilidade da DeRE são distintos da data geral de implantação das NTs.
+- `D-1011` PGCC v1.0.4: revisar a Tabela 11 antes da entrega de novembro, em **15/12/2026**. Quinze códigos numéricos reaproveitados com novo significado podem alterar a apuração sem rejeição.
+- `D-1106` v1.0.0 para novembro e dezembro; v1.0.1 a partir de janeiro, com entrega em **15/02/2027**.
+- `D-1121` e `D-1122` permanecem somente na documentação.
 
 ### Documentos e links
 
@@ -668,19 +671,13 @@ Esses marcos de entrega e disponibilidade da DeRE são distintos da data geral d
 
 **Etapa 3.5**
 
-- `S-1000`: campo `indSiafi`.
-- `S-1010`: opções `23`, `24`, `27` e `28` em `codIncCP`.
-- `S-2500`: ajustes de FGTS e `tpRegTrab=3`.
-- `S-2501`: validações de IRRF/RRA.
-- `S-5001`: `tpValor` e `tpVrPerRef=33`, com revisões de validação.
-- `S-5011`: campo `vrSalPat`.
-- Tabelas 03 e 18: salário e licença-paternidade.
+Abrange `indSiafi` no S-1000; `codIncCP` 23/24/27/28 no S-1010; ajustes de FGTS e `tpRegTrab=3` no S-2500; validações de IRRF/RRA no S-2501; `tpValor` e `tpVrPerRef=33` e validações no S-5001; `vrSalPat` no S-5011; e tabelas 03 e 18 relacionadas a salário e licença-paternidade.
 
 **Etapa 3.6**
 
-Cria o grupo `observacoes` no `S-8200` para condições especiais de trabalho. A seção 3.6 informa produção em **18/01/2027** e não indica data de homologação.
+Cria o grupo `observacoes` no S-8200 para condições especiais de trabalho. A seção 3.6 não informa data de homologação.
 
-As datas representam a previsão da NT; não confirmam, por si só, a implantação no ambiente.
+As datas são previsões de implantação, sem confirmação de disponibilidade do ambiente.
 
 ### Documentos e links
 
@@ -689,7 +686,7 @@ As datas representam a previsão da NT; não confirmam, por si só, a implantaç
 </details>
 
 <details id="nt-esocial-s-1-3-08-2026">
-<summary><strong>NT eSocial S-1.3 nº 08/2026 — Jornadas e bases de contribuição</strong></summary>
+<summary><strong>NT eSocial S-1.3 nº 08/2026 — Bases de contribuição</strong></summary>
 
 **Documento fiscal na planilha:** eSocial.  
 **Abrangência:** Todas as UFs.  
@@ -700,24 +697,21 @@ As datas representam a previsão da NT; não confirmam, por si só, a implantaç
 
 | Etapa | Homologação | Produção |
 |---|---|---|
-| Etapa 3.2 — S-2200/S-2206 | Em 26/11/2026 | Em 01/12/2026 |
 | Etapa 3.3 — S-5001 | Em 07/12/2026 | Em 14/12/2026 |
 
 ### Principais alterações e orientações
 
-**Etapa 3.2**
+A etapa 3.3 altera o S-5001:
 
-Altera `horContratual` em `S-2200` e `S-2206`. Amplia o tamanho, a validação e as opções `13` a `19` de `tpJornada`, conforme a EC 141/2026. A seção 3.1 informa que o código `16` da Tabela 19 já teve sua descrição ajustada nos ambientes.
+- `ind13` inclui `codIncCP` 24/28.
+- `valor` e `vrPerRef` incluem `codIncCP` 23/24 para `tpValor` e `tpVrPerRef=19`.
+- Há alteração também em `detInfoPerRef/ind13`.
 
-**Etapa 3.3**
-
-No `S-5001`, `ind13` passa a considerar `codIncCP=24/28`. As validações de `valor` e `vrPerRef` incluem `codIncCP=23/24` para `tpValor` e `tpVrPerRef=19`. Também altera `detInfoPerRef/ind13`.
-
-O cronograma distingue os XSD previstos para produção em **01/12** e **14/12/2026**.
+O XSD tem produção prevista para **14/12/2026**.
 
 ### Documentos e links
 
-- [NT eSocial S-1.3 nº 08/2026 — Jornadas e bases de contribuição](https://www.gov.br/esocial/pt-br/documentacao-tecnica/manuais/nota-tecnica-s-1-3-08-2026.pdf)
+- [NT eSocial S-1.3 nº 08/2026 — Bases de contribuição](https://www.gov.br/esocial/pt-br/documentacao-tecnica/manuais/nota-tecnica-s-1-3-08-2026.pdf)
 
 </details>
 
@@ -740,13 +734,13 @@ O cronograma distingue os XSD previstos para produção em **01/12** e **14/12/2
 
 ### Principais alterações e orientações
 
-Altera a validação de alíquotas em compras governamentais e a regra da data de emissão em operações de pagamento antecipado. O pacote de schemas foi atualizado em 02/12/2026.
+Revisa as alíquotas de compras governamentais e a regra da data de emissão em operações de pagamento antecipado. O novo pacote de schemas foi publicado em 02/12/2026.
 
-Mantém os valores líquidos, `vProd` sem IBS/CBS e a soma desses tributos no total do DF-e a partir de 2027.
+Mantém `vProd` sem IBS/CBS e o total do DF-e com a soma dos tributos a partir de 2027.
 
-A **RV 1053**, de obrigatoriedade do ICMS previsto em pagamento antecipado, possui cronograma específico de 2027. A descontinuação da NF3e Normal com Ajuste para o Paraná é tratada em [ficha própria](#nt-nf3e-2026-004-v1-02-pr).
+A **RV 1053**, de ICMS previsto em antecipação de pagamento, tem cronograma próprio em 2027. A descontinuação da NF3e Normal com Ajuste no Paraná está em [ficha específica](#nt-nf3e-2026-004-v1-02-pr).
 
-A SVRS confirmou atualização em homologação em 04/12/2026; preserve os cronogramas próprios e a abrangência dessa autorizadora.
+A SVRS confirmou homologação atualizada em **04/12/2026**. A confirmação não abrange outras autorizadoras nem antecipa regras com cronograma próprio.
 
 ### Documentos e links
 
@@ -774,11 +768,11 @@ A SVRS confirmou atualização em homologação em 04/12/2026; preserve os crono
 
 ### Principais alterações e orientações
 
-O cronograma aplica-se **exclusivamente às distribuidoras contribuintes do Paraná**, nas autorizações pela SEFAZ PR.
+Aplica-se exclusivamente às **distribuidoras contribuintes do Paraná**.
 
-A primeira fase bloqueia logicamente `finNF3e=3` (Normal com Ajustes), com a **Rejeição 370 — NF3e Normal com Ajustes descontinuada. Utilizar finalidade Normal (1) ou Substituição (2)**.
+Bloqueia logicamente `finNF3e=3` (Normal com Ajustes), com **Rejeição 370**. Deve ser utilizada a finalidade **1 — Normal** ou **2 — Substituição**.
 
-O XSD permanece na versão **1.00** nessa fase. A retirada física das tags está prevista para etapa futura, sem data definida. A homologação do bloqueio está em 07/12/2026 e a produção em 04/01/2027.
+O XSD mantém a versão **1.00** nesta fase. A retirada física das tags está prevista para etapa futura, sem data definida.
 
 ### Documentos e links
 
@@ -805,19 +799,14 @@ O XSD permanece na versão **1.00** nessa fase. A retirada física das tags est�
 
 ### Principais alterações e orientações
 
-Ajusta o leiaute e as regras de validação da NF-e ABI, incluindo:
+Ajusta o leiaute e as regras de validação da NF-e ABI (modelo 77), incluindo tipo de documento **2 — Transição**, correção do grupo `NFref`, bloqueio de emitente pelo Fisco, QR Code e DANFE-ABI.
 
-- Tipo de documento **2 — Transição**.
-- Correção do grupo `NFref`.
-- Bloqueio de emitente pelo Fisco.
-- QR Code e DANFE-ABI.
-
-As datas indicam o cronograma técnico dos ambientes e não devem ser confundidas com a obrigatoriedade fiscal.
+A homologação inicial está prevista para 30/11/2026 e a produção para **14/12/2026**, mantida pelo aviso de 13/11/2026. O cronograma técnico é distinto da obrigatoriedade fiscal.
 
 ### Documentos e links
 
 - [NT 2026.001 v1.00 — NF-e ABI, modelo 77](https://www.nfe.fazenda.gov.br/pOrtal/exibirArquivo.aspx?conteudo=vDwdfHkjfNc%3D)
-- [Comunicado oficial — cronograma NF-e ABI](https://www.cte.fazenda.gov.br/portal/informe.aspx?informe=185)
+- [Comunicado — cronograma NF-e ABI](https://www.cte.fazenda.gov.br/portal/informe.aspx?informe=185)
 
 </details>
 
@@ -839,17 +828,17 @@ As datas indicam o cronograma técnico dos ambientes e não devem ser confundida
 
 ### Principais alterações e orientações
 
-Altera a validação das alíquotas em compras governamentais e a regra da data de emissão em operações de pagamento antecipado, com novo pacote de schemas.
+Revisa as alíquotas em compras governamentais e a regra da data de emissão em operações de pagamento antecipado, com novo pacote de schemas publicado em 02/12/2026.
 
-Mantém a estrutura de valores líquidos, `vProd` sem IBS/CBS e a soma desses tributos no total do DF-e a partir de 2027. As alterações alcançam notas **agregadas e agregadoras**.
+Mantém `vProd` sem IBS/CBS e o total do DF-e somando os tributos a partir de 2027. Aplica-se a notas **agregadas e agregadoras**.
 
-A tabela remete ao documento oficial para a data específica de homologação; o aviso posterior confirma a atualização do ambiente da SVRS, sem estabelecer outra data original para essa etapa.
+Consulte no documento oficial a data específica de homologação das alterações da v1.02.
 
-A SVRS confirmou atualização em homologação em 04/12/2026; preserve os cronogramas próprios e a abrangência dessa autorizadora.
+A SVRS confirmou homologação atualizada em **04/12/2026**. A confirmação não abrange outras autorizadoras nem antecipa regras com cronograma próprio.
 
 ### Documentos e links
 
-- [NT 2026.004 v1.02 — Valores da NFAg](https://dfe-portal.svrs.rs.gov.br/Nfag/Documentos)
+- [Portal oficial — documentos técnicos](https://dfe-portal.svrs.rs.gov.br/Nfag/Documentos)
 - [Ato Técnico Conjunto nº 13/2026](https://cgibs.gov.br/upload/arquivos/202612/01174325-ato-tecnico-conjunto-13-2026-dfes-nfse-dere.pdf)
 - [SVRS — atualização de homologação e cronograma de produção](https://dfe-portal.svrs.rs.gov.br/DFE/Avisos/3023)
 
@@ -874,11 +863,11 @@ A SVRS confirmou atualização em homologação em 04/12/2026; preserve os crono
 
 ### Principais alterações e orientações
 
-Postergou para janeiro de 2027 a validação da **Rejeição 261 — CNPJ de terceiro deve ser informado para cClass de Cobrança de terceiros [nItem: NNN]**.
+Posterga para janeiro de 2027 a validação da **Rejeição 261 — CNPJ de terceiro deve ser informado para cClass de Cobrança de terceiros [nItem: NNN]**.
 
-Quando o item usar `cClass` de cobrança de terceiros iniciado por `110`, deverá informar o CNPJ correspondente em `CNPJCobrTerc`.
+Quando um item utilizar `cClass` de cobrança de terceiros iniciado por `110`, deve informar o CNPJ do terceiro em `CNPJCobrTerc`.
 
-As demais regras de validação mantêm produção em **31/08/2026**; a postergação da Rejeição 261 não altera esse marco.
+As demais regras da NT mantêm produção em **31/08/2026**; a postergação desta rejeição não muda esse prazo.
 
 ### Documentos e links
 
@@ -903,15 +892,13 @@ As demais regras de validação mantêm produção em **31/08/2026**; a posterga
 
 ### Principais alterações e orientações
 
-Revisa as alíquotas em compras governamentais e a regra de data de emissão nas operações de pagamento antecipado. O pacote de schemas foi atualizado em 02/12/2026.
+Revisa as alíquotas em compras governamentais e a regra da data de emissão em pagamento antecipado. O pacote de schemas foi atualizado em 02/12/2026.
 
-Mantém os valores líquidos, `vProd` sem IBS/CBS e a soma desses tributos no total do DF-e a partir de 2027.
+Mantém `vProd` sem IBS/CBS e o total do DF-e somando os tributos a partir de 2027. A **RV 1053**, de ICMS previsto no pagamento antecipado, possui cronograma próprio em 2027; não se confunde com a mudança de data de emissão da v1.02.
 
-A **RV 1053**, de obrigatoriedade do ICMS previsto em pagamento antecipado, mantém as datas próprias de 2027. Essa regra é distinta da alteração de data de emissão introduzida na v1.02.
+A validação do município do terminal principal permanece com implementação futura, conforme o MOC.
 
-A regra de validação do município do terminal principal permanece com implementação futura, conforme o MOC.
-
-A SVRS confirmou atualização em homologação em 04/12/2026; preserve os cronogramas próprios e a abrangência dessa autorizadora.
+A SVRS confirmou homologação atualizada em **04/12/2026**. A confirmação não abrange outras autorizadoras nem antecipa regras com cronograma próprio.
 
 ### Documentos e links
 
@@ -941,13 +928,13 @@ A SVRS confirmou atualização em homologação em 04/12/2026; preserve os crono
 
 ### Principais alterações e orientações
 
-A versão 1.01 revisa o cronograma, sem anunciar novas regras de cálculo. Os campos do Simples e as regras de validação têm produção em **14/12/2026**, com homologação em datas distintas.
+A v1.01 revisa o cronograma, sem anunciar novas regras de cálculo. Os campos do Simples e as regras de validação têm produção em **14/12/2026**, com datas distintas de homologação.
 
-A etapa de campos abrange `tpRegimeIBSCBS`, `gTribSN`, `gIBSCBS` e os totalizadores aplicáveis ao documento. O pacote de schemas v1.01 foi publicado em 02/12/2026.
+A etapa de campos inclui `tpRegimeIBSCBS`, `gTribSN`, `gIBSCBS` e os totalizadores aplicáveis ao documento. O pacote de schemas v1.01 foi publicado em 02/12/2026.
 
 O evento de tributação do Simples Nacional e seu cancelamento, quando previstos para o documento, permanecem com implementação futura.
 
-A SVRS confirmou atualização em homologação em 04/12/2026; preserve os cronogramas próprios e a abrangência dessa autorizadora.
+A SVRS confirmou homologação atualizada em **04/12/2026**. A confirmação não abrange outras autorizadoras nem antecipa regras com cronograma próprio.
 
 ### Documentos e links
 
@@ -976,13 +963,13 @@ A SVRS confirmou atualização em homologação em 04/12/2026; preserve os crono
 
 ### Principais alterações e orientações
 
-Revisa as alíquotas em compras governamentais e a regra de data de emissão em operações de pagamento antecipado, com novo pacote de schemas em 02/12/2026.
+Revisa as alíquotas em compras governamentais e a regra da data de emissão em pagamento antecipado, com novo pacote de schemas em 02/12/2026.
 
-Mantém os valores líquidos, `vProd` sem IBS/CBS e a soma desses tributos no total do DF-e a partir de 2027. A fórmula de `vProd` deixa de multiplicar `FatorPTZ` e `FatorPCS`; revise o cálculo e os testes.
+Mantém `vProd` sem IBS/CBS e o total do DF-e com os tributos a partir de 2027. A fórmula de `vProd` deixa de multiplicar `FatorPTZ` e `FatorPCS`; revise o cálculo e os testes.
 
-A **RV 1053**, de ICMS previsto na antecipação de pagamento, mantém cronograma específico de 2027. A revisão da data de emissão e de `vProd` não antecipa essa exigência.
+A **RV 1053**, de ICMS previsto em antecipação de pagamento, tem cronograma próprio em 2027. A revisão da data de emissão e de `vProd` não antecipa essa exigência.
 
-A SVRS confirmou atualização em homologação em 04/12/2026; preserve os cronogramas próprios e a abrangência dessa autorizadora.
+A SVRS confirmou homologação atualizada em **04/12/2026**. A confirmação não abrange outras autorizadoras nem antecipa regras com cronograma próprio.
 
 ### Documentos e links
 
@@ -1000,27 +987,34 @@ A SVRS confirmou atualização em homologação em 04/12/2026; preserve os crono
 
 **Documento fiscal na planilha:** NFSe.  
 **Abrangência:** Todas as UFs.  
-**Análise pela Unimake:** 05/12/2026; 03/12/2026.
+**Análise pela Unimake:** 09/12/2026; 03/12/2026.
 
 ### Prazos
 
 | Etapa | Homologação | Produção |
 |---|---|---|
-| Release 1 | Em 20/10/2026 | Em 07/12/2026 |
-| Release 2 — cronograma geral | Em 24/11/2026 | Em 07/12/2026 |
-| Release 3 — demais evoluções previstas | Em 07/12/2026 | Em 07/12/2026 |
+| Release 1 | Em 20/10/2026 | Em 08/12/2026 |
+| Release 2 — cronograma geral | Em 24/11/2026 | Em 08/12/2026 |
+| Release 3 — demais evoluções | Em 07/12/2026 | Em 08/12/2026 |
 | Release 4 — previsto | Em 24/12/2026 | Em 24/12/2026 |
 | Release 2 — procurações e alternância de perfis | Em 24/11/2026 | Em 31/10/2026 |
-| Release 3 — tabela cIndOp (testes antecipados) | Em 27/11/2026 | Em 07/12/2026 |
+| Release 3 — tabela cIndOp (testes antecipados) | Em 27/11/2026 | Em 08/12/2026 |
 | Calculadora — antecipação da alíquota de CBS para testes | Em 27/11/2026 | Sem prazo informado |
+| Emissor Web — fatos geradores 99.02–99.05 | Sem prazo informado | Até 11/12/2026 |
 
 ### Principais alterações e orientações
 
-A **NT 009 v1.02** e o **Anexo VI v1.04.02** organizam as evoluções em quatro releases. As datas indicam disponibilização técnica, não obrigatoriedade fiscal. Para os prazos legais de emissão, consulte o comunicado do Ato Conjunto RFB/CGIBS nº 7/2026.
+A **NT 009 v1.02** e o **Anexo VI v1.04.02** organizam as evoluções em quatro releases. O acompanhamento atualizado em 09/12/2026 registra os **releases 1, 2 e 3 implantados em produção em 08/12/2026, por volta das 20h**, substituindo a previsão anterior de 07/12.
+
+As datas de disponibilização técnica não definem obrigatoriedade fiscal. Para os prazos legais de emissão, consulte o Ato Conjunto RFB/CGIBS nº 7/2026.
 
 **Release 1**
 
-Reposiciona `CST` e `cClassTrib` (item 2.16), amplia os fatos geradores da API para 99.02 a 99.04 (NT 007 e itens 2.6/2.7) e cria `vAjusteBC`, unificando `vDedRed` e `gReeRepRes` (2.3). A previsão de produção de 01/12 foi substituída por **07/12/2026**. Notas de finalidade de ajuste e eventos específicos da RTC dependem de cronograma próprio.
+- Reposiciona `CST` e `cClassTrib`, com adequação das regras (2.16).
+- Amplia os fatos geradores da API para 99.02 a 99.04 (NT 007 e itens 2.6/2.7 da NT 009).
+- Cria `vAjusteBC`, unificando `vDedRed` e `gReeRepRes` (2.3).
+
+Notas de finalidade de ajuste e eventos específicos da RTC têm cronograma próprio.
 
 **Release 2**
 
@@ -1028,40 +1022,45 @@ Contempla os itens 2.9 a 2.14:
 
 - `verCalcIBSCBS`, regras de endereço e incidência do ISS no subitem 17.05.
 - Reorganização do destinatário na DPS, `comExt`, `vAjusteBCIBSCBSComExt` e identificação municipal de eventos.
-- Nota do tomador/intermediário para importação, consultas a serviços municipais e primeiro NSU por data e parametrização da retenção de ISSQN.
+- Nota do tomador/intermediário para importação.
+- Consultas a serviços municipais e ao primeiro NSU por data.
+- Parametrização da retenção de ISSQN.
 
-Procurações e alternância de perfis têm produção em **31/10/2026**, como exceção ao cronograma geral do release.
+Procurações e alternância de perfis já estão em produção desde **31/10/2026**, como exceção ao cronograma geral do release.
 
-**Release 3 e revisões dos itens 2.17 a 2.20**
+**Release 3 e itens 2.17 a 2.20**
 
-Prevê operações condominiais (2.15), emissão web para fatos 99.02 a 99.05 e DANFSe especial, dependente da nova NT 008.
+Inclui operações condominiais (2.15) e evoluções de emissão para os fatos 99.02 a 99.05. O **Emissor Web específico desses fatos geradores está previsto até 11/12/2026**; esse marco é separado da implantação geral dos releases. O DANFSe especial depende da nova NT 008.
 
-A versão 1.02 detalha:
+A v1.02 detalha:
 
-- **Chave da NFS-e:** mantém 50 posições e o dígito verificador; o `Id`, com prefixo `NFS`, tem 53 posições. As nove posições aleatórias passam a conter a série da DPS com cinco posições e um código aleatório alfanumérico com quatro.
+- **Chave da NFS-e:** mantém 50 posições e o dígito verificador. O `Id`, com prefixo `NFS`, tem 53 posições. As nove posições aleatórias passam a conter a série da DPS com cinco posições e um código aleatório alfanumérico com quatro.
 - **`emitRepres`:** grupo opcional gerado pela SEFIN para representante legal, CNPJ de mesma raiz ou procurador.
 - **Desconto de condomínio:** ordem de `gDesconto` com `tpDesconto`, `xTpDesconto` e `vDesconto`.
-- **`tpOper`:** ajuste em serviços continuados; exclui a cessão onerosa/arrendamento imobiliário do art. 254, III, preservando a intermediação e administração do inciso IV.
+- **`tpOper`:** ajuste em serviços continuados; exclui cessão onerosa e arrendamento imobiliário do art. 254, III, preservando intermediação e administração do inciso IV.
 
-Confira os XSD específicos do release 3 antes de implementar. A publicação da NT e do anexo não confirma, por si só, implantação no ambiente.
+Os schemas v1.02 e os anexos I/II foram publicados em **08/12/2026**. Avalie a compatibilidade das mudanças de chave e confira os arquivos próprios de produção e homologação.
 
-**Endpoints e transição**
+**APIs e convivência entre versões**
 
-O comunicado de 04/12 mantém os releases 1–3 previstos em produção para **07/12/2026**, com o release 3 também em produção restrita nessa data. Prevê novos endpoints de emissão da SEFIN e de compartilhamento do ADN para o leiaute/schema **1.02**, com divulgação dos endereços em 07/12.
+A versão **1.02** utiliza novos endpoints exclusivos. A documentação Swagger está disponível em:
 
-Durante a transição, os endpoints **1.01** continuam com o leiaute/schema da **NT 004**. A adequação ao padrão 1.02 é recomendada até **01/01/2027**, mas não há data anunciada para desativar os endpoints anteriores. Confirme a publicação e a disponibilidade efetiva antes de alterar a integração; não reutilize um endereço antigo como se fosse o endpoint novo.
+- [SEFIN — documentação da API v2](https://sefin.nfse.gov.br/v2/docs/index).
+- [ADN — documentação da API v2](https://adn.nfse.gov.br/v2/docs/index.html).
+
+Esses endereços abrem a documentação das APIs; consulte nela os caminhos de cada operação.
+
+A versão **1.01 permanece em paralelo** até futura NT de descontinuação. Não há data de encerramento informada no acompanhamento atual.
 
 **Antecipações para testes**
 
-A tabela `cIndOp` do **Anexo VII-IndOp_IBSCBS v1.03.00** foi disponibilizada em produção restrita em **27/11/2026**, com vigência dos códigos a partir de **01/11/2026 nesse ambiente**. As demais evoluções do release 3 mantêm previsão de 07/12/2026.
+A tabela `cIndOp` do **Anexo VII-IndOp_IBSCBS v1.03.00** foi disponibilizada em produção restrita em **27/11/2026**, com vigência dos códigos a partir de **01/11/2026 nesse ambiente**. Sua produção acompanha o release 3, implantado em 08/12/2026.
 
-A atualização da Calculadora de Tributos também antecipou para testes a alíquota da CBS prevista para 01/01/2027, com vigência de testes em 01/11/2026. Isso não altera a vigência legal nem confirma implantação em produção. Registre **competência, ambiente e `verCalcIBSCBS`** ao comparar resultados.
-
-A previsão de produção da tabela `cIndOp` segue o release 3; o aviso de antecipação da alíquota não informa sua data de implantação em produção.
+A Calculadora de Tributos também antecipou para testes a alíquota da CBS prevista para 01/01/2027, com vigência de testes em 01/11/2026. Isso não altera a vigência legal nem informa data própria de implantação em produção. Registre **competência, ambiente e `verCalcIBSCBS`** ao comparar resultados.
 
 **Release 4**
 
-Adequações ao Simples Nacional (2.4) nos emissores nacionais, DANFSe, leiaute e regras de validação.
+Mantido para **24/12/2026**, contempla adequações ao Simples Nacional (2.4) nos emissores nacionais, leiaute, regras de validação e DANFSe.
 
 ### Documentos e links
 
@@ -1071,7 +1070,11 @@ Adequações ao Simples Nacional (2.4) nos emissores nacionais, DANFSe, leiaute 
 - [Comunicado — obrigatoriedade da NFS-e](https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-ato-conjunto-rfb-cgibs-no-7-2026-atualiza-o-cronograma-de-obrigatoriedade-de-emissao-da-nfs-e-para-ibs-e-cbs)
 - [Anexo VI — leiautes e regras de negócio v1.04.02](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexovi-leiautesrn_rtc_ibscbs-v1-04-02-nt009.xlsx)
 - [Cronograma oficial dos releases da NT 009](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009)
-- [Comunicado — releases 1, 2 e 3 e transição de endpoints](https://www.gov.br/nfse/pt-br/noticias/releases-1-2-e-3-da-nota-tecnica-009-entram-em-producao-em-07-de-dezembro)
+- [SEFIN — documentação Swagger da API v2](https://sefin.nfse.gov.br/v2/docs/index)
+- [ADN — documentação Swagger da API v2](https://adn.nfse.gov.br/v2/docs/index.html)
+- [NFS-e — documentação de produção, schemas e anexos](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual)
+- [NFS-e — documentação de homologação](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/producao-restrita/documentacao-tecnica-rtc-producao-restrita)
+- [Comunicado — releases 1, 2 e 3 em produção](https://www.gov.br/nfse/pt-br/noticias/releases-1-2-e-3-em-producao)
 - [NFS-e — atualizações e implantações](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/atualizacoes-e-implantacoes)
 
 </details>
