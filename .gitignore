@@ -449,5 +449,6 @@ FodyWeavers.xsd
 **/Erro NFSe/
 
 # Diretórios temporários de validação e revisão
+/.review/
 /.tmp-validacao-*/
 /.tmp-revisao-*/
