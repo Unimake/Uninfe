@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T14:35:25.918Z",
+  "generatedAt": "2026-12-09T22:51:21.586Z",
   "documents": [
     {
       "id": "introducao-o-que-e-uninfe-md",
@@ -153,7 +153,7 @@
     },
     {
       "id": "servicos-aacbs-baixar-arquivo-retorno-md",
-      "title": "Baixar o arquivo de débitos ou créditos da CBS",
+      "title": "Baixar o arquivo de retorno da AACBS",
       "path": "servicos/aacbs/baixar-arquivo-retorno.md",
       "category": "servicos/aacbs"
     },
@@ -179,6 +179,18 @@
       "id": "servicos-aacbs-consultar-situacao-solicitacao-md",
       "title": "Consultar situação da solicitação AACBS",
       "path": "servicos/aacbs/consultar-situacao-solicitacao.md",
+      "category": "servicos/aacbs"
+    },
+    {
+      "id": "servicos-aacbs-gerar-darf-adquirente-md",
+      "title": "Gerar DARF do adquirente (RAD)",
+      "path": "servicos/aacbs/gerar-darf-adquirente.md",
+      "category": "servicos/aacbs"
+    },
+    {
+      "id": "servicos-aacbs-gerar-darf-contribuinte-md",
+      "title": "Gerar DARF do contribuinte (PCONT)",
+      "path": "servicos/aacbs/gerar-darf-contribuinte.md",
       "category": "servicos/aacbs"
     },
     {

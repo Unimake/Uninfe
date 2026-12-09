@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gerarDarfAdquirente xmlns="http://www.unimake.com.br/dfe/aacbs" versao="1.00">
+  <cnpj>00000001</cnpj>
+  <chaveDFE>
+    <item>00000000000000000000000000000000000000000001</item>
+    <item>CHAVE-SINTETICA-RAD-000000000000000000000002</item>
+  </chaveDFE>
+  <opcaoPagamento>PAGAMENTO_PARCIAL</opcaoPagamento>
+  <valorDarfParcial>
+    <item>0</item>
+    <item>9999999999999999.99</item>
+  </valorDarfParcial>
+</gerarDarfAdquirente>

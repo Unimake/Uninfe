@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<retBaixarArquivoRetorno xmlns="http://www.unimake.com.br/dfe/aacbs" versao="1.00">
+  <retArquivoDarfAdquirente versao="1.00">
+    <tiqueteSolicitacao>TÍQUETE-SINTÉTICO-RAD-01</tiqueteSolicitacao>
+    <cdRetorno>DARF_GERADO</cdRetorno>
+    <darf>
+      <chavePIX>PIX-SINTETICO-RAD</chavePIX>
+      <codigoBarras>00000000000000000001</codigoBarras>
+      <linkDarfPDF>https://example.com/a%2Fb/rad.pdf?teste=a%2Bb&amp;v=2</linkDarfPDF>
+    </darf>
+    <informacoesPagamento>
+      <dataMaximaPagamento>2028-03-15</dataMaximaPagamento>
+      <valorDarfPrincipal>123.45</valorDarfPrincipal>
+      <valorDarfTotal>123.45</valorDarfTotal>
+    </informacoesPagamento>
+  </retArquivoDarfAdquirente>
+</retBaixarArquivoRetorno>

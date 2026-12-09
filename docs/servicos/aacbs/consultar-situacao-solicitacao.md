@@ -1,6 +1,6 @@
 # Consultar situação da solicitação AACBS
 
-Use esta operação para acompanhar uma solicitação de débitos ou créditos após receber o tíquete na abertura. Mantenha o mesmo contexto de empresa, credencial e ambiente definido no [guia de integração AACBS](consulta-debitos-creditos.md).
+Use esta operação para acompanhar uma solicitação de débitos, créditos, DARF do adquirente (RAD) ou DARF do contribuinte (PCONT) após receber o tíquete na abertura. Mantenha o mesmo contexto de empresa, credencial e ambiente definido no [guia de integração AACBS](consulta-debitos-creditos.md).
 
 ## Arquivos da operação
 
@@ -45,6 +45,22 @@ O exemplo de solicitação concluída corresponde ao arquivo `creditos-0002-ret-
 | `EXPIRADA` | Registre a expiração e trate `codigoErro` e `mensagemErro`. |
 
 Ao consultar novamente uma solicitação em andamento, gere outro identificador de arquivo e mantenha o mesmo tíquete. O ERP controla o momento de cada consulta.
+
+Em `ERRO` ou `EXPIRADA`, a Receita também pode devolver `dadosInvalidos`. Cada `item` traz `campo`, `valor` e o atributo `tipo` com valor `texto` ou `numero`. Preserve o texto de `valor` como recebido, inclusive a grafia de números. O grupo pode vir vazio quando a origem devolve um conjunto vazio.
+
+```xml
+<retConsultarSituacaoSolicitacao xmlns="http://www.unimake.com.br/dfe/aacbs" versao="1.00">
+  <situacao>ERRO</situacao>
+  <codigoErro>DADOS_PAGAMENTO_RAD_INVALIDOS</codigoErro>
+  <mensagemErro>Dados de pagamento inválidos no exemplo sintético.</mensagemErro>
+  <dadosInvalidos>
+    <item tipo="numero">
+      <campo>valorDarfParcial[0]</campo>
+      <valor>0.00</valor>
+    </item>
+  </dadosInvalidos>
+</retConsultarSituacaoSolicitacao>
+```
 
 ## Falhas de integração
 
