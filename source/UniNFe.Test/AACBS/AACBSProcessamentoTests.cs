@@ -22,6 +22,16 @@ namespace UniNFe.Test.AACBS
             yield return new object[] { "creditos-0003", "consultar-link-download", Servicos.AACBSConsultarLinkDownload, "erp-ped-sit.xml-historico" };
             yield return new object[] { "debitos-0004", "baixar-arquivo", Servicos.AACBSBaixarArquivoRetorno, "pedido-ret" };
             yield return new object[] { "creditos-0004", "baixar-arquivo", Servicos.AACBSBaixarArquivoRetorno, "erp-ret-ped-1-env" };
+            yield return new object[] { "rad-0001", "gerar-darf-adquirente", Servicos.AACBSGerarDarfAdquirente, "erp-ped-rad-ret" };
+            yield return new object[] { "rad-parcial-0001", "gerar-darf-adquirente", Servicos.AACBSGerarDarfAdquirente, "erp-rad-parcial-env" };
+            yield return new object[] { "pcont-0001", "gerar-darf-contribuinte", Servicos.AACBSGerarDarfContribuinte, "erp-env-pcont-ret" };
+            yield return new object[] { "pcont-parcial-0001", "gerar-darf-contribuinte", Servicos.AACBSGerarDarfContribuinte, "erp-pcont-parcial-ped" };
+            foreach (var familia in new[] { "rad", "pcont" })
+            {
+                yield return new object[] { familia + "-0002", "consultar-situacao-solicitacao", Servicos.AACBSConsultarSituacaoSolicitacao, "erp-" + familia + "-situacao-ret" };
+                yield return new object[] { familia + "-0003", "consultar-link-download", Servicos.AACBSConsultarLinkDownload, "erp-" + familia + "-link-env" };
+                yield return new object[] { familia + "-0004", "baixar-arquivo", Servicos.AACBSBaixarArquivoRetorno, "erp-" + familia + "-download-ret" };
+            }
         }
 
         [Theory]
@@ -55,6 +65,7 @@ namespace UniNFe.Test.AACBS
                 Assert.Equal(retorno, File.ReadAllText(arquivo));
                 Assert.False(File.Exists(contexto.ArquivoEnvio));
                 Assert.Empty(Directory.GetFiles(contexto.PastaTemporaria, "*.pdf", SearchOption.AllDirectories));
+                Assert.Empty(Directory.GetFiles(contexto.Empresa.PastaXmlEnviado, "*", SearchOption.AllDirectories));
             }
         }
 
@@ -77,6 +88,9 @@ namespace UniNFe.Test.AACBS
                 Assert.Equal(identificador + "-ret-ped-aacbs-" + operacao + ".err", Path.GetFileName(arquivo));
                 var erro = File.ReadAllText(arquivo);
                 Assert.Contains("AACBS", erro);
+                Assert.Equal(servico == Servicos.AACBSConsultarDebitos || servico == Servicos.AACBSConsultarCreditos ||
+                    servico == Servicos.AACBSGerarDarfAdquirente || servico == Servicos.AACBSGerarDarfContribuinte,
+                    erro.Contains("ResultadoIndeterminado|true"));
                 Assert.DoesNotContain(segredoFalha, erro);
                 Assert.DoesNotContain(ClientSecret, erro);
                 Assert.DoesNotContain(ClientID, erro);

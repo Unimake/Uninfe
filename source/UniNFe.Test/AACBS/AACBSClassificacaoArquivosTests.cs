@@ -34,10 +34,52 @@ namespace UniNFe.Test.AACBS
         [InlineData("erp-ped-aacbs-consultar_creditos-ped-sta.xml")]
         [InlineData("erp-ped-aacbs-consultar.creditos-alt-con.txt")]
         [InlineData("erp-ped-aacbs--BoletoRegistrar.xml")]
+        [InlineData("erp-ped-aacbs-gerar-darf-adquirente-ped-sta.xml")]
+        [InlineData("erp-ped-aacbs-gerar-darf-contribuinte-alt-con.txt")]
         public void MarcadorNoIdentificadorPreservaSufixoDeOutroServico(string nome)
         {
             Assert.False(AACBSArquivos.IdentificarNome(nome));
             Assert.Equal(Servicos.Nulo, AACBSArquivos.IdentificarServico(nome));
+        }
+
+        [Fact]
+        public void MarcadorNaPastaNaoClassificaPedidoLegadoComoDarf()
+        {
+            using (var contexto = new Contexto("erp-ped-sta.xml", "<consStatServ xmlns=\"http://www.portalfiscal.inf.br/nfe\" versao=\"4.00\" />"))
+            {
+                var pasta = Directory.CreateDirectory(Path.Combine(contexto.PastaTemporaria, "erp-ped-aacbs-gerar-darf-adquirente"));
+                var arquivo = Path.Combine(pasta.FullName, Path.GetFileName(contexto.ArquivoEnvio));
+                File.Move(contexto.ArquivoEnvio, arquivo);
+
+                Assert.True(Processar.TentarClassificarAACBS(0, arquivo, out var ehAACBS));
+                Assert.False(ehAACBS);
+                Assert.Empty(contexto.Chamadas);
+            }
+        }
+
+        [Theory]
+        [InlineData("rad", "gerar-darf-adquirente")]
+        [InlineData("pcont", "gerar-darf-contribuinte")]
+        public void RaizDistingueReciboDePedidoComIdentificadorTerminadoEmRet(string familia, string operacao)
+        {
+            var sufixo = "-ped-aacbs-" + operacao + ".xml";
+            var pedido = File.ReadAllText(AACBSModelosTests.Caminho(familia + "-0001" + sufixo));
+            var recibo = File.ReadAllText(AACBSModelosTests.Caminho(familia + "-0001-ret" + sufixo, true));
+            using (var contexto = new Contexto("erp-ret" + sufixo, pedido))
+            {
+                Assert.True(AACBSArquivos.TentarIdentificarRetornoXml(contexto.ArquivoEnvio, out var pedidoEhRetorno));
+                Assert.False(pedidoEhRetorno);
+                File.WriteAllText(contexto.ArquivoEnvio, recibo);
+                Assert.True(AACBSArquivos.TentarIdentificarRetornoXml(contexto.ArquivoEnvio, out var reciboEhRetorno));
+                Assert.True(reciboEhRetorno);
+
+                var nomeDePedido = Path.Combine(contexto.PastaTemporaria, "erp" + sufixo);
+                File.Move(contexto.ArquivoEnvio, nomeDePedido);
+                ProcessarArquivo(nomeDePedido);
+
+                Assert.Empty(contexto.Chamadas);
+                Assert.Contains("Categoria|Arquivo", File.ReadAllText(Assert.Single(Directory.GetFiles(contexto.PastaRetorno, "*.err"))));
+            }
         }
 
         [Theory]

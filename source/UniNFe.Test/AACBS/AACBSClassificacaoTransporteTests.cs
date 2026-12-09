@@ -12,12 +12,18 @@ namespace UniNFe.Test.AACBS
     public sealed class AACBSClassificacaoTransporteTests : AACBSTestFixture
     {
         [Theory]
-        [InlineData(true, "Autenticação")]
-        [InlineData(false, "Transporte")]
-        public void ClassificaFalhaSemPrefixoPelaUltimaEtapaDoTransporte(bool falhouNaAutenticacao, string categoria)
+        [InlineData("debitos", "consultar-debitos", true, "Autenticação")]
+        [InlineData("debitos", "consultar-debitos", false, "Transporte")]
+        [InlineData("rad", "gerar-darf-adquirente", true, "Autenticação")]
+        [InlineData("rad", "gerar-darf-adquirente", false, "Transporte")]
+        [InlineData("pcont", "gerar-darf-contribuinte", true, "Autenticação")]
+        [InlineData("pcont", "gerar-darf-contribuinte", false, "Transporte")]
+        public void ClassificaFalhaSemPrefixoPelaUltimaEtapaDoTransporte(string familia, string operacao, bool falhouNaAutenticacao, string categoria)
         {
             const string dadoProtegido = "DADO-SENSIVEL-SINTETICO";
-            using (var contexto = new Contexto("id-ped-aacbs-consultar-debitos.xml", Abertura()))
+            var sufixo = "-ped-aacbs-" + operacao + ".xml";
+            var pedido = File.ReadAllText(AACBSModelosTests.Caminho(familia + "-0001" + sufixo));
+            using (var contexto = new Contexto("id" + sufixo, pedido))
             {
                 contexto.Responder = () =>
                 {
@@ -78,14 +84,17 @@ namespace UniNFe.Test.AACBS
         }
 
         [Theory]
-        [InlineData(HttpStatusCode.BadRequest, "invalid_client", "invalid_client")]
-        [InlineData(HttpStatusCode.Unauthorized, "DADO-SENSIVEL-SINTETICO", null)]
+        [InlineData("creditos", "consultar-creditos", HttpStatusCode.BadRequest, "invalid_client", "invalid_client")]
+        [InlineData("creditos", "consultar-creditos", HttpStatusCode.Unauthorized, "DADO-SENSIVEL-SINTETICO", null)]
+        [InlineData("rad", "gerar-darf-adquirente", HttpStatusCode.BadRequest, "invalid_client", "invalid_client")]
+        [InlineData("pcont", "gerar-darf-contribuinte", HttpStatusCode.Unauthorized, "DADO-SENSIVEL-SINTETICO", null)]
         public void FalhaOAuthTipadaPublicaDiagnosticoSeguroEPreservaOErroNaReapresentacao(
-            HttpStatusCode status, string codigoRecebido, string codigoEsperado)
+            string familia, string operacao, HttpStatusCode status, string codigoRecebido, string codigoEsperado)
         {
-            const string nomeEnvio = "id-ped-aacbs-consultar-creditos.xml";
-            const string nomeRetorno = "id-ret-ped-aacbs-consultar-creditos.err";
-            var pedido = Xml("consultarCreditos", "<cnpj>00000001</cnpj>");
+            var sufixo = "-ped-aacbs-" + operacao;
+            var nomeEnvio = "id" + sufixo + ".xml";
+            var nomeRetorno = "id-ret" + sufixo + ".err";
+            var pedido = File.ReadAllText(AACBSModelosTests.Caminho(familia + "-0001" + sufixo + ".xml"));
             var construtor = typeof(AACBSAutenticacaoException).GetConstructor(
                 BindingFlags.Instance | BindingFlags.NonPublic, null, new[] { typeof(string), typeof(HttpStatusCode) }, null);
             Assert.NotNull(construtor);

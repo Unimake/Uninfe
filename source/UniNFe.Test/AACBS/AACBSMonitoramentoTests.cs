@@ -54,9 +54,14 @@ namespace UniNFe.Test.AACBS
             }
         }
 
-        [Fact]
-        public void InicializacaoSinalizaAberturaInterrompidaSemReenviar()
+        [Theory]
+        [InlineData("debitos", Servicos.AACBSConsultarDebitos)]
+        [InlineData("rad", Servicos.AACBSGerarDarfAdquirente)]
+        [InlineData("pcont", Servicos.AACBSGerarDarfContribuinte)]
+        public void InicializacaoSinalizaAberturaInterrompidaSemReenviar(string ciclo, Servicos servico)
         {
+            var extensao = AACBSArquivos.Extensao(servico);
+            var modelo = LerModeloAbertura(ciclo, extensao);
             using (var contexto = new ContextoMonitor(TipoAplicativo.NFCom))
             {
                 var chamadasDll = 0;
@@ -66,15 +71,15 @@ namespace UniNFe.Test.AACBS
                     return RetornoSituacao;
                 };
 
-                var interrompido = contexto.CriarArquivo("interrompido" + SufixoDebitos, PedidoDebitos, Path.Combine("Envio", "Temp"));
-                var comResposta = contexto.CriarArquivo("com-resposta" + SufixoDebitos, PedidoDebitos, Path.Combine("Envio", "Temp"));
-                var semRegistro = contexto.CriarArquivo("sem-registro" + SufixoDebitos, PedidoDebitos, Path.Combine("Envio", "Temp"));
-                var respostaGuardada = contexto.CriarArquivo("resposta-guardada" + SufixoDebitos, PedidoDebitos, Path.Combine("Envio", "Temp"));
-                var respostaEntregue = contexto.CriarArquivo("resposta-entregue" + SufixoDebitos, PedidoDebitos, Path.Combine("Envio", "Temp"));
-                var falhaGuardada = contexto.CriarArquivo("falha-guardada" + SufixoDebitos, PedidoDebitos, Path.Combine("Envio", "Temp"));
-                var situacaoOrfa = contexto.CriarArquivo("situacao-orfa" + SufixoSituacao, PedidoSituacao, Path.Combine("Envio", "Temp"));
-                var resposta = AACBSTestFixture.Xml("retConsultarDebitos",
-                    "<tiqueteSolicitacao>debito-teste-0001</tiqueteSolicitacao><tEASegundos>50</tEASegundos>");
+                var temp = Path.Combine("Envio", "Temp");
+                var interrompido = contexto.CriarArquivo("interrompido" + extensao.EnvioXML, modelo.Pedido, temp);
+                var comResposta = contexto.CriarArquivo("com-resposta" + extensao.EnvioXML, modelo.Pedido, temp);
+                var semRegistro = contexto.CriarArquivo("sem-registro" + extensao.EnvioXML, modelo.Pedido, temp);
+                var respostaGuardada = contexto.CriarArquivo("resposta-guardada" + extensao.EnvioXML, modelo.Pedido, temp);
+                var respostaEntregue = contexto.CriarArquivo("resposta-entregue" + extensao.EnvioXML, modelo.Pedido, temp);
+                var falhaGuardada = contexto.CriarArquivo("falha-guardada" + extensao.EnvioXML, modelo.Pedido, temp);
+                var situacaoOrfa = contexto.CriarArquivo("situacao-orfa" + SufixoSituacao, PedidoSituacao, temp);
+                var resposta = modelo.Retorno;
                 const string falha = "Versão UniNFe|teste\r\nErrorCode|0000000000\r\nMessage|Falha local simulada.\r\nCategoria|Arquivo";
                 contexto.RegistrarTentativa(interrompido, AACBSTentativa.EmCurso);
                 contexto.RegistrarTentativa(comResposta, AACBSTentativa.EmCurso, resposta);
@@ -86,15 +91,29 @@ namespace UniNFe.Test.AACBS
 
                 var pedidos = new[] { interrompido, comResposta, semRegistro, respostaGuardada, respostaEntregue, falhaGuardada, situacaoOrfa };
                 Assert.True(SpinWait.SpinUntil(() => pedidos.All(arquivo => !File.Exists(arquivo)), TempoLimite));
-                var erro = Path.Combine(contexto.PastaRetorno, "interrompido-ret-ped-aacbs-consultar-debitos.err");
+                var erro = Path.Combine(contexto.PastaRetorno, "interrompido" + extensao.RetornoERR);
                 Assert.True(AguardarArquivo(erro, TempoLimite));
                 Assert.Contains("ResultadoIndeterminado|true", File.ReadAllText(erro));
-                var retornoRecuperado = Path.Combine(contexto.PastaRetorno, "com-resposta-ret-ped-aacbs-consultar-debitos.xml");
+                var retornoRecuperado = Path.Combine(contexto.PastaRetorno, "com-resposta" + extensao.RetornoXML);
                 Assert.Equal(resposta, File.ReadAllText(retornoRecuperado));
-                Assert.Equal(resposta, File.ReadAllText(Path.Combine(contexto.PastaRetorno, "resposta-guardada-ret-ped-aacbs-consultar-debitos.xml")));
-                Assert.False(File.Exists(Path.Combine(contexto.PastaRetorno, "resposta-entregue-ret-ped-aacbs-consultar-debitos.xml")));
-                Assert.Equal(falha, File.ReadAllText(Path.Combine(contexto.PastaRetorno, "falha-guardada-ret-ped-aacbs-consultar-debitos.err")));
-                Assert.True(File.Exists(Path.Combine(contexto.PastaRetorno, "sem-registro-ret-ped-aacbs-consultar-debitos.err")));
+                Assert.Equal(resposta, File.ReadAllText(Path.Combine(contexto.PastaRetorno, "resposta-guardada" + extensao.RetornoXML)));
+                Assert.False(File.Exists(Path.Combine(contexto.PastaRetorno, "resposta-entregue" + extensao.RetornoXML)));
+                Assert.Equal(falha, File.ReadAllText(Path.Combine(contexto.PastaRetorno, "falha-guardada" + extensao.RetornoERR)));
+                var caminhoErroSemRegistro = Path.Combine(contexto.PastaRetorno, "sem-registro" + extensao.RetornoERR);
+                var erroSemRegistro = File.ReadAllText(caminhoErroSemRegistro);
+                Assert.Contains("Categoria|Tentativa", erroSemRegistro);
+                if (servico != Servicos.AACBSConsultarDebitos)
+                {
+                    Assert.Contains("ResultadoIndeterminado|true", erroSemRegistro);
+                    Assert.DoesNotContain("outro identificador", erroSemRegistro);
+                    Assert.DoesNotContain("outro identificador", File.ReadAllText(erro));
+
+                    File.Delete(caminhoErroSemRegistro);
+                    var reapresentado = contexto.CriarArquivo("sem-registro" + extensao.EnvioXML, modelo.Pedido);
+                    Assert.True(AguardarArquivo(caminhoErroSemRegistro, TempoLimite));
+                    Assert.Equal(erroSemRegistro, File.ReadAllText(caminhoErroSemRegistro));
+                    Assert.True(SpinWait.SpinUntil(() => !File.Exists(reapresentado), TempoLimite));
+                }
                 Assert.True(File.Exists(Path.Combine(contexto.PastaRetorno, "situacao-orfa-ret-ped-aacbs-consultar-situacao-solicitacao.err")));
                 Assert.Equal(0, Volatile.Read(ref chamadasDll));
                 Assert.Equal(0, contexto.Provedor.Invocacoes);
@@ -212,11 +231,15 @@ namespace UniNFe.Test.AACBS
         }
 
         [Theory]
-        [InlineData(false, false)]
-        [InlineData(true, false)]
-        [InlineData(false, true)]
-        public void MonitorRecuperaEntregaQuandoPastaRetornoVolta(bool devolverErro, bool compartilhada)
+        [InlineData(null, Servicos.AACBSConsultarSituacaoSolicitacao, false, false)]
+        [InlineData(null, Servicos.AACBSConsultarSituacaoSolicitacao, true, false)]
+        [InlineData(null, Servicos.AACBSConsultarSituacaoSolicitacao, false, true)]
+        [InlineData("rad", Servicos.AACBSGerarDarfAdquirente, false, false)]
+        [InlineData("pcont", Servicos.AACBSGerarDarfContribuinte, true, false)]
+        public void MonitorRecuperaEntregaQuandoPastaRetornoVolta(string cicloDarf, Servicos servico, bool devolverErro, bool compartilhada)
         {
+            var extensao = AACBSArquivos.Extensao(servico);
+            var modelo = cicloDarf == null ? (Pedido: PedidoSituacao, Retorno: RetornoSituacao) : LerModeloAbertura(cicloDarf, extensao);
             using (var concluiuPedido = new ManualResetEventSlim())
             using (var contexto = new ContextoMonitor(TipoAplicativo.NFCom))
             using (var eventos = new ThreadControlEvents())
@@ -227,14 +250,14 @@ namespace UniNFe.Test.AACBS
                     Interlocked.Increment(ref chamadasDll);
                     if (devolverErro)
                     {
-                        throw new AACBSFalha("Transporte", "Falha local simulada.");
+                        throw new TimeoutException("Falha local simulada.");
                     }
-                    return RetornoSituacao;
+                    return modelo.Retorno;
                 };
 
-                var nome = "entrega-pendente" + SufixoSituacao;
+                var nome = "entrega-pendente" + extensao.EnvioXML;
                 var temporario = Path.Combine(contexto.PastaTemporaria, "Envio", "Temp", nome);
-                var retorno = Path.Combine(contexto.PastaRetorno, "entrega-pendente" + SufixoRetornoSituacao);
+                var retorno = Path.Combine(contexto.PastaRetorno, "entrega-pendente" + extensao.RetornoXML);
                 var esperado = devolverErro ? Path.ChangeExtension(retorno, ".err") : retorno;
                 var retornoOutraEmpresa = compartilhada ? contexto.CompartilharPastaEnvio() : null;
                 ThreadItem.ThreadReleasedHandler aoLiberar = item =>
@@ -250,7 +273,7 @@ namespace UniNFe.Test.AACBS
                     Directory.Delete(contexto.PastaRetorno);
                     File.WriteAllText(contexto.PastaRetorno, "Bloqueio temporário da pasta Retorno.");
                     contexto.Iniciar(null);
-                    var entrada = contexto.CriarArquivo(nome, PedidoSituacao);
+                    var entrada = contexto.CriarArquivo(nome, modelo.Pedido);
 
                     Assert.True(concluiuPedido.Wait(TempoLimite));
                     Assert.True(File.Exists(temporario));
@@ -269,11 +292,16 @@ namespace UniNFe.Test.AACBS
                     Assert.True(AguardarArquivo(esperado, TempoLimite));
                     if (devolverErro)
                     {
-                        Assert.Contains("Categoria|Transporte", File.ReadAllText(esperado));
+                        var erro = File.ReadAllText(esperado);
+                        Assert.Contains("Categoria|Transporte", erro);
+                        if (cicloDarf != null)
+                        {
+                            Assert.Contains("ResultadoIndeterminado|true", erro);
+                        }
                     }
                     else
                     {
-                        Assert.Equal(RetornoSituacao, File.ReadAllText(esperado));
+                        Assert.Equal(modelo.Retorno, File.ReadAllText(esperado));
                     }
                     Assert.True(SpinWait.SpinUntil(() => !File.Exists(temporario), TempoLimite));
                     if (compartilhada)
@@ -290,9 +318,14 @@ namespace UniNFe.Test.AACBS
             }
         }
 
-        [Fact]
-        public void ReiniciarMonitorPreservaSemaforoEPedidoAACBSAtivo()
+        [Theory]
+        [InlineData(null, Servicos.AACBSConsultarSituacaoSolicitacao)]
+        [InlineData("rad", Servicos.AACBSGerarDarfAdquirente)]
+        [InlineData("pcont", Servicos.AACBSGerarDarfContribuinte)]
+        public void ReiniciarMonitorPreservaSemaforoEPedidoAACBSAtivo(string cicloDarf, Servicos servico)
         {
+            var extensao = AACBSArquivos.Extensao(servico);
+            var modelo = cicloDarf == null ? (Pedido: PedidoSituacao, Retorno: RetornoSituacao) : LerModeloAbertura(cicloDarf, extensao);
             using (var iniciou = new ManualResetEventSlim())
             using (var liberar = new ManualResetEventSlim())
             using (var contexto = new ContextoMonitor(TipoAplicativo.NFCom))
@@ -304,19 +337,19 @@ namespace UniNFe.Test.AACBS
                     Interlocked.Increment(ref chamadasDll);
                     iniciou.Set();
                     liberar.Wait();
-                    return RetornoSituacao;
+                    return modelo.Retorno;
                 };
 
                 var pool = MonitorDeArquivos._pool;
-                var nome = "ativo" + SufixoSituacao;
+                var nome = "ativo" + extensao.EnvioXML;
                 var arquivoTemp = Path.Combine(contexto.PastaTemporaria, "Envio", "Temp", nome);
-                var erro = Path.Combine(contexto.PastaRetorno, "ativo-ret-ped-aacbs-consultar-situacao-solicitacao.err");
-                var retorno = Path.Combine(contexto.PastaRetorno, "ativo" + SufixoRetornoSituacao);
+                var erro = Path.Combine(contexto.PastaRetorno, "ativo" + extensao.RetornoERR);
+                var retorno = Path.Combine(contexto.PastaRetorno, "ativo" + extensao.RetornoXML);
                 contexto.Iniciar(null);
 
                 try
                 {
-                    contexto.CriarArquivo(nome, PedidoSituacao);
+                    contexto.CriarArquivo(nome, modelo.Pedido);
                     Assert.True(iniciou.Wait(TempoLimite));
                     ThreadService.Stop();
                     new MonitoraPasta();
@@ -329,7 +362,7 @@ namespace UniNFe.Test.AACBS
 
                     liberar.Set();
                     Assert.True(AguardarArquivo(retorno, TempoLimite));
-                    Assert.Equal(RetornoSituacao, File.ReadAllText(retorno));
+                    Assert.Equal(modelo.Retorno, File.ReadAllText(retorno));
                     Assert.Equal(1, Volatile.Read(ref chamadasDll));
                     Assert.False(File.Exists(erro));
                 }
@@ -421,10 +454,14 @@ namespace UniNFe.Test.AACBS
         }
 
         [Theory]
-        [InlineData(TipoAplicativo.Nfe)]
-        [InlineData(TipoAplicativo.NFCom)]
-        public void AACBSAndaEnquantoFiscalA3AguardaESemAlterarOrdemFiscal(TipoAplicativo tipo)
+        [InlineData(TipoAplicativo.Nfe, null, Servicos.AACBSConsultarSituacaoSolicitacao)]
+        [InlineData(TipoAplicativo.NFCom, null, Servicos.AACBSConsultarSituacaoSolicitacao)]
+        [InlineData(TipoAplicativo.Nfe, "rad", Servicos.AACBSGerarDarfAdquirente)]
+        [InlineData(TipoAplicativo.NFCom, "pcont", Servicos.AACBSGerarDarfContribuinte)]
+        public void AACBSAndaEnquantoFiscalA3AguardaESemAlterarOrdemFiscal(TipoAplicativo tipo, string cicloDarf, Servicos servico)
         {
+            var extensao = AACBSArquivos.Extensao(servico);
+            var modelo = cicloDarf == null ? (Pedido: PedidoSituacao, Retorno: RetornoSituacao) : LerModeloAbertura(cicloDarf, extensao);
             using (var primeiroFiscalIniciado = new ManualResetEventSlim())
             using (var liberarFiscal = new ManualResetEventSlim())
             using (var contexto = new ContextoMonitor(tipo))
@@ -439,7 +476,7 @@ namespace UniNFe.Test.AACBS
                 TaskAACBS.ExecutarServico = (_, xml, configuracao) =>
                 {
                     Interlocked.Increment(ref chamadasDll);
-                    return RetornoSituacao;
+                    return modelo.Retorno;
                 };
 
                 contexto.Iniciar(item =>
@@ -470,11 +507,11 @@ namespace UniNFe.Test.AACBS
                     var arquivoTerceiro = contexto.CriarArquivo(terceiro, "<pedidoFiscal />");
                     File.SetCreationTimeUtc(arquivoSegundo, DateTime.UtcNow.AddSeconds(-15));
                     File.SetCreationTimeUtc(arquivoTerceiro, DateTime.UtcNow.AddSeconds(-10));
-                    contexto.CriarArquivo("situacao" + SufixoSituacao, PedidoSituacao);
+                    contexto.CriarArquivo("consulta-aacbs" + extensao.EnvioXML, modelo.Pedido);
 
-                    var retorno = Path.Combine(contexto.PastaRetorno, "situacao" + SufixoRetornoSituacao);
+                    var retorno = Path.Combine(contexto.PastaRetorno, "consulta-aacbs" + extensao.RetornoXML);
                     Assert.True(AguardarArquivo(retorno, TempoLimite));
-                    Assert.Equal(RetornoSituacao, File.ReadAllText(retorno));
+                    Assert.Equal(modelo.Retorno, File.ReadAllText(retorno));
                     Assert.Equal(new[] { primeiro }, despachados.ToArray());
                     Assert.True(File.Exists(arquivoSegundo));
                     Assert.True(File.Exists(arquivoTerceiro));
@@ -493,12 +530,18 @@ namespace UniNFe.Test.AACBS
         }
 
         [Theory]
-        [InlineData("Geral")]
-        [InlineData("Lote")]
-        [InlineData("Contingencia")]
-        [InlineData("Validar")]
-        public void WatcherRejeitaPedidoForaDoEnvioDaEmpresa(string pasta)
+        [InlineData("Geral", null, Servicos.AACBSConsultarSituacaoSolicitacao)]
+        [InlineData("Lote", null, Servicos.AACBSConsultarSituacaoSolicitacao)]
+        [InlineData("Contingencia", null, Servicos.AACBSConsultarSituacaoSolicitacao)]
+        [InlineData("Validar", null, Servicos.AACBSConsultarSituacaoSolicitacao)]
+        [InlineData("Geral", "rad", Servicos.AACBSGerarDarfAdquirente)]
+        [InlineData("Lote", "pcont", Servicos.AACBSGerarDarfContribuinte)]
+        [InlineData("Contingencia", "pcont", Servicos.AACBSGerarDarfContribuinte)]
+        [InlineData("Validar", "rad", Servicos.AACBSGerarDarfAdquirente)]
+        public void WatcherRejeitaPedidoForaDoEnvioDaEmpresa(string pasta, string cicloDarf, Servicos servico)
         {
+            var extensao = AACBSArquivos.Extensao(servico);
+            var pedido = cicloDarf == null ? PedidoSituacao : LerModeloAbertura(cicloDarf, extensao).Pedido;
             using (var contexto = new ContextoMonitor(TipoAplicativo.Nfe))
             {
                 var chamadasDll = 0;
@@ -509,9 +552,9 @@ namespace UniNFe.Test.AACBS
                 };
 
                 contexto.Iniciar(ProcessarArquivo);
-                var entrada = contexto.CriarArquivo("fora-do-envio" + SufixoSituacao, PedidoSituacao, pasta);
+                var entrada = contexto.CriarArquivo("fora-do-envio" + extensao.EnvioXML, pedido, pasta);
                 var pastaRetorno = pasta == "Geral" ? Propriedade.PastaGeralRetorno : contexto.PastaRetorno;
-                var erro = Path.Combine(pastaRetorno, "fora-do-envio-ret-ped-aacbs-consultar-situacao-solicitacao.err");
+                var erro = Path.Combine(pastaRetorno, "fora-do-envio" + extensao.RetornoERR);
 
                 Assert.True(AguardarArquivo(erro, TempoLimite));
                 Assert.Contains("Categoria|Origem", File.ReadAllText(erro));
@@ -600,6 +643,10 @@ namespace UniNFe.Test.AACBS
                 Assert.True(File.Exists(arquivoNaSubpasta));
             }
         }
+
+        private static (string Pedido, string Retorno) LerModeloAbertura(string ciclo, Propriedade.ExtensaoClass extensao) =>
+            (File.ReadAllText(AACBSModelosTests.Caminho(ciclo + "-0001" + extensao.EnvioXML)),
+             File.ReadAllText(AACBSModelosTests.Caminho(ciclo + "-0001" + extensao.RetornoXML, true)));
 
         private static void ProcessarArquivo(ThreadItem item) =>
             new Processar().ProcessaArquivo(item.Empresa, item.FileInfo.FullName);
