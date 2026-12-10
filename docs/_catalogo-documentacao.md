@@ -4,7 +4,52 @@
 
 - [Roteamento de NFS-e Nacional e municipal por XML](servicos/nfse/roteamento-nacional-e-municipal.md) descreve emissão com o mesmo cadastro, consultas e eventos, e a indicação explícita do Ambiente Nacional para leiautes compartilhados. As consultas por NSU e de eventos por chave aceitam pedidos sem namespace ou com o namespace nacional. Evidências em `NFe.Service/NFSe/ResolucaoCentralizadaNFSe.cs`, nas tarefas de NFS-e, nos testes de roteamento, nos modelos Paulistana e Nacional e no catálogo embarcado na versão `20261207.1832.22` de `Unimake.DFe`. Acompanhar o suporte a 1.02 no pacote.
 
-## Notas técnicas vigentes — seleção corrente de 09/12/2026
+## Notas técnicas vigentes — seleção corrente de 10/12/2026
+
+- Fonte autorizada: planilha `1vW6Gu_joO2mvua4rGjnBQ5LccVUVljvEpUtYin30BFs`, aba `Unimake - NTs e Prazos`, gid 0. Metadados atuais: 990 linhas, 33 colunas, três linhas congeladas; modificação em `2026-12-10T18:32:00.069Z`. Leitura integral atual `A1:K990`, cabeçalhos A–K na linha 3.
+- Filtro exclusivo `trim(valor).toUpperCase() === 'SIM'`: **49 registros em 29 fichas**. Reconstrução integral de seleção, resumo, prazos, observações e links; página anterior utilizada somente para formato e identificadores. Preservados os 28 IDs sobreviventes e criado `nt-nfe-nfce-2025-002-v1-61`.
+- Mapeamento de linhas atuais:
+  - 53 → `nt-nfe-nfce-2021-003-v1-50`.
+  - 52 → `nt-nfe-nfce-2023-002-v1-02`.
+  - 62, 63, 64 → `nt-nfe-nfce-2025-002-v1-60`.
+  - 74 → `nt-nfe-nfce-2025-002-v1-61`.
+  - 18 → `nt-nfe-nfce-2026-002-v1-11`.
+  - 27, 61 → `nt-nfe-nfce-2026-005-v1-01`.
+  - 20 → `nt-nfe-nfce-2026-006-v1-02`.
+  - 29, 47, 57 → `nt-nfe-nfce-2026-008-v1-02`.
+  - 66 → `nt-nfe-nfce-2026-010-v1-10`.
+  - 65, 73 → `nt-nfe-nfce-2026-011-v1-00`.
+  - 67 → `it-nfe-nfce-manual-danfe-nfce-qr-code-v6-1`.
+  - 21 → `nt-bpe-2026-004-v1-02`.
+  - 33, 40, 59 → `nt-bpe-2026-005-v1-01`.
+  - 68 → `nt-bpe-2026-006-v1-00`.
+  - 22, 50 → `nt-cte-2026-004-v1-02`.
+  - 32, 39, 58 → `nt-cte-2026-005-v1-01`.
+  - 55 → `nt-dce-2024-001-v1-40`.
+  - 44 → `nt-dfe-ato-tecnico-conjunto-13-2026`.
+  - 69, 70 → `nt-esocial-s-1-3-07-2026-rev-2026-10-20`.
+  - 72 → `nt-esocial-s-1-3-08-2026`.
+  - 26, 51 → `nt-nf3e-2026-004-v1-02`.
+  - 54 → `nt-nf3e-2026-004-v1-02-pr`.
+  - 42 → `nt-nfeabi-2026-001-v1-00`.
+  - 43 → `nt-nfag-2026-004-v1-02`.
+  - 46 → `nt-nfcom-2026-002-v1-01a`.
+  - 24, 48 → `nt-nfcom-2026-004-v1-02`.
+  - 35, 41, 60 → `nt-nfcom-2026-005-v1-01`.
+  - 25, 49 → `nt-nfgas-2026-004-v1-02`.
+  - 15, 16, 17, 45 → `nt-nfse-009-v1-02`.
+- Nova seleção: linha **74**, NT 2025.002 **v1.61**, publicada em 09/12/2026, analisada pela Unimake em 10/12. O [portal SVRS](https://dfe-portal.svrs.rs.gov.br/Nfe/Documentos) confirma a publicação e o assunto de ajustes de RVs. Descritas as regras N11-10, N12-110, UB62-10, remoções UB62a-10/UB63-10, UB120-20, nova UB122-12, W11-10 e W16-10, com rejeições e condições da fonte. UB89b-10/UB99b-10 mantidas como implementação futura.
+- Linha 74 registra **A confirmar em homologação e produção**; o [PDF vinculado](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=YtdheW9Fohk=) não abriu na pesquisa. Não foi possível confirmar o cronograma específico da revisão. Campos públicos **Consultar o cronograma oficial**, com PDF e alternativa acessível do portal SVRS. Não copiar datas da v1.60 nem presumir implementação imediata por se tratar de correção.
+- Linhas **62–64**, NT 2025.002 **v1.60**, permanecem SIM e receberam observação sobre a v1.61. Mantidas em ficha própria, com três etapas e os qualificadores originais, incluindo 14/12/2026, 22/03/2027 e 26/04/2027 em produção. Criados links recíprocos entre as versões. Mantidos schemas 010i v1.02 e etapas futuras YA03-10/UB12-10, sem aplicar as correções da v1.61 à ficha anterior.
+- Nenhuma seleção anterior deixou de ser SIM nesta leitura; linha **71** continua fora da seleção, mantendo excluída a etapa 3.2 da NT eSocial 08/2026, inclusive seu conteúdo e datas.
+- NFS-e: resolvida a limitação de acesso registrada em 09/12. O [comunicado oficial de produção](https://www.gov.br/nfse/pt-br/noticias/releases-1-2-e-3-em-producao), aberto nesta execução, confirma release 3 em produção restrita em 07/12 e releases 1–3 em produção em **08/12/2026, por volta das 20h**, bem como documentação SEFIN/ADN v2 para 1.02 e convivência da 1.01 até NT futura de descontinuação. Dados atuais da planilha preservados, sem inferir disponibilidade por versão do UniNFe.
+- A observação antiga da linha 17 ainda cita a previsão de 07/12 para as demais evoluções; adotado o registro posterior coerente com as colunas e o comunicado oficial. Emissor Web específico 99.02–99.05 continua previsto **até 11/12/2026**, Release 4 em **24/12/2026**, separados dos marcos de procurações/perfis e antecipações de testes.
+- Linha **43**, NFAg: homologação ainda `A confirmar`; o [aviso SVRS](https://dfe-portal.svrs.rs.gov.br/DFE/Avisos/3023), relido, confirma atualização do ambiente em 04/12 e produção geral em 14/12, sem fornecer data original específica da etapa. Campo público **Consultar o cronograma oficial**.
+- Linha **70**, eSocial: fonte registra homologação `A confirmar`, mas a observação e a seção 3.6 do PDF oficial não informam homologação própria; mantido **Sem prazo informado**, com produção em 18/01/2027. Não copiada a data da etapa 3.5.
+- Preservados datas mensais, Em/Até, etapas futuras, cronograma DC-e e alcance PR da descontinuação NF3e. Integrações existentes no índice, README e página de notícias conferidas, sem duplicação.
+- Catálogo atualizado e manifesto/busca regenerados. Validação da cobertura integral das 49 linhas, 29 fichas/IDs únicos, 28 identificadores preservados, âncoras, links locais, cronogramas e busca. Prévia visual não executada. Planilha somente consultada; sem alteração de código, skill, publicação ou commit.
+
+## Histórico — leitura de 09/12/2026 (48 registros e 28 fichas)
 
 - Origem: planilha autorizada `1vW6Gu_joO2mvua4rGjnBQ5LccVUVljvEpUtYin30BFs`, aba `Unimake - NTs e Prazos`, gid 0. Metadados confirmados: 990 linhas, 33 colunas, três linhas congeladas; modificação `2026-12-09T12:21:01.603Z`. Leitura integral atual `A1:K990`, cabeçalhos na linha 3.
 - Filtro exclusivo `trim(valor).toUpperCase() === 'SIM'`: **48 registros em 28 fichas**. Reconstrução integral de seleção, consulta rápida, cronogramas, observações e links a partir da leitura atual. As 28 fichas mantêm seus identificadores.
@@ -215,7 +260,7 @@ Este arquivo e um controle interno da documentacao Markdown do UniNFe. Atualize-
 
 | Titulo | Caminho do arquivo | Assunto/modulo | Publico-alvo | Status | Evidencias analisadas | Pendencias |
 |---|---|---|---|---|---|---|
-| Notas técnicas vigentes e prazos | `docs/referencias/notas-tecnicas-vigentes.md` | Consulta rápida e fichas expansíveis das publicações marcadas SIM na planilha; cronogramas por etapa e UF | Desenvolvedor integrador, suporte | Reconstruído em 09/12/2026 | Planilha autorizada `1vW6Gu_joO2mvua4rGjnBQ5LccVUVljvEpUtYin30BFs`, aba `Unimake - NTs e Prazos`, A1:K990; 48 registros SIM em 28 fichas; MOC PR, aviso SVRS, NFS-e, eSocial e DeRE registrados acima | Confirmar data de homologação NFAg (43); acompanhar coexistência das versões NFS-e, Emissor Web até 11/12, datas mensais e cronogramas próprios; reconstruir a seleção a cada solicitação |
+| Notas técnicas vigentes e prazos | `docs/referencias/notas-tecnicas-vigentes.md` | Consulta rápida e fichas expansíveis das publicações marcadas SIM na planilha; cronogramas por etapa e UF | Desenvolvedor integrador, suporte | Reconstruído em 10/12/2026 | Planilha autorizada `1vW6Gu_joO2mvua4rGjnBQ5LccVUVljvEpUtYin30BFs`, aba `Unimake - NTs e Prazos`, A1:K990; 49 registros SIM em 29 fichas; MOC PR, aviso SVRS, NFS-e, eSocial e DeRE registrados acima | Confirmar homologação NFAg (43) e cronograma específico da NT 2025.002 v1.61 (74); acompanhar coexistência das versões NFS-e, Emissor Web até 11/12, datas mensais e cronogramas próprios; reconstruir a seleção a cada solicitação |
 | Visualizador da documentação | `docs/viewer/README.md` | Navegação, busca, links diretos e comportamento de acordeão do FAQ e de erros e soluções | Usuario, suporte, desenvolvedor integrador | Revisado | Solicitação do usuário; `docs/viewer/app.js`; `docs/viewer/index.html`; páginas com identificadores `faq-` e `erro-` | Nenhuma |
 | FAQ - Impressão de IBS e CBS no DANFE | `docs/referencias/perguntas-frequentes.md#faq-impressao-ibs-cbs-danfe` | Diferença entre os grupos tributários do XML e o leiaute de impressão do DANFE convencional ou Simplificado Tipo 2 | Usuario, suporte, desenvolvedor integrador | Revisado | Solicitação do usuário; Wiki UniNFe duv15; Portal Nacional da NF-e; Nota Técnica 2025.002; Nota Técnica 2026.003; `source/NFe.Service/UniDanfe.cs`; `docs/contingencia/off-line.md`; `docs/referencias/reforma-tributaria-nfe-nfce.md` | Acompanhar novas versões das notas técnicas e a publicação do leiaute oficial dos novos tributos no DANFE convencional |
 | FAQ - Documentação e modelos XML da NFS-e Nacional | `docs/referencias/perguntas-frequentes.md#faq-documentacao-modelos-xml-nfse-nacional` | Localização e uso da planilha oficial, XSD, regras de negócio e modelos XML da NFS-e Nacional 1.01 | Usuario, suporte, desenvolvedor integrador | Revisado | Solicitação do usuário; Wiki UniNFe duv17; Portal Nacional da NFS-e, páginas de documentação atual e produção restrita; modelos públicos da Unimake; `exemplos xml/NFSe/NACIONAL/1.01`; `source/NFe.Service/NFSe/TaskRecepcionarLoteRps.cs`; `source/NFe.Service/NFSe/TaskCancelarNfse.cs`; `source/NFe.Service/NFSe/TaskRecepcionarEventos.cs`; `source/NFe.Service/NFSe/TaskConsultarDistribuicaoNSUNFSe.cs`; `docs/referencias/reforma-tributaria-nfse.md` | Acompanhar revisões dos anexos, XSD, regras de negócio e modelos do Ambiente Nacional |
