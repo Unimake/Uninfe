@@ -1,6 +1,6 @@
 # Apuração Assistida da CBS (AACBS)
 
-A integração AACBS permite ao ERP consultar débitos e créditos da CBS e solicitar a geração de DARF do adquirente (RAD) ou do contribuinte (PCONT). A Receita prepara o resultado de forma assíncrona. O ERP recebe um tíquete na abertura, acompanha a solicitação e obtém o XML fiscal no download.
+A integração AACBS permite ao ERP consultar débitos, créditos, pagamentos e recolhimentos da CBS. Ela permite também solicitar a geração de DARF do adquirente (RAD) ou do contribuinte (PCONT). A Receita prepara o resultado de forma assíncrona. O ERP recebe um tíquete na abertura, acompanha a solicitação e obtém o XML fiscal no download.
 
 <a id="configuracao-da-empresa"></a>
 
@@ -27,11 +27,13 @@ A autenticação usa `ClientID` e `ClientSecret`. O UniNFe obtém e reutiliza o 
 |---|---|---|
 | [Consultar débitos](consultar-debitos.md) | A base de oito dígitos do CNPJ da matriz. | O tíquete da solicitação de débitos e a estimativa de processamento. |
 | [Consultar créditos](consultar-creditos.md) | A base de oito dígitos do CNPJ da matriz. | O tíquete da solicitação de créditos e a estimativa de processamento. |
+| [Consultar pagamentos](consultar-pagamentos.md) | A base de oito dígitos do CNPJ da matriz. | O tíquete da solicitação de pagamentos e a estimativa de processamento. |
+| [Consultar recolhimentos](consultar-recolhimentos.md) | A base de oito dígitos do CNPJ da matriz. | O tíquete da solicitação de recolhimentos e a estimativa de processamento. |
 | [Gerar DARF do adquirente (RAD)](gerar-darf-adquirente.md) | A base do CNPJ, as chaves de DF-e, a opção de pagamento e a lista de valores no parcial. | O tíquete da solicitação RAD e a estimativa de processamento. |
 | [Gerar DARF do contribuinte (PCONT)](gerar-darf-contribuinte.md) | A base do CNPJ, o período de apuração, a opção de pagamento e o valor no parcial. | O tíquete da solicitação PCONT e a estimativa de processamento. |
 | [Consultar situação da solicitação](consultar-situacao-solicitacao.md) | O tíquete. | A situação do processamento. |
 | [Consultar link de download](consultar-link-download.md) | O tíquete de uma solicitação concluída. | A URL assinada do arquivo e, quando informada, sua expiração. |
-| [Baixar arquivo de retorno](baixar-arquivo-retorno.md) | A família, a base do CNPJ, o tíquete e a URL assinada. | O XML da apuração de débitos ou créditos ou do resultado de DARF. |
+| [Baixar arquivo de retorno](baixar-arquivo-retorno.md) | A família, a base do CNPJ, o tíquete e a URL assinada. | O XML da apuração consultada ou do resultado de DARF. |
 
 ## Contrato de arquivos
 
@@ -49,11 +51,11 @@ O pedido `debito-0001-ped-aacbs-consultar-debitos.xml`, por exemplo, gera `debit
 
 ## Fluxo pelo ERP
 
-1. Grave um pedido de abertura de débitos, créditos, RAD ou PCONT na pasta de envio. Quando a abertura for aceita, guarde o `tiqueteSolicitacao` e a estimativa de processamento. Junto ao tíquete, registre a família, a base do CNPJ, a empresa, o ambiente e o contexto de acesso. No DARF, o recibo confirma apenas a abertura.
+1. Grave na pasta de envio um pedido de abertura de uma das seis famílias. Quando a abertura for aceita, guarde o `tiqueteSolicitacao` e a estimativa de processamento. Junto ao tíquete, registre a família, a base do CNPJ, a empresa, o ambiente e o contexto de acesso. O recibo confirma a abertura.
 2. Grave um pedido de situação com o tíquete quando o ERP decidir acompanhar. Para `PENDENTE` ou `EM_PROCESSAMENTO`, programe outra consulta no ERP com o mesmo tíquete e um novo identificador de arquivo. Cada XML de situação corresponde a uma consulta.
 3. Depois de `CONCLUIDA`, grave um pedido de link contendo somente o tíquete. Guarde a `urlAssinada` e, quando disponível, a expiração.
 4. Grave um pedido de download com o `tipoConsulta` da família original, a mesma base de CNPJ, o mesmo tíquete e a URL assinada completa. Preserve parâmetros e escapes da URL, representando `&` como `&amp;` no XML. Quando o link trouxer a expiração, copie o valor para o pedido.
-5. Leia o `retBaixarArquivoRetorno` na pasta de retorno. Em débitos e créditos, `<apuracao />` indica uma consulta com resultado vazio. Em DARF, leia `cdRetorno` e confira os grupos presentes no XML para interpretar o resultado fiscal. [Ramos do arquivo de retorno](baixar-arquivo-retorno.md)
+5. Leia o `retBaixarArquivoRetorno` na pasta de retorno. Nas consultas de débitos, créditos, pagamentos e recolhimentos, `<apuracao />` indica uma consulta com resultado vazio. Em DARF, leia `cdRetorno` e confira os grupos presentes no XML para interpretar o resultado fiscal. [Ramos do arquivo de retorno](baixar-arquivo-retorno.md)
 
 O ERP mantém o contexto de cada tíquete e decide quando enviar cada arquivo. Os pedidos de situação e link contêm somente o tíquete. O controle local de retomada trata cada pedido individualmente. O fluxo termina quando o UniNFe entrega o XML final ao ERP.
 
@@ -101,8 +103,8 @@ O UniNFe limpa registros temporários de consulta e cópias auxiliares após a c
 
 Limite o acesso às pastas de integração. A URL assinada dá acesso temporário ao arquivo fiscal. Mantenha as credenciais, URLs assinadas, tíquetes e XMLs fiscais em canais e pastas com acesso controlado.
 
-O AACBS opera por XML local na pasta de envio da empresa e cobre as sete operações deste guia.
+O AACBS oferece nove operações por XML local na pasta de envio da empresa. As seis famílias compartilham os pedidos de situação, link e download. As consultas de pagamentos e recolhimentos recuperam dados já registrados pela Receita.
 
 ## Exemplos
 
-Use os exemplos sintéticos de débitos, créditos, RAD e PCONT para conferir os arquivos de cada ciclo. Nos modelos de DARF, os arquivos `0001` usam a opção total e os arquivos `parcial-0001` mostram a abertura parcial, cada um com seu recibo. [Modelos de envio e retorno AACBS](https://github.com/Unimake/Uninfe/tree/main/exemplos%20xml/AACBS)
+Use os exemplos sintéticos de débitos, créditos, pagamentos, recolhimentos, RAD e PCONT para conferir os arquivos de cada ciclo. Nos modelos de DARF, os arquivos `0001` usam a opção total e os arquivos `parcial-0001` mostram a abertura parcial, cada um com seu recibo. [Modelos de envio e retorno AACBS](https://github.com/Unimake/Uninfe/tree/main/exemplos%20xml/AACBS)

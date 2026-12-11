@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<baixarArquivoRetorno xmlns="http://www.unimake.com.br/dfe/aacbs" versao="1.00">
+  <tipoConsulta>PAGAMENTOS</tipoConsulta>
+  <cnpj>00000001</cnpj>
+  <tiqueteSolicitacao>TÍQUETE-SINTÉTICO-PAGAMENTOS-01</tiqueteSolicitacao>
+  <urlAssinada>https://example.com/a%2Fb/pagamentos?teste=a%2Bb&amp;v=1&amp;simulacao=sinteticosinteticosinteticosinteticosinteticosinteticosinteticosinteticosinteticosinteticosinteticosinteticosinteticosinteticosinteticosinteticosinteticosinteticosinteticosinteticosinteticosinteticosinteticosinteticosinteticosinteticosintetico</urlAssinada>
+  <!-- urlAssinadaExpiraEm é opcional. Quando informada em retConsultarLinkDownload, recomenda-se copiar o mesmo valor para o pedido de baixa. -->
+  <urlAssinadaExpiraEm>2028-03-02T12:00:00-03:00</urlAssinadaExpiraEm>
+</baixarArquivoRetorno>

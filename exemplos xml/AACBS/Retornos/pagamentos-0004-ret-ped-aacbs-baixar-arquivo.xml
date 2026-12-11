@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<retBaixarArquivoRetorno xmlns="http://www.unimake.com.br/dfe/aacbs" versao="1.00">
+  <retArquivoPagamentos versao="1.00">
+    <tiqueteSolicitacao>TÍQUETE-SINTÉTICO-PAGAMENTOS-01</tiqueteSolicitacao>
+    <ni>00000001000136</ni>
+    <niConsumidor>00000001000136</niConsumidor>
+    <geradoEm>2028-03-01T10:30:00.1234567-03:00</geradoEm>
+    <apuracao>
+      <item>
+        <dataArrecadacao>2028-02-29</dataArrecadacao>
+        <pagamentos>
+          <item>
+            <numeroDARF>00000000000000001</numeroDARF>
+            <tipo>1</tipo>
+            <niAdquirente>00000001000136</niAdquirente>
+            <composicao>
+              <item>
+                <sequencial>1</sequencial>
+                <pa>02/2028</pa>
+                <vencimento>2028-03-20T00:00:00.0100-03:00</vencimento>
+                <niContribuinte>00000001000136</niContribuinte>
+                <chaveDFE>CHAVE-SINTETICA-PAGAMENTOS</chaveDFE>
+                <principal>9.99</principal>
+                <multa>0.00</multa>
+                <juros>0.01</juros>
+                <total>10.00</total>
+              </item>
+            </composicao>
+          </item>
+          <item>
+            <numeroDARF>00000000000000002</numeroDARF>
+            <tipo>2</tipo>
+            <niContribuinte>00000001000136</niContribuinte>
+            <composicao>
+              <item>
+                <sequencial>1</sequencial>
+                <pa>02/2028</pa>
+                <vencimento>2028-03-20</vencimento>
+                <principal>10.34</principal>
+                <multa>0.00</multa>
+                <juros>0.00</juros>
+                <total>10.34</total>
+              </item>
+            </composicao>
+          </item>
+        </pagamentos>
+      </item>
+    </apuracao>
+  </retArquivoPagamentos>
+</retBaixarArquivoRetorno>

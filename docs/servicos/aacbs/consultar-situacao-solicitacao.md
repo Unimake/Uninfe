@@ -1,6 +1,6 @@
 # Consultar situação da solicitação AACBS
 
-Use esta operação para acompanhar uma solicitação de débitos, créditos, DARF do adquirente (RAD) ou DARF do contribuinte (PCONT) após receber o tíquete na abertura. Mantenha o mesmo contexto de empresa, credencial e ambiente definido no [guia de integração AACBS](consulta-debitos-creditos.md).
+Use esta operação para acompanhar uma solicitação de débitos, créditos, pagamentos, recolhimentos, DARF do adquirente (RAD) ou DARF do contribuinte (PCONT) após receber o tíquete na abertura. Mantenha o mesmo contexto de empresa, credencial e ambiente. [Guia de integração AACBS](consulta-debitos-creditos.md)
 
 ## Arquivos da operação
 
@@ -14,7 +14,7 @@ Use as pastas configuradas para a empresa. O UniNFe preserva o identificador do 
 
 ## Pedido XML
 
-Grave o XML em UTF-8 com a raiz `consultarSituacaoSolicitacao`, o namespace AACBS e a versão `1.00`. O único campo do pedido é `tiqueteSolicitacao`. Copie o valor recebido na abertura.
+Grave o XML em UTF-8 com a raiz `consultarSituacaoSolicitacao`, o namespace AACBS e a versão `1.00`. O único campo do pedido é `tiqueteSolicitacao`. Copie o valor recebido na abertura. O ERP mantém a associação entre o tíquete e a família da solicitação.
 
 O exemplo sintético usa o arquivo `creditos-0002-ped-aacbs-consultar-situacao-solicitacao.xml`.
 

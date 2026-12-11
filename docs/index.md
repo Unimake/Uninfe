@@ -54,6 +54,8 @@ Este indice organiza a documentacao Markdown do UniNFe. As paginas devem ser cri
 - [Apuração Assistida da CBS (AACBS)](servicos/aacbs/consulta-debitos-creditos.md)
   - [Consultar débitos da CBS](servicos/aacbs/consultar-debitos.md)
   - [Consultar créditos da CBS](servicos/aacbs/consultar-creditos.md)
+  - [Consultar pagamentos da CBS](servicos/aacbs/consultar-pagamentos.md)
+  - [Consultar recolhimentos da CBS](servicos/aacbs/consultar-recolhimentos.md)
   - [Gerar DARF do adquirente (RAD)](servicos/aacbs/gerar-darf-adquirente.md)
   - [Gerar DARF do contribuinte (PCONT)](servicos/aacbs/gerar-darf-contribuinte.md)
   - [Consultar situação da solicitação AACBS](servicos/aacbs/consultar-situacao-solicitacao.md)

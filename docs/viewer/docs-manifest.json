@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T18:46:19.826Z",
+  "generatedAt": "2026-12-11T15:57:28.211Z",
   "documents": [
     {
       "id": "introducao-o-que-e-uninfe-md",
@@ -173,6 +173,18 @@
       "id": "servicos-aacbs-consultar-link-download-md",
       "title": "Consultar link de download do AACBS",
       "path": "servicos/aacbs/consultar-link-download.md",
+      "category": "servicos/aacbs"
+    },
+    {
+      "id": "servicos-aacbs-consultar-pagamentos-md",
+      "title": "Consultar pagamentos da CBS",
+      "path": "servicos/aacbs/consultar-pagamentos.md",
+      "category": "servicos/aacbs"
+    },
+    {
+      "id": "servicos-aacbs-consultar-recolhimentos-md",
+      "title": "Consultar recolhimentos da CBS",
+      "path": "servicos/aacbs/consultar-recolhimentos.md",
       "category": "servicos/aacbs"
     },
     {

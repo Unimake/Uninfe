@@ -220,7 +220,7 @@ A aba **Integrações** configura credenciais e alertas externos.
 
 ## Aba AACBS
 
-A aba **AACBS** configura o acesso da empresa selecionada às consultas de débitos e créditos da CBS e às solicitações de DARF do adquirente (RAD) e do contribuinte (PCONT). A aba está disponível para todos os tipos de empresa cadastrados. A integração vem desabilitada por padrão.
+A aba **AACBS** configura o acesso da empresa selecionada às consultas de débitos, créditos, pagamentos e recolhimentos da CBS e às solicitações de DARF do adquirente (RAD) e do contribuinte (PCONT). A aba está disponível para todos os tipos de empresa cadastrados. A integração vem desabilitada por padrão.
 
 Marque **Habilitar integração AACBS**, informe o **CNPJ da matriz (14 dígitos)** autorizado para a integração, preencha **ClientID** e **ClientSecret** com o mesmo par de credenciais e selecione **Produção Beta da Receita Federal** em **Ambiente**. O **ClientSecret** é mascarado e fica protegido na configuração salva na máquina. O ambiente da AACBS tem configuração própria.
 

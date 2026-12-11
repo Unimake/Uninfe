@@ -1,6 +1,6 @@
 # Baixar o arquivo de retorno da AACBS
 
-Use esta operação para obter o XML de débitos, créditos ou do resultado de DARF após receber a URL assinada. Envie o pedido pela mesma empresa que abriu a solicitação. O download usa a autorização da própria URL assinada. [Guia da AACBS](consulta-debitos-creditos.md) · [Consultar o link de download](consultar-link-download.md)
+Use esta operação para obter o XML de débitos, créditos, pagamentos, recolhimentos ou do resultado de DARF após receber a URL assinada. Envie o pedido pela mesma empresa que abriu a solicitação. O download usa a autorização da própria URL assinada. [Guia da AACBS](consulta-debitos-creditos.md) · [Consultar o link de download](consultar-link-download.md)
 
 ## Arquivos
 
@@ -18,10 +18,10 @@ Use a raiz `baixarArquivoRetorno`, o namespace `http://www.unimake.com.br/dfe/aa
 
 | Campo | Como preencher |
 |---|---|
-| `tipoConsulta` | Informe `DEBITOS`, `CREDITOS`, `DARF_ADQUIRENTE` ou `DARF_CONTRIBUINTE` conforme a família registrada na abertura. |
+| `tipoConsulta` | Informe `DEBITOS`, `CREDITOS`, `PAGAMENTOS`, `RECOLHIMENTOS`, `DARF_ADQUIRENTE` ou `DARF_CONTRIBUINTE` conforme a família registrada na abertura. |
 | `cnpj` | Informe os oito primeiros dígitos do CNPJ da matriz configurada para AACBS, com os zeros à esquerda. Use a mesma base da abertura. |
 | `tiqueteSolicitacao` | Informe o tíquete recebido na abertura e usado para obter o link. |
-| `urlAssinada` | Use a URL HTTPS absoluta recebida na consulta de link. Preserve o caminho, os parâmetros e os escapes. No XML, represente `&` como `&amp;`. Use um endereço sem usuário, senha ou fragmento (`#`). |
+| `urlAssinada` | Use a URL HTTPS absoluta recebida na consulta de link. Preserve o caminho, os parâmetros, os escapes e o comprimento integral, inclusive acima de 255 caracteres. No XML, represente `&` como `&amp;`. Use um endereço sem usuário, senha ou fragmento (`#`). |
 | `urlAssinadaExpiraEm` | Campo opcional. Quando a consulta de link devolver a expiração, copie o valor com o fuso para o pedido. Se a expiração informada já tiver sido atingida, o download é recusado. |
 
 O exemplo de pedido usa um tíquete e uma URL sintéticos.
@@ -39,12 +39,14 @@ O exemplo de pedido usa um tíquete e uma URL sintéticos.
 
 ## XML de retorno
 
-O envelope `retBaixarArquivoRetorno` contém um grupo da família pedida. Use o tíquete do pedido para identificar o resultado. O UniNFe exige que o ramo do retorno corresponda à família solicitada, inclusive durante uma recuperação local.
+O envelope `retBaixarArquivoRetorno` contém um grupo da família pedida. O UniNFe exige que o ramo do retorno corresponda à família solicitada, inclusive durante uma recuperação local. Para pagamentos, recolhimentos e os dois tipos de DARF, o tíquete também precisa corresponder exatamente ao do pedido durante a execução e a recuperação local.
 
 | Família | Grupo fiscal | Conteúdo |
 |---|---|---|
 | `DEBITOS` | `retArquivoDebitos` | Itens em `apuracao/item/debitos/item`. |
 | `CREDITOS` | `retArquivoCreditos` | Itens em `apuracao/item/creditos/item`. |
+| `PAGAMENTOS` | `retArquivoPagamentos` | Itens em `apuracao/item/pagamentos/item`, agrupados pela data de arrecadação. |
+| `RECOLHIMENTOS` | `retArquivoRecolhimentos` | Itens em `apuracao/item/pagamentos/item`, agrupados pela data de arrecadação. |
 | `DARF_ADQUIRENTE` | `retArquivoDarfAdquirente` | Resultado da solicitação do adquirente, com `cdRetorno`. |
 | `DARF_CONTRIBUINTE` | `retArquivoDarfContribuinte` | Resultado da solicitação do contribuinte, com `cdRetorno`. |
 
@@ -114,6 +116,20 @@ Trate `<apuracao />` como consulta concluída com zero períodos e zero itens. O
 ```
 
 Quando houver débitos, leia `cbs/apurado` e `cbs/saldoDevedor` de cada item e os demais valores quando presentes.
+
+### Pagamentos e recolhimentos
+
+O cabeçalho de cada ramo contém `tiqueteSolicitacao`, `ni`, `niConsumidor` e a data e hora de geração em `geradoEm`. O `ni` do retorno pode ter oito ou 14 dígitos, com os oito primeiros iguais à base do CNPJ do pedido. Preserve o valor completo e os zeros iniciais. No envio, `cnpj` continua sendo a base de oito dígitos. `niConsumidor` contém 11 ou 14 dígitos.
+
+Em ambas as famílias, `apuracao/item` agrupa os registros por `dataArrecadacao` em formato `AAAA-MM-DD`. Em cada dia, leia `pagamentos/item` para obter `numeroDARF`, `tipo` e `composicao`. Preserve `numeroDARF` como texto de 17 dígitos. Em `composicao/item`, leia o sequencial, o período em `pa`, o vencimento e os valores decimais em `principal`, `multa`, `juros` e `total`. Use os valores como recebidos.
+
+| Família e tipo | Identificação e vencimento |
+|---|---|
+| Pagamentos, `1` (RAD) | O registro identifica `niAdquirente`. Na composição, `niContribuinte` e `chaveDFE` podem vir preenchidos. O vencimento pode ser uma data civil ou um instante com fuso. |
+| Pagamentos, `2` (PCONT) | O registro identifica `niContribuinte`. O vencimento da composição é uma data civil. |
+| Recolhimentos, `1` (RAD) | A composição identifica `niFornecedor` e pode incluir `chaveDFE`. O vencimento é uma data civil. |
+
+`<apuracao />` indica que a consulta terminou sem registros. [XML final de pagamentos preenchido](https://github.com/Unimake/Uninfe/blob/main/exemplos%20xml/AACBS/Retornos/pagamentos-0004-ret-ped-aacbs-baixar-arquivo.xml) · [XML final de recolhimentos preenchido](https://github.com/Unimake/Uninfe/blob/main/exemplos%20xml/AACBS/Retornos/recolhimentos-0004-ret-ped-aacbs-baixar-arquivo.xml)
 
 ### DARF do adquirente e do contribuinte
 
