@@ -21,7 +21,9 @@ namespace NFe.Components
                 { Servicos.AACBSConsultarLinkDownload, Propriedade.TipoEnvio.AACBSConsultarLinkDownload },
                 { Servicos.AACBSBaixarArquivoRetorno, Propriedade.TipoEnvio.AACBSBaixarArquivoRetorno },
                 { Servicos.AACBSGerarDarfAdquirente, Propriedade.TipoEnvio.AACBSGerarDarfAdquirente },
-                { Servicos.AACBSGerarDarfContribuinte, Propriedade.TipoEnvio.AACBSGerarDarfContribuinte }
+                { Servicos.AACBSGerarDarfContribuinte, Propriedade.TipoEnvio.AACBSGerarDarfContribuinte },
+                { Servicos.AACBSConsultarPagamentos, Propriedade.TipoEnvio.AACBSConsultarPagamentos },
+                { Servicos.AACBSConsultarRecolhimentos, Propriedade.TipoEnvio.AACBSConsultarRecolhimentos }
             };
 
         public static Propriedade.ExtensaoClass Extensao(Servicos servico) =>
@@ -82,15 +84,7 @@ namespace NFe.Components
             }
 
             var operacao = Path.GetFileNameWithoutExtension(nome).Substring(marcador + MarcadorPedido.Length);
-            switch (operacao.ToLowerInvariant())
-            {
-                case "autenticar":
-                case "consultar-pagamentos":
-                case "consultar-recolhimentos":
-                    return true;
-                default:
-                    return false;
-            }
+            return string.Equals(operacao, "autenticar", StringComparison.OrdinalIgnoreCase);
         }
 
         private static bool TemExtensaoDePedido(string nome) =>

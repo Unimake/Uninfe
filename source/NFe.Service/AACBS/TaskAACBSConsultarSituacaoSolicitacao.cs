@@ -4,7 +4,7 @@ using DFeAACBS = Unimake.Business.DFe.Servicos.AACBS;
 
 namespace NFe.Service.AACBS
 {
-    /// <summary>Consulta o andamento de uma solicitação de débitos, créditos ou DARF da AACBS.</summary>
+    /// <summary>Consulta o andamento de uma solicitação de débitos, créditos, pagamentos, recolhimentos ou DARF da AACBS.</summary>
     /// <remarks>
     /// <para>
     /// Recebe o XML <c>consultarSituacaoSolicitacao</c> contendo apenas o

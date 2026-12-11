@@ -386,6 +386,8 @@
     <Compile Include="AACBS\TaskAACBS.cs" />
     <Compile Include="AACBS\TaskAACBSConsultarDebitos.cs" />
     <Compile Include="AACBS\TaskAACBSConsultarCreditos.cs" />
+    <Compile Include="AACBS\TaskAACBSConsultarPagamentos.cs" />
+    <Compile Include="AACBS\TaskAACBSConsultarRecolhimentos.cs" />
     <Compile Include="AACBS\TaskAACBSConsultarSituacaoSolicitacao.cs" />
     <Compile Include="AACBS\TaskAACBSConsultarLinkDownload.cs" />
     <Compile Include="AACBS\TaskAACBSBaixarArquivoRetorno.cs" />

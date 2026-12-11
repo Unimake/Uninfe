@@ -835,6 +835,8 @@ namespace NFe.Service
             {
                 case Servicos.AACBSConsultarDebitos: return new TaskAACBSConsultarDebitos(arquivo);
                 case Servicos.AACBSConsultarCreditos: return new TaskAACBSConsultarCreditos(arquivo);
+                case Servicos.AACBSConsultarPagamentos: return new TaskAACBSConsultarPagamentos(arquivo);
+                case Servicos.AACBSConsultarRecolhimentos: return new TaskAACBSConsultarRecolhimentos(arquivo);
                 case Servicos.AACBSConsultarSituacaoSolicitacao: return new TaskAACBSConsultarSituacaoSolicitacao(arquivo);
                 case Servicos.AACBSConsultarLinkDownload: return new TaskAACBSConsultarLinkDownload(arquivo);
                 case Servicos.AACBSBaixarArquivoRetorno: return new TaskAACBSBaixarArquivoRetorno(arquivo);
