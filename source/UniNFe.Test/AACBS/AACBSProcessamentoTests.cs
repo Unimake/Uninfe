@@ -18,6 +18,8 @@ namespace UniNFe.Test.AACBS
         {
             yield return new object[] { "debitos-0001", "consultar-debitos", Servicos.AACBSConsultarDebitos, "erp-ped-001-env" };
             yield return new object[] { "creditos-0001", "consultar-creditos", Servicos.AACBSConsultarCreditos, "erp-" };
+            yield return new object[] { "pagamentos-0001", "consultar-pagamentos", Servicos.AACBSConsultarPagamentos, "erp-pagamentos-env-ret" };
+            yield return new object[] { "recolhimentos-0001", "consultar-recolhimentos", Servicos.AACBSConsultarRecolhimentos, "erp-recolhimentos-ped-env" };
             yield return new object[] { "creditos-0002", "consultar-situacao-solicitacao", Servicos.AACBSConsultarSituacaoSolicitacao, "erp-enviando" };
             yield return new object[] { "creditos-0003", "consultar-link-download", Servicos.AACBSConsultarLinkDownload, "erp-ped-sit.xml-historico" };
             yield return new object[] { "debitos-0004", "baixar-arquivo", Servicos.AACBSBaixarArquivoRetorno, "pedido-ret" };
@@ -26,7 +28,7 @@ namespace UniNFe.Test.AACBS
             yield return new object[] { "rad-parcial-0001", "gerar-darf-adquirente", Servicos.AACBSGerarDarfAdquirente, "erp-rad-parcial-env" };
             yield return new object[] { "pcont-0001", "gerar-darf-contribuinte", Servicos.AACBSGerarDarfContribuinte, "erp-env-pcont-ret" };
             yield return new object[] { "pcont-parcial-0001", "gerar-darf-contribuinte", Servicos.AACBSGerarDarfContribuinte, "erp-pcont-parcial-ped" };
-            foreach (var familia in new[] { "rad", "pcont" })
+            foreach (var familia in new[] { "rad", "pcont", "pagamentos", "recolhimentos" })
             {
                 yield return new object[] { familia + "-0002", "consultar-situacao-solicitacao", Servicos.AACBSConsultarSituacaoSolicitacao, "erp-" + familia + "-situacao-ret" };
                 yield return new object[] { familia + "-0003", "consultar-link-download", Servicos.AACBSConsultarLinkDownload, "erp-" + familia + "-link-env" };
@@ -89,6 +91,7 @@ namespace UniNFe.Test.AACBS
                 var erro = File.ReadAllText(arquivo);
                 Assert.Contains("AACBS", erro);
                 Assert.Equal(servico == Servicos.AACBSConsultarDebitos || servico == Servicos.AACBSConsultarCreditos ||
+                    servico == Servicos.AACBSConsultarPagamentos || servico == Servicos.AACBSConsultarRecolhimentos ||
                     servico == Servicos.AACBSGerarDarfAdquirente || servico == Servicos.AACBSGerarDarfContribuinte,
                     erro.Contains("ResultadoIndeterminado|true"));
                 Assert.DoesNotContain(segredoFalha, erro);
@@ -230,27 +233,40 @@ namespace UniNFe.Test.AACBS
             }
         }
 
-        [Fact]
-        public void MesmaIdentificacaoEmTiposDiferentesUsaCredenciaisDaPastaETempDaEmpresa()
+        [Theory]
+        [InlineData("creditos-0002", "consultar-situacao-solicitacao", Servicos.AACBSConsultarSituacaoSolicitacao)]
+        [InlineData("pagamentos-0001", "consultar-pagamentos", Servicos.AACBSConsultarPagamentos)]
+        [InlineData("recolhimentos-0001", "consultar-recolhimentos", Servicos.AACBSConsultarRecolhimentos)]
+        public void MesmaIdentificacaoEmTiposDiferentesUsaCredenciaisDaPastaETempDaEmpresa(
+            string modelo, string operacao, Servicos servico)
         {
-            const string nome = "erp-ped-aacbs-consultar-situacao-solicitacao.xml";
-            using (var contexto = new Contexto(nome, PedidoSituacao()))
+            var sufixo = "-ped-aacbs-" + operacao + ".xml";
+            var nome = "erp" + sufixo;
+            var pedido = File.ReadAllText(AACBSModelosTests.Caminho(modelo + sufixo));
+            var resposta = File.ReadAllText(AACBSModelosTests.Caminho(modelo + "-ret" + sufixo, true));
+            using (var contexto = new Contexto(nome, pedido))
             {
                 var outraEmpresa = contexto.AdicionarEmpresa(TipoAplicativo.Nfse);
                 outraEmpresa.AACBSClientID = "id-sintetico-outra";
                 outraEmpresa.AACBSClientSecret = "segredo-sintetico-outra";
                 Assert.Equal(contexto.Empresa.CNPJ, outraEmpresa.CNPJ);
-                contexto.Responder = () => Situacao("PENDENTE");
+                contexto.Responder = () => resposta;
                 var arquivo = Path.Combine(outraEmpresa.PastaXmlEnvio, "Temp", nome);
-                File.WriteAllText(arquivo, PedidoSituacao());
+                File.WriteAllText(arquivo, pedido);
 
                 ProcessarArquivo(contexto.ArquivoEnvio);
                 ProcessarArquivo(arquivo, 1);
 
                 Assert.Collection(contexto.Chamadas,
-                    chamada => Assert.Equal(ClientSecret, chamada.Configuracao.ClientSecret),
                     chamada =>
                     {
+                        Assert.Equal(servico, chamada.Servico);
+                        Assert.Equal(ClientID, chamada.Configuracao.ClientID);
+                        Assert.Equal(ClientSecret, chamada.Configuracao.ClientSecret);
+                    },
+                    chamada =>
+                    {
+                        Assert.Equal(servico, chamada.Servico);
                         Assert.Equal(outraEmpresa.AACBSClientID, chamada.Configuracao.ClientID);
                         Assert.Equal(outraEmpresa.AACBSClientSecret, chamada.Configuracao.ClientSecret);
                     });
@@ -370,12 +386,18 @@ namespace UniNFe.Test.AACBS
         }
 
         [Theory]
-        [InlineData(false, false)]
-        [InlineData(true, false)]
-        [InlineData(true, true)]
-        public void ProxyUsaConfiguracaoGlobalPorExecucao(bool proxy, bool automatico)
+        [InlineData("creditos-0002", "consultar-situacao-solicitacao", false, false)]
+        [InlineData("creditos-0002", "consultar-situacao-solicitacao", true, false)]
+        [InlineData("creditos-0002", "consultar-situacao-solicitacao", true, true)]
+        [InlineData("pagamentos-0001", "consultar-pagamentos", false, false)]
+        [InlineData("recolhimentos-0001", "consultar-recolhimentos", true, false)]
+        [InlineData("pagamentos-0001", "consultar-pagamentos", true, true)]
+        public void ProxyUsaConfiguracaoGlobalPorExecucao(string modelo, string operacao, bool proxy, bool automatico)
         {
-            using (var contexto = new Contexto("erp-ped-aacbs-consultar-situacao-solicitacao.xml", PedidoSituacao()))
+            var sufixo = "-ped-aacbs-" + operacao + ".xml";
+            var pedido = File.ReadAllText(AACBSModelosTests.Caminho(modelo + sufixo));
+            var resposta = File.ReadAllText(AACBSModelosTests.Caminho(modelo + "-ret" + sufixo, true));
+            using (var contexto = new Contexto("erp" + sufixo, pedido))
             {
                 ConfiguracaoApp.Proxy = proxy;
                 ConfiguracaoApp.DetectarConfiguracaoProxyAuto = automatico;
@@ -383,7 +405,7 @@ namespace UniNFe.Test.AACBS
                 ConfiguracaoApp.ProxyPorta = 8080;
                 ConfiguracaoApp.ProxyUsuario = "proxy-sintetico";
                 ConfiguracaoApp.ProxySenha = "senha-sintetica";
-                contexto.Responder = () => Situacao("CONCLUIDA");
+                contexto.Responder = () => resposta;
 
                 ProcessarArquivo(contexto.ArquivoEnvio);
 

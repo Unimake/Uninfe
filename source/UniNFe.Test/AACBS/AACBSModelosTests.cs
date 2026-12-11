@@ -22,12 +22,14 @@ namespace UniNFe.Test.AACBS
         {
             yield return new object[] { "debitos-0001", "consultar-debitos", "consultarDebitos", "retConsultarDebitos", Propriedade.TipoEnvio.AACBSConsultarDebitos, typeof(Modelos.ConsultarDebitos), typeof(Modelos.RetConsultarDebitos) };
             yield return new object[] { "creditos-0001", "consultar-creditos", "consultarCreditos", "retConsultarCreditos", Propriedade.TipoEnvio.AACBSConsultarCreditos, typeof(Modelos.ConsultarCreditos), typeof(Modelos.RetConsultarCreditos) };
+            yield return new object[] { "pagamentos-0001", "consultar-pagamentos", "consultarPagamentos", "retConsultarPagamentos", Propriedade.TipoEnvio.AACBSConsultarPagamentos, typeof(Modelos.ConsultarPagamentos), typeof(Modelos.RetConsultarPagamentos) };
+            yield return new object[] { "recolhimentos-0001", "consultar-recolhimentos", "consultarRecolhimentos", "retConsultarRecolhimentos", Propriedade.TipoEnvio.AACBSConsultarRecolhimentos, typeof(Modelos.ConsultarRecolhimentos), typeof(Modelos.RetConsultarRecolhimentos) };
             foreach (var variante in new[] { "-0001", "-parcial-0001" })
             {
                 yield return new object[] { "rad" + variante, "gerar-darf-adquirente", "gerarDarfAdquirente", "retGerarDarfAdquirente", Propriedade.TipoEnvio.AACBSGerarDarfAdquirente, typeof(Modelos.GerarDarfAdquirente), typeof(Modelos.RetGerarDarfAdquirente) };
                 yield return new object[] { "pcont" + variante, "gerar-darf-contribuinte", "gerarDarfContribuinte", "retGerarDarfContribuinte", Propriedade.TipoEnvio.AACBSGerarDarfContribuinte, typeof(Modelos.GerarDarfContribuinte), typeof(Modelos.RetGerarDarfContribuinte) };
             }
-            foreach (var familia in new[] { "debitos", "creditos", "rad", "pcont" })
+            foreach (var familia in new[] { "debitos", "creditos", "rad", "pcont", "pagamentos", "recolhimentos" })
             {
                 yield return new object[] { familia + "-0002", "consultar-situacao-solicitacao", "consultarSituacaoSolicitacao", "retConsultarSituacaoSolicitacao", Propriedade.TipoEnvio.AACBSConsultarSituacaoSolicitacao, typeof(Modelos.ConsultarSituacaoSolicitacao), typeof(Modelos.RetConsultarSituacaoSolicitacao) };
                 yield return new object[] { familia + "-0003", "consultar-link-download", "consultarLinkDownload", "retConsultarLinkDownload", Propriedade.TipoEnvio.AACBSConsultarLinkDownload, typeof(Modelos.ConsultarLinkDownload), typeof(Modelos.RetConsultarLinkDownload) };
@@ -53,10 +55,12 @@ namespace UniNFe.Test.AACBS
         }
 
         [Theory]
-        [InlineData("debitos", "DEBITOS", "retArquivoDebitos", "00000001", false)]
-        [InlineData("creditos", "CREDITOS", "retArquivoCreditos", "00000001000136", true)]
+        [InlineData("debitos", "DEBITOS", "retArquivoDebitos", "00000001", false, "?teste=a%2Bb&v=2")]
+        [InlineData("creditos", "CREDITOS", "retArquivoCreditos", "00000001000136", true, "?teste=a%2Bb&v=2")]
+        [InlineData("pagamentos", "PAGAMENTOS", "retArquivoPagamentos", "00000001000136", true, "?teste=a%2Bb&v=1")]
+        [InlineData("recolhimentos", "RECOLHIMENTOS", "retArquivoRecolhimentos", "00000001000136", true, "?teste=a%2Bb&v=1")]
         public void ModelosReconstroemOFluxoDoTiqueteEArquivoFiscal(
-            string prefixo, string familia, string raizArquivo, string ni, bool preenchido)
+            string prefixo, string familia, string raizArquivo, string ni, bool preenchido, string queryEsperada)
         {
             var abertura = Ler(prefixo + "-0001-ped-aacbs-consultar-" + prefixo + ".xml");
             var retornoAbertura = Ler(prefixo + "-0001-ret-ped-aacbs-consultar-" + prefixo + ".xml", true);
@@ -81,7 +85,8 @@ namespace UniNFe.Test.AACBS
             var url = (string)retornoLink.Element(Ns + "urlAssinada");
             Assert.Equal(url, (string)baixar.Element(Ns + "urlAssinada"));
             Assert.Equal("example.com", new Uri(url).Host);
-            Assert.Contains("?teste=a%2Bb&v=2", url);
+            Assert.Contains(queryEsperada, url);
+            Assert.Equal((string)retornoLink.Element(Ns + "urlAssinadaExpiraEm"), (string)baixar.Element(Ns + "urlAssinadaExpiraEm"));
         }
 
         [Theory]
@@ -140,15 +145,16 @@ namespace UniNFe.Test.AACBS
         }
 
         [Fact]
-        public void SeteOperacoesESeusModelosTemContratoAACBS()
+        public void NoveOperacoesESeusModelosTemContratoAACBS()
         {
             var operacoes = Enum.GetValues(typeof(Servicos)).Cast<Servicos>()
                 .Where(servico => servico.ToString().StartsWith("AACBS", StringComparison.Ordinal)).ToArray();
-            Assert.Equal(7, operacoes.Length);
-            Assert.Equal(7, operacoes.Distinct().Count());
+            Assert.Equal(9, operacoes.Length);
+            Assert.Equal(9, operacoes.Distinct().Count());
             Assert.DoesNotContain(Enum.GetNames(typeof(TipoAplicativo)), nome => nome.Contains("AACBS"));
             var pedidos = Pedidos().ToArray();
-            Assert.Equal(7, pedidos.Select(pedido => (Propriedade.TipoEnvio)pedido[4]).Distinct().Count());
+            Assert.Equal(26, pedidos.Length);
+            Assert.Equal(9, pedidos.Select(pedido => (Propriedade.TipoEnvio)pedido[4]).Distinct().Count());
             foreach (var retorno in new[] { false, true })
             {
                 var esperados = pedidos.Select(pedido => pedido[0] + (retorno ? "-ret" : string.Empty) + "-ped-aacbs-" + pedido[1] + ".xml");

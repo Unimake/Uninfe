@@ -23,6 +23,8 @@ namespace UniNFe.Test.AACBS
         [InlineData("rad", true)]
         [InlineData("pcont", false)]
         [InlineData("pcont", true)]
+        [InlineData("pagamentos", false)]
+        [InlineData("recolhimentos", true)]
         public void DownloadMantemDestinosOriginaisQuandoCadastroMudaDuranteAChamada(string ciclo, bool falhaNoDownload)
         {
             const string identificador = "cadastro-alterado";
@@ -97,7 +99,9 @@ namespace UniNFe.Test.AACBS
         [Theory]
         [InlineData("rad", Servicos.AACBSGerarDarfAdquirente)]
         [InlineData("pcont", Servicos.AACBSGerarDarfContribuinte)]
-        public void AberturaDarfMantemEmpresaEDestinosOriginaisQuandoCadastroMuda(string ciclo, Servicos servico)
+        [InlineData("pagamentos", Servicos.AACBSConsultarPagamentos)]
+        [InlineData("recolhimentos", Servicos.AACBSConsultarRecolhimentos)]
+        public void AberturaMantemEmpresaEDestinosOriginaisQuandoCadastroMuda(string ciclo, Servicos servico)
         {
             var extensao = AACBSArquivos.Extensao(servico);
             var nome = ciclo + "-0001" + extensao.EnvioXML;
@@ -132,6 +136,100 @@ namespace UniNFe.Test.AACBS
                 Assert.Empty(Directory.GetFiles(outraEmpresa.PastaXmlRetorno));
                 Assert.Empty(Directory.GetDirectories(outraEmpresa.PastaXmlErro));
                 Assert.False(File.Exists(contexto.ArquivoEnvio));
+            }
+        }
+
+        [Theory]
+        [InlineData("pagamentos", Servicos.AACBSConsultarPagamentos, false)]
+        [InlineData("recolhimentos", Servicos.AACBSConsultarRecolhimentos, true)]
+        public void AberturaOrfaRecuperaReciboPublicadoVinculadoATentativa(string ciclo, Servicos servico, bool usarCopia)
+        {
+            var extensao = AACBSArquivos.Extensao(servico);
+            var identificador = ciclo + "-0001";
+            var nome = identificador + extensao.EnvioXML;
+            var entrada = File.ReadAllText(AACBSModelosTests.Caminho(nome));
+            var nomeRetorno = identificador + extensao.RetornoXML;
+            var recibo = File.ReadAllText(AACBSModelosTests.Caminho(nomeRetorno, true));
+            using (var contexto = new Contexto(nome, entrada))
+            {
+                var pedido = Path.Combine(contexto.Empresa.PastaXmlEnvio, "Temp", nome);
+                var publicado = Path.Combine(contexto.PastaRetorno, nomeRetorno);
+                var registro = AACBSTentativa.Caminho(contexto.Empresa, pedido, AACBSTentativa.ExtensaoAbertura);
+                File.Move(contexto.ArquivoEnvio, pedido);
+                File.WriteAllText(publicado, recibo);
+                if (usarCopia)
+                {
+                    File.WriteAllText(Path.ChangeExtension(registro, AACBSTentativa.ExtensaoCopia), recibo);
+                }
+                else
+                {
+                    using (var tentativa = new FileStream(registro, FileMode.CreateNew))
+                    {
+                        AACBSTentativa.Guardar(tentativa, AACBSTentativa.Resposta, recibo);
+                        AACBSTentativa.MarcarEstado(tentativa, AACBSTentativa.RespostaEntregue);
+                    }
+                }
+
+                Processar.ReconciliarPedidoAACBS(0, pedido);
+
+                Assert.False(File.Exists(pedido));
+                Assert.Equal(AACBSTentativa.RespostaEntregue, (int)File.ReadAllBytes(registro)[0]);
+                Assert.Equal(recibo, File.ReadAllText(publicado));
+
+                File.Delete(publicado);
+                File.WriteAllText(contexto.ArquivoEnvio, entrada);
+                ProcessarArquivo(contexto.ArquivoEnvio);
+
+                Assert.Empty(contexto.Chamadas);
+                Assert.False(File.Exists(contexto.ArquivoEnvio));
+                Assert.Equal(publicado, Assert.Single(Directory.GetFiles(contexto.PastaRetorno)));
+                Assert.Equal(recibo, File.ReadAllText(publicado));
+            }
+        }
+
+        [Theory]
+        [InlineData("pagamentos", Servicos.AACBSConsultarPagamentos)]
+        [InlineData("recolhimentos", Servicos.AACBSConsultarRecolhimentos)]
+        public void AberturaOrfaNaoVinculaReciboDeOutraEmpresaNaPastaReaproveitada(string ciclo, Servicos servico)
+        {
+            var extensao = AACBSArquivos.Extensao(servico);
+            var id = ciclo + "-0001";
+            var nome = id + extensao.EnvioXML;
+            var entrada = File.ReadAllText(AACBSModelosTests.Caminho(nome));
+            var recibo = File.ReadAllText(AACBSModelosTests.Caminho(id + extensao.RetornoXML, true));
+            using (var contexto = new Contexto(nome, entrada))
+            {
+                contexto.Responder = () => recibo;
+                ProcessarArquivo(contexto.ArquivoEnvio);
+                var publicado = Path.Combine(contexto.PastaRetorno, id + extensao.RetornoXML);
+                Assert.Equal(recibo, File.ReadAllText(publicado));
+
+                contexto.Empresa.PastaXmlRetorno = Directory.CreateDirectory(
+                    Path.Combine(contexto.PastaTemporaria, "RetornoNovo")).FullName;
+                var outra = contexto.AdicionarEmpresa(TipoAplicativo.NFCom);
+                outra.CNPJ = "00000002000180";
+                outra.AACBSCnpjMatriz = outra.CNPJ;
+                outra.PastaXmlRetorno = contexto.PastaRetorno;
+                var entradaOutra = entrada.Replace("<cnpj>00000001</cnpj>", "<cnpj>00000002</cnpj>");
+                var pedidoOutra = Path.Combine(outra.PastaXmlEnvio, "Temp", nome);
+                File.WriteAllText(pedidoOutra, entradaOutra);
+
+                Processar.ReconciliarPedidoAACBS(1, pedidoOutra);
+
+                var erroOutra = Path.Combine(outra.PastaXmlRetorno, id + extensao.RetornoERR);
+                Assert.Contains("ResultadoIndeterminado|true", File.ReadAllText(erroOutra));
+                Assert.Equal(recibo, File.ReadAllText(publicado));
+                Assert.False(File.Exists(pedidoOutra));
+
+                File.Delete(publicado);
+                File.Delete(erroOutra);
+                var reapresentado = Path.Combine(outra.PastaXmlEnvio, nome);
+                File.WriteAllText(reapresentado, entradaOutra);
+                ProcessarArquivo(reapresentado, 1);
+
+                Assert.Single(contexto.Chamadas);
+                Assert.False(File.Exists(publicado));
+                Assert.Contains("ResultadoIndeterminado|true", File.ReadAllText(erroOutra));
             }
         }
 
@@ -225,12 +323,14 @@ namespace UniNFe.Test.AACBS
         [InlineData(null, true)]
         [InlineData("rad", false)]
         [InlineData("pcont", true)]
-        public void ReconciliacaoRetiraCopiaAuxiliarSomenteDepoisDeEntregarXml(string cicloDarf, bool comRegistroInterrompido)
+        [InlineData("pagamentos", false)]
+        [InlineData("recolhimentos", true)]
+        public void ReconciliacaoRetiraCopiaAuxiliarSomenteDepoisDeEntregarXml(string ciclo, bool comRegistroInterrompido)
         {
-            var nome = cicloDarf == null ? NomeConsulta : cicloDarf + "-0004-ped-aacbs-baixar-arquivo.xml";
-            var entrada = cicloDarf == null ? PedidoSituacao() : File.ReadAllText(AACBSModelosTests.Caminho(nome));
-            var resultado = cicloDarf == null ? Situacao("PENDENTE") : File.ReadAllText(
-                AACBSModelosTests.Caminho(cicloDarf + "-0004-ret-ped-aacbs-baixar-arquivo.xml", true));
+            var nome = ciclo == null ? NomeConsulta : ciclo + "-0004-ped-aacbs-baixar-arquivo.xml";
+            var entrada = ciclo == null ? PedidoSituacao() : File.ReadAllText(AACBSModelosTests.Caminho(nome));
+            var resultado = ciclo == null ? Situacao("PENDENTE") : File.ReadAllText(
+                AACBSModelosTests.Caminho(ciclo + "-0004-ret-ped-aacbs-baixar-arquivo.xml", true));
 
             using (var contexto = new Contexto(nome, entrada))
             {
@@ -299,6 +399,8 @@ namespace UniNFe.Test.AACBS
         [InlineData("debitos", true)]
         [InlineData("rad", false)]
         [InlineData("pcont", true)]
+        [InlineData("pagamentos", false)]
+        [InlineData("recolhimentos", true)]
         public void PedidoDeDownloadBloqueadoNaoSubstituiResultadoPersistidoPorErro(string ciclo, bool porReconciliacao)
         {
             var nome = ciclo + "-0004-ped-aacbs-baixar-arquivo.xml";
@@ -339,6 +441,50 @@ namespace UniNFe.Test.AACBS
         }
 
         [Theory]
+        [InlineData("pagamentos", false)]
+        [InlineData("pagamentos", true)]
+        [InlineData("recolhimentos", false)]
+        [InlineData("recolhimentos", true)]
+        public void DownloadComPedidoForaDoContratoNaoRecuperaRespostaPersistida(string ciclo, bool reconciliar)
+        {
+            const string sufixoPedido = "-ped-aacbs-baixar-arquivo.xml";
+            const string sufixoRetorno = "-ret-ped-aacbs-baixar-arquivo.xml";
+            var identificador = ciclo + "-0004";
+            var nome = identificador + sufixoPedido;
+            var entrada = XElement.Load(AACBSModelosTests.Caminho(nome));
+            var resultado = File.ReadAllText(AACBSModelosTests.Caminho(identificador + sufixoRetorno, true));
+            entrada.SetElementValue(XName.Get("cnpj", AACBSArquivos.NamespaceXml), CnpjMatriz);
+            using (var contexto = new Contexto(nome, entrada.ToString()))
+            {
+                // Sem o delegate, valida o caminho de produção. A empresa sintética está desabilitada
+                // para garantir que uma regressão não alcance o transporte.
+                TaskAACBS.ExecutarServico = null;
+                contexto.Empresa.AACBSHabilitado = false;
+                var pedido = Path.Combine(contexto.Empresa.PastaXmlEnvio, "Temp", nome);
+                File.Move(contexto.ArquivoEnvio, pedido);
+                var registro = AACBSTentativa.Caminho(contexto.Empresa, pedido, AACBSTentativa.ExtensaoEntrega);
+                using (var arquivo = new FileStream(registro, FileMode.CreateNew))
+                {
+                    AACBSTentativa.Guardar(arquivo, AACBSTentativa.Resposta, resultado);
+                }
+
+                if (reconciliar)
+                {
+                    Processar.ReconciliarPedidoAACBS(0, pedido);
+                }
+                else
+                {
+                    ProcessarArquivo(pedido);
+                }
+
+                var retorno = Assert.Single(Directory.GetFiles(contexto.PastaRetorno));
+                Assert.Equal(identificador + Path.ChangeExtension(sufixoRetorno, ".err"), Path.GetFileName(retorno));
+                Assert.Contains("Categoria|Arquivo", File.ReadAllText(retorno));
+                Assert.False(File.Exists(pedido));
+            }
+        }
+
+        [Theory]
         [InlineData("rad", "pcont", false, false)]
         [InlineData("pcont", "debitos", true, false)]
         [InlineData("rad", "creditos", true, false)]
@@ -346,6 +492,11 @@ namespace UniNFe.Test.AACBS
         [InlineData("rad", "rad", true, false)]
         [InlineData("pcont", "pcont", false, false)]
         [InlineData("pcont", "pcont", false, true)]
+        [InlineData("pagamentos", "recolhimentos", false, false)]
+        [InlineData("recolhimentos", "pagamentos", true, false)]
+        [InlineData("pagamentos", "pagamentos", true, false)]
+        [InlineData("recolhimentos", "recolhimentos", false, false)]
+        [InlineData("pagamentos", "pagamentos", false, true)]
         public void ReconciliacaoDeDownloadRejeitaRamoOuTiqueteDiferenteNoRegistroOuCopia(string ciclo, string cicloIncorreto,
             bool copiaLocal, bool registradoComoEntregue)
         {
@@ -420,6 +571,90 @@ namespace UniNFe.Test.AACBS
         }
 
         [Theory]
+        [InlineData("pagamentos", false)]
+        [InlineData("pagamentos", true)]
+        [InlineData("recolhimentos", false)]
+        [InlineData("recolhimentos", true)]
+        public void DownloadJaEntregueRestauraXmlIncompativelSemRepublicarSeFoiConsumido(string ciclo, bool comXmlPublicado)
+        {
+            var nome = ciclo + "-0004-ped-aacbs-baixar-arquivo.xml";
+            var nomeRetorno = ciclo + "-0004-ret-ped-aacbs-baixar-arquivo.xml";
+            var entrada = File.ReadAllText(AACBSModelosTests.Caminho(nome));
+            var resultado = File.ReadAllText(AACBSModelosTests.Caminho(nomeRetorno, true));
+            using (var contexto = new Contexto(nome, entrada))
+            {
+                var pedido = Path.Combine(contexto.Empresa.PastaXmlEnvio, "Temp", nome);
+                var publicado = Path.Combine(contexto.PastaRetorno, nomeRetorno);
+                File.Move(contexto.ArquivoEnvio, pedido);
+                var registro = AACBSTentativa.Caminho(contexto.Empresa, pedido, AACBSTentativa.ExtensaoEntrega);
+                using (var tentativa = new FileStream(registro, FileMode.CreateNew))
+                {
+                    AACBSTentativa.Guardar(tentativa, AACBSTentativa.Resposta, resultado);
+                    AACBSTentativa.MarcarEstado(tentativa, AACBSTentativa.RespostaEntregue);
+                }
+                if (comXmlPublicado)
+                {
+                    File.WriteAllText(publicado, SubstituirTiqueteDoDownload(resultado));
+                }
+
+                Processar.ReconciliarPedidoAACBS(0, pedido);
+
+                Assert.Empty(contexto.Chamadas);
+                Assert.False(File.Exists(pedido));
+                Assert.False(File.Exists(registro));
+                if (comXmlPublicado)
+                {
+                    Assert.Equal(publicado, Assert.Single(Directory.GetFiles(contexto.PastaRetorno)));
+                    Assert.Equal(resultado, File.ReadAllText(publicado));
+                }
+                else
+                {
+                    Assert.Empty(Directory.GetFiles(contexto.PastaRetorno));
+                }
+            }
+        }
+
+        [Theory]
+        [InlineData("pagamentos")]
+        [InlineData("recolhimentos")]
+        public void DownloadJaEntreguePreservaPedidoQueOcupaMesmoNomeNoTempDeOutraEmpresa(string ciclo)
+        {
+            var nome = ciclo + "-0004-ped-aacbs-baixar-arquivo.xml";
+            var nomeRetorno = ciclo + "-0004-ret-ped-aacbs-baixar-arquivo.xml";
+            var entrada = File.ReadAllText(AACBSModelosTests.Caminho(nome));
+            var resultado = File.ReadAllText(AACBSModelosTests.Caminho(nomeRetorno, true));
+            using (var contexto = new Contexto(nome, entrada))
+            {
+                var outra = contexto.AdicionarEmpresa(TipoAplicativo.NFCom);
+                contexto.Empresa.PastaXmlRetorno = Path.Combine(outra.PastaXmlEnvio, "Temp");
+                var pedido = Path.Combine(contexto.Empresa.PastaXmlEnvio, "Temp", nome);
+                var pedidoOutra = Path.Combine(outra.PastaXmlEnvio, "Temp", nomeRetorno);
+                File.Move(contexto.ArquivoEnvio, pedido);
+                File.WriteAllText(pedidoOutra, entrada);
+                var registro = AACBSTentativa.Caminho(contexto.Empresa, pedido, AACBSTentativa.ExtensaoEntrega);
+                using (var tentativa = new FileStream(registro, FileMode.CreateNew))
+                {
+                    AACBSTentativa.Guardar(tentativa, AACBSTentativa.Resposta, resultado);
+                    AACBSTentativa.MarcarEstado(tentativa, AACBSTentativa.RespostaEntregue);
+                }
+
+                Processar.ReconciliarPedidoAACBS(0, pedido);
+
+                Assert.Equal(entrada, File.ReadAllText(pedidoOutra));
+                Assert.True(File.Exists(pedido));
+                Assert.True(File.Exists(registro));
+
+                File.Delete(pedidoOutra);
+                Processar.ReconciliarPedidoAACBS(0, pedido);
+
+                Assert.Empty(contexto.Chamadas);
+                Assert.False(File.Exists(pedido));
+                Assert.False(File.Exists(registro));
+                Assert.False(File.Exists(pedidoOutra));
+            }
+        }
+
+        [Theory]
         [InlineData("debitos")]
         [InlineData("creditos")]
         public void DownloadLegadoJaEntregueComPedidoDanificadoConcluiLimpezaSemNovoRetorno(string ciclo)
@@ -484,7 +719,9 @@ namespace UniNFe.Test.AACBS
         [Theory]
         [InlineData("rad", false)]
         [InlineData("pcont", true)]
-        public void ReconciliacaoRecuperaDownloadDarfAposTrocaDoRetornoDuranteExecucao(string ciclo, bool usarCopia)
+        [InlineData("pagamentos", false)]
+        [InlineData("recolhimentos", true)]
+        public void ReconciliacaoRecuperaDownloadAposTrocaDoRetornoDuranteExecucao(string ciclo, bool usarCopia)
         {
             var nome = ciclo + "-0004-ped-aacbs-baixar-arquivo.xml";
             var nomeRetorno = ciclo + "-0004-ret-ped-aacbs-baixar-arquivo.xml";
@@ -538,6 +775,10 @@ namespace UniNFe.Test.AACBS
         [InlineData("pcont", "ramo-pastas-compartilhadas")]
         [InlineData("rad", "tiquete")]
         [InlineData("pcont", "codificacao")]
+        [InlineData("pagamentos", "valido")]
+        [InlineData("pagamentos", "tiquete")]
+        [InlineData("recolhimentos", "valido")]
+        [InlineData("recolhimentos", "tiquete")]
         public void ReconciliacaoSemRegistroValidaXmlJaPublicado(string ciclo, string condicao)
         {
             var nome = ciclo + "-0004-ped-aacbs-baixar-arquivo.xml";
@@ -621,6 +862,8 @@ namespace UniNFe.Test.AACBS
         [Theory]
         [InlineData("rad-0001", "-ped-aacbs-gerar-darf-adquirente", true)]
         [InlineData("pcont-0004", "-ped-aacbs-baixar-arquivo", false)]
+        [InlineData("pagamentos-0004", "-ped-aacbs-baixar-arquivo", false)]
+        [InlineData("recolhimentos-0004", "-ped-aacbs-baixar-arquivo", false)]
         public void CopiaLocalInvalidaNaoImpedeRecuperacaoDeXmlValidoJaPublicado(string id, string sufixo, bool abertura)
         {
             var nome = id + sufixo + ".xml";

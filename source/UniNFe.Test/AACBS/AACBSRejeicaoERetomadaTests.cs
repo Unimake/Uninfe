@@ -24,7 +24,8 @@ namespace UniNFe.Test.AACBS
 
         public static IEnumerable<object[]> IntegridadeDasAberturas()
         {
-            foreach (var servico in new[] { Servicos.AACBSConsultarDebitos, Servicos.AACBSGerarDarfAdquirente, Servicos.AACBSGerarDarfContribuinte })
+            foreach (var servico in new[] { Servicos.AACBSConsultarDebitos, Servicos.AACBSConsultarPagamentos,
+                Servicos.AACBSConsultarRecolhimentos, Servicos.AACBSGerarDarfAdquirente, Servicos.AACBSGerarDarfContribuinte })
             {
                 foreach (var estado in new[] { "integro", "truncado", "alterado", "confirmado-alterado", "confirmado-cabecalho-truncado" })
                 {
@@ -36,8 +37,16 @@ namespace UniNFe.Test.AACBS
         private static (string NomePedido, string Pedido, string NomeRetorno, string Retorno, string NomeErro) ModeloAbertura(Servicos servico)
         {
             var extensao = AACBSArquivos.Extensao(servico);
-            var exemplo = servico == Servicos.AACBSGerarDarfAdquirente ? "rad-0001" :
-                servico == Servicos.AACBSGerarDarfContribuinte ? "pcont-0001" : "debitos-0001";
+            string exemplo;
+            switch (servico)
+            {
+                case Servicos.AACBSConsultarDebitos: exemplo = "debitos-0001"; break;
+                case Servicos.AACBSConsultarPagamentos: exemplo = "pagamentos-0001"; break;
+                case Servicos.AACBSConsultarRecolhimentos: exemplo = "recolhimentos-0001"; break;
+                case Servicos.AACBSGerarDarfAdquirente: exemplo = "rad-0001"; break;
+                case Servicos.AACBSGerarDarfContribuinte: exemplo = "pcont-0001"; break;
+                default: throw new ArgumentOutOfRangeException(nameof(servico));
+            }
             return ("erp" + extensao.EnvioXML, File.ReadAllText(AACBSModelosTests.Caminho(exemplo + extensao.EnvioXML)),
                 "erp" + extensao.RetornoXML, File.ReadAllText(AACBSModelosTests.Caminho(exemplo + extensao.RetornoXML, true)),
                 "erp" + extensao.RetornoERR);
@@ -64,8 +73,6 @@ namespace UniNFe.Test.AACBS
         }
 
         [Theory]
-        [InlineData("PAGAMENTOS")]
-        [InlineData("RECOLHIMENTOS")]
         [InlineData("debitos")]
         [InlineData("DARF_DESCONHECIDO")]
         public void DownloadRejeitaFamiliasForaDoContrato(string familia)
@@ -90,6 +97,8 @@ namespace UniNFe.Test.AACBS
         [InlineData("pcont", "creditos")]
         [InlineData("debitos", "rad")]
         [InlineData("creditos", "pcont")]
+        [InlineData("pagamentos", "recolhimentos")]
+        [InlineData("recolhimentos", "pagamentos")]
         public void DownloadRejeitaEnvelopeDeFamiliaDiferenteDaSolicitada(string pedidoFamilia, string retornoFamilia)
         {
             var pedido = File.ReadAllText(AACBSModelosTests.Caminho(pedidoFamilia + "-0004-ped-aacbs-baixar-arquivo.xml"));
@@ -107,24 +116,52 @@ namespace UniNFe.Test.AACBS
         }
 
         [Theory]
-        [InlineData("00000001000136")]
-        [InlineData("00000002")]
-        public void AberturaExigeBaseOitoConfiguradaParaEmpresaDonaDaPasta(string baseCnpj)
+        [InlineData(Servicos.AACBSConsultarDebitos, "00000001000136")]
+        [InlineData(Servicos.AACBSConsultarDebitos, "00000002")]
+        [InlineData(Servicos.AACBSConsultarPagamentos, "00000001000136")]
+        [InlineData(Servicos.AACBSConsultarPagamentos, "00000002")]
+        [InlineData(Servicos.AACBSConsultarRecolhimentos, "０００００００１")]
+        [InlineData(Servicos.AACBSConsultarRecolhimentos, "00000002")]
+        public void AberturaExigeBaseOitoConfiguradaParaEmpresaDonaDaPasta(Servicos servico, string baseCnpj)
         {
-            using (var contexto = new Contexto(PedidoDebitos, Xml("consultarDebitos", "<cnpj>" + baseCnpj + "</cnpj>")))
+            var modelo = ModeloAbertura(servico);
+            var pedido = modelo.Pedido.Replace("<cnpj>00000001</cnpj>", "<cnpj>" + baseCnpj + "</cnpj>");
+            Assert.NotEqual(modelo.Pedido, pedido);
+            using (var contexto = new Contexto(modelo.NomePedido, pedido))
             {
                 contexto.AdicionarEmpresa(TipoAplicativo.Nfse).AACBSCnpjMatriz = "00000002000180";
                 ProcessarArquivo(contexto.ArquivoEnvio);
 
                 Assert.Empty(contexto.Chamadas);
-                Assert.True(File.Exists(Path.Combine(contexto.PastaRetorno, ErroDebitos)));
+                Assert.Contains("Categoria|Arquivo", File.ReadAllText(Path.Combine(contexto.PastaRetorno, modelo.NomeErro)));
+            }
+        }
+
+        [Theory]
+        [InlineData(Servicos.AACBSConsultarPagamentos, "consultarRecolhimentos", AACBSArquivos.NamespaceXml, "1.00")]
+        [InlineData(Servicos.AACBSConsultarPagamentos, "consultarPagamentos", "urn:teste", "1.00")]
+        [InlineData(Servicos.AACBSConsultarPagamentos, "consultarPagamentos", AACBSArquivos.NamespaceXml, "2.00")]
+        [InlineData(Servicos.AACBSConsultarRecolhimentos, "consultarPagamentos", AACBSArquivos.NamespaceXml, "1.00")]
+        [InlineData(Servicos.AACBSConsultarRecolhimentos, "consultarRecolhimentos", "urn:teste", "1.00")]
+        [InlineData(Servicos.AACBSConsultarRecolhimentos, "consultarRecolhimentos", AACBSArquivos.NamespaceXml, "2.00")]
+        public void AberturaRecusaRaizNamespaceOuVersaoIncorretos(Servicos servico, string raiz, string ns, string versao)
+        {
+            var extensao = AACBSArquivos.Extensao(servico);
+            var pedido = "<" + raiz + " xmlns=\"" + ns + "\" versao=\"" + versao +
+                "\"><cnpj>00000001</cnpj></" + raiz + ">";
+            using (var contexto = new Contexto("id" + extensao.EnvioXML, pedido))
+            {
+                ProcessarArquivo(contexto.ArquivoEnvio);
+
+                Assert.Empty(contexto.Chamadas);
+                var retorno = Assert.Single(Directory.GetFiles(contexto.PastaRetorno));
+                Assert.Equal("id" + extensao.RetornoERR, Path.GetFileName(retorno));
+                Assert.Contains("Categoria|Arquivo", File.ReadAllText(retorno));
             }
         }
 
         [Theory]
         [InlineData("autenticar", "autenticar")]
-        [InlineData("consultar-pagamentos", "consultarPagamentos")]
-        [InlineData("consultar-recolhimentos", "consultarRecolhimentos")]
         [InlineData("nova-consulta", "novaConsulta")]
         public void OperacoesIndisponiveisSaoRejeitadasLocalmente(string sufixo, string raiz)
         {
@@ -142,6 +179,8 @@ namespace UniNFe.Test.AACBS
 
         [Theory]
         [InlineData("consultar-debitos")]
+        [InlineData("consultar-pagamentos")]
+        [InlineData("consultar-recolhimentos")]
         [InlineData("gerar-darf-adquirente")]
         [InlineData("gerar-darf-contribuinte")]
         public void MesmoComOpcoesGenericasTxtNaoPassaAoConversor(string operacao)
@@ -213,6 +252,10 @@ namespace UniNFe.Test.AACBS
         [InlineData("geral-temp", "pcont", "gerar-darf-contribuinte")]
         [InlineData("validar", "pcont", "gerar-darf-contribuinte")]
         [InlineData("contingencia", "pcont", "gerar-darf-contribuinte")]
+        [InlineData("geral-temp", "pagamentos", "consultar-pagamentos")]
+        [InlineData("lote", "pagamentos", "consultar-pagamentos")]
+        [InlineData("validar", "recolhimentos", "consultar-recolhimentos")]
+        [InlineData("contingencia", "recolhimentos", "consultar-recolhimentos")]
         public void SomenteEnvioETempDaPropriaEmpresaPodemSubmeterAACBS(string origem, string familia, string operacao)
         {
             var sufixo = "-ped-aacbs-" + operacao;
@@ -249,11 +292,14 @@ namespace UniNFe.Test.AACBS
         }
 
         [Theory]
-        [InlineData(false, 1)]
-        [InlineData(true, 2)]
-        public void IntegracaoInativaOuAmbienteSemRotaFalhamLocalmente(bool habilitado, int ambiente)
+        [InlineData(Servicos.AACBSConsultarDebitos, false, 1)]
+        [InlineData(Servicos.AACBSConsultarDebitos, true, 2)]
+        [InlineData(Servicos.AACBSConsultarPagamentos, false, 1)]
+        [InlineData(Servicos.AACBSConsultarRecolhimentos, false, 1)]
+        public void IntegracaoInativaOuAmbienteSemRotaFalhamLocalmente(Servicos servico, bool habilitado, int ambiente)
         {
-            using (var contexto = new Contexto(PedidoDebitos, Abertura()))
+            var modelo = ModeloAbertura(servico);
+            using (var contexto = new Contexto(modelo.NomePedido, modelo.Pedido))
             {
                 contexto.Empresa.AACBSHabilitado = habilitado;
                 contexto.Empresa.AACBSAmbiente = ambiente;
@@ -262,7 +308,7 @@ namespace UniNFe.Test.AACBS
                 Assert.Empty(contexto.Chamadas);
                 Assert.Equal(2, contexto.Empresa.AmbienteCodigo);
                 var arquivo = Assert.Single(Directory.GetFiles(contexto.PastaRetorno));
-                Assert.Equal(ErroDebitos, Path.GetFileName(arquivo));
+                Assert.Equal(modelo.NomeErro, Path.GetFileName(arquivo));
                 Assert.Contains("AACBS", File.ReadAllText(arquivo));
             }
         }
@@ -285,10 +331,14 @@ namespace UniNFe.Test.AACBS
             }
         }
 
-        [Fact]
-        public void TentativaInterrompidaAntesDaConfirmacaoNaoReenviaEIdentificaIndeterminacao()
+        [Theory]
+        [InlineData(Servicos.AACBSConsultarDebitos)]
+        [InlineData(Servicos.AACBSConsultarPagamentos)]
+        [InlineData(Servicos.AACBSConsultarRecolhimentos)]
+        public void TentativaInterrompidaAntesDaConfirmacaoNaoReenviaEIdentificaIndeterminacao(Servicos servico)
         {
-            using (var contexto = new Contexto(PedidoDebitos, Abertura()))
+            var modelo = ModeloAbertura(servico);
+            using (var contexto = new Contexto(modelo.NomePedido, modelo.Pedido))
             {
                 var caminho = AACBSTentativa.Caminho(contexto.Empresa, contexto.ArquivoEnvio, ".tentativa");
                 using (var registro = new FileStream(caminho, FileMode.CreateNew))
@@ -300,7 +350,7 @@ namespace UniNFe.Test.AACBS
 
                 Assert.Empty(contexto.Chamadas);
                 var arquivo = Assert.Single(Directory.GetFiles(contexto.PastaRetorno));
-                Assert.Equal(ErroDebitos, Path.GetFileName(arquivo));
+                Assert.Equal(modelo.NomeErro, Path.GetFileName(arquivo));
                 Assert.Contains("ResultadoIndeterminado|true", File.ReadAllText(arquivo));
                 Assert.False(File.Exists(contexto.ArquivoEnvio));
             }
@@ -589,6 +639,8 @@ namespace UniNFe.Test.AACBS
 
         [Theory]
         [InlineData(Servicos.AACBSConsultarDebitos)]
+        [InlineData(Servicos.AACBSConsultarPagamentos)]
+        [InlineData(Servicos.AACBSConsultarRecolhimentos)]
         [InlineData(Servicos.AACBSGerarDarfAdquirente)]
         [InlineData(Servicos.AACBSGerarDarfContribuinte)]
         public void FalhaDeMoverPedidoComTimeoutNaoRepetiraOPostAoLiberarArquivo(Servicos servico)
@@ -617,6 +669,8 @@ namespace UniNFe.Test.AACBS
 
         [Theory]
         [InlineData(Servicos.AACBSConsultarDebitos)]
+        [InlineData(Servicos.AACBSConsultarPagamentos)]
+        [InlineData(Servicos.AACBSConsultarRecolhimentos)]
         [InlineData(Servicos.AACBSGerarDarfAdquirente)]
         [InlineData(Servicos.AACBSGerarDarfContribuinte)]
         public void FalhaDePublicacaoPreservaXmlPublicadoNaRetomadaSemNovoPost(Servicos servico)
@@ -646,6 +700,10 @@ namespace UniNFe.Test.AACBS
         [Theory]
         [InlineData(Servicos.AACBSConsultarDebitos, false)]
         [InlineData(Servicos.AACBSConsultarDebitos, true)]
+        [InlineData(Servicos.AACBSConsultarPagamentos, false)]
+        [InlineData(Servicos.AACBSConsultarPagamentos, true)]
+        [InlineData(Servicos.AACBSConsultarRecolhimentos, false)]
+        [InlineData(Servicos.AACBSConsultarRecolhimentos, true)]
         [InlineData(Servicos.AACBSGerarDarfAdquirente, false)]
         [InlineData(Servicos.AACBSGerarDarfAdquirente, true)]
         [InlineData(Servicos.AACBSGerarDarfContribuinte, false)]
@@ -710,6 +768,48 @@ namespace UniNFe.Test.AACBS
                 {
                     Assert.Equal(modelo.Retorno, conteudo);
                 }
+            }
+        }
+
+        [Theory]
+        [InlineData(Servicos.AACBSConsultarPagamentos)]
+        [InlineData(Servicos.AACBSConsultarRecolhimentos)]
+        public void ErroAnteriorAoPostNaoDefineDesfechoDeAberturaInterrompida(Servicos servico)
+        {
+            var modelo = ModeloAbertura(servico);
+            using (var contexto = new Contexto(modelo.NomePedido, "<"))
+            {
+                ProcessarArquivo(contexto.ArquivoEnvio);
+
+                var caminhoErro = Path.Combine(contexto.PastaRetorno, modelo.NomeErro);
+                var erroAnterior = File.ReadAllText(caminhoErro);
+                Assert.Contains("Categoria|Arquivo", erroAnterior);
+                Assert.DoesNotContain("ResultadoIndeterminado|", erroAnterior);
+
+                var pedido = Path.Combine(contexto.Empresa.PastaXmlEnvio, "Temp", modelo.NomePedido);
+                var registro = AACBSTentativa.Caminho(contexto.Empresa, pedido, AACBSTentativa.ExtensaoAbertura);
+                Assert.False(File.Exists(registro));
+                File.WriteAllText(pedido, modelo.Pedido);
+                using (var tentativa = new FileStream(registro, FileMode.CreateNew))
+                {
+                    AACBSTentativa.RegistrarInicio(tentativa);
+                }
+
+                Processar.ReconciliarPedidoAACBS(0, pedido);
+
+                Assert.Empty(contexto.Chamadas);
+                Assert.False(File.Exists(pedido));
+                var erro = File.ReadAllText(caminhoErro);
+                Assert.Contains("Categoria|Tentativa", erro);
+                Assert.Contains("ResultadoIndeterminado|true", erro);
+                Assert.Equal(AACBSTentativa.FalhaEntregue, (int)File.ReadAllBytes(registro)[0]);
+
+                File.Delete(caminhoErro);
+                File.WriteAllText(contexto.ArquivoEnvio, modelo.Pedido);
+                ProcessarArquivo(contexto.ArquivoEnvio);
+
+                Assert.Empty(contexto.Chamadas);
+                Assert.Equal(erro, File.ReadAllText(caminhoErro));
             }
         }
 

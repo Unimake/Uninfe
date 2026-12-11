@@ -55,10 +55,12 @@ namespace UniNFe.Test.AACBS
         }
 
         [Theory]
-        [InlineData("debitos", Servicos.AACBSConsultarDebitos)]
-        [InlineData("rad", Servicos.AACBSGerarDarfAdquirente)]
-        [InlineData("pcont", Servicos.AACBSGerarDarfContribuinte)]
-        public void InicializacaoSinalizaAberturaInterrompidaSemReenviar(string ciclo, Servicos servico)
+        [InlineData("debitos", Servicos.AACBSConsultarDebitos, false)]
+        [InlineData("rad", Servicos.AACBSGerarDarfAdquirente, true)]
+        [InlineData("pcont", Servicos.AACBSGerarDarfContribuinte, true)]
+        [InlineData("pagamentos", Servicos.AACBSConsultarPagamentos, true)]
+        [InlineData("recolhimentos", Servicos.AACBSConsultarRecolhimentos, true)]
+        public void InicializacaoSinalizaAberturaInterrompidaSemReenviar(string ciclo, Servicos servico, bool reservaOrfao)
         {
             var extensao = AACBSArquivos.Extensao(servico);
             var modelo = LerModeloAbertura(ciclo, extensao);
@@ -102,7 +104,7 @@ namespace UniNFe.Test.AACBS
                 var caminhoErroSemRegistro = Path.Combine(contexto.PastaRetorno, "sem-registro" + extensao.RetornoERR);
                 var erroSemRegistro = File.ReadAllText(caminhoErroSemRegistro);
                 Assert.Contains("Categoria|Tentativa", erroSemRegistro);
-                if (servico != Servicos.AACBSConsultarDebitos)
+                if (reservaOrfao)
                 {
                     Assert.Contains("ResultadoIndeterminado|true", erroSemRegistro);
                     Assert.DoesNotContain("outro identificador", erroSemRegistro);
@@ -236,10 +238,12 @@ namespace UniNFe.Test.AACBS
         [InlineData(null, Servicos.AACBSConsultarSituacaoSolicitacao, false, true)]
         [InlineData("rad", Servicos.AACBSGerarDarfAdquirente, false, false)]
         [InlineData("pcont", Servicos.AACBSGerarDarfContribuinte, true, false)]
-        public void MonitorRecuperaEntregaQuandoPastaRetornoVolta(string cicloDarf, Servicos servico, bool devolverErro, bool compartilhada)
+        [InlineData("pagamentos", Servicos.AACBSConsultarPagamentos, false, false)]
+        [InlineData("recolhimentos", Servicos.AACBSConsultarRecolhimentos, true, false)]
+        public void MonitorRecuperaEntregaQuandoPastaRetornoVolta(string cicloAbertura, Servicos servico, bool devolverErro, bool compartilhada)
         {
             var extensao = AACBSArquivos.Extensao(servico);
-            var modelo = cicloDarf == null ? (Pedido: PedidoSituacao, Retorno: RetornoSituacao) : LerModeloAbertura(cicloDarf, extensao);
+            var modelo = cicloAbertura == null ? (Pedido: PedidoSituacao, Retorno: RetornoSituacao) : LerModeloAbertura(cicloAbertura, extensao);
             using (var concluiuPedido = new ManualResetEventSlim())
             using (var contexto = new ContextoMonitor(TipoAplicativo.NFCom))
             using (var eventos = new ThreadControlEvents())
@@ -294,7 +298,7 @@ namespace UniNFe.Test.AACBS
                     {
                         var erro = File.ReadAllText(esperado);
                         Assert.Contains("Categoria|Transporte", erro);
-                        if (cicloDarf != null)
+                        if (cicloAbertura != null)
                         {
                             Assert.Contains("ResultadoIndeterminado|true", erro);
                         }
@@ -322,10 +326,12 @@ namespace UniNFe.Test.AACBS
         [InlineData(null, Servicos.AACBSConsultarSituacaoSolicitacao)]
         [InlineData("rad", Servicos.AACBSGerarDarfAdquirente)]
         [InlineData("pcont", Servicos.AACBSGerarDarfContribuinte)]
-        public void ReiniciarMonitorPreservaSemaforoEPedidoAACBSAtivo(string cicloDarf, Servicos servico)
+        [InlineData("pagamentos", Servicos.AACBSConsultarPagamentos)]
+        [InlineData("recolhimentos", Servicos.AACBSConsultarRecolhimentos)]
+        public void ReiniciarMonitorPreservaSemaforoEPedidoAACBSAtivo(string cicloAbertura, Servicos servico)
         {
             var extensao = AACBSArquivos.Extensao(servico);
-            var modelo = cicloDarf == null ? (Pedido: PedidoSituacao, Retorno: RetornoSituacao) : LerModeloAbertura(cicloDarf, extensao);
+            var modelo = cicloAbertura == null ? (Pedido: PedidoSituacao, Retorno: RetornoSituacao) : LerModeloAbertura(cicloAbertura, extensao);
             using (var iniciou = new ManualResetEventSlim())
             using (var liberar = new ManualResetEventSlim())
             using (var contexto = new ContextoMonitor(TipoAplicativo.NFCom))
@@ -360,8 +366,13 @@ namespace UniNFe.Test.AACBS
                     Assert.True(File.Exists(arquivoTemp));
                     Assert.False(File.Exists(erro));
 
+                    var duplicado = cicloAbertura == null ? null : contexto.CriarArquivo(nome, modelo.Pedido);
                     liberar.Set();
                     Assert.True(AguardarArquivo(retorno, TempoLimite));
+                    if (duplicado != null)
+                    {
+                        Assert.True(SpinWait.SpinUntil(() => !File.Exists(duplicado) && !File.Exists(arquivoTemp), TempoLimite));
+                    }
                     Assert.Equal(modelo.Retorno, File.ReadAllText(retorno));
                     Assert.Equal(1, Volatile.Read(ref chamadasDll));
                     Assert.False(File.Exists(erro));
@@ -458,10 +469,12 @@ namespace UniNFe.Test.AACBS
         [InlineData(TipoAplicativo.NFCom, null, Servicos.AACBSConsultarSituacaoSolicitacao)]
         [InlineData(TipoAplicativo.Nfe, "rad", Servicos.AACBSGerarDarfAdquirente)]
         [InlineData(TipoAplicativo.NFCom, "pcont", Servicos.AACBSGerarDarfContribuinte)]
-        public void AACBSAndaEnquantoFiscalA3AguardaESemAlterarOrdemFiscal(TipoAplicativo tipo, string cicloDarf, Servicos servico)
+        [InlineData(TipoAplicativo.NFCom, "pagamentos", Servicos.AACBSConsultarPagamentos)]
+        [InlineData(TipoAplicativo.Nfe, "recolhimentos", Servicos.AACBSConsultarRecolhimentos)]
+        public void AACBSAndaEnquantoFiscalA3AguardaESemAlterarOrdemFiscal(TipoAplicativo tipo, string cicloAbertura, Servicos servico)
         {
             var extensao = AACBSArquivos.Extensao(servico);
-            var modelo = cicloDarf == null ? (Pedido: PedidoSituacao, Retorno: RetornoSituacao) : LerModeloAbertura(cicloDarf, extensao);
+            var modelo = cicloAbertura == null ? (Pedido: PedidoSituacao, Retorno: RetornoSituacao) : LerModeloAbertura(cicloAbertura, extensao);
             using (var primeiroFiscalIniciado = new ManualResetEventSlim())
             using (var liberarFiscal = new ManualResetEventSlim())
             using (var contexto = new ContextoMonitor(tipo))
@@ -538,10 +551,12 @@ namespace UniNFe.Test.AACBS
         [InlineData("Lote", "pcont", Servicos.AACBSGerarDarfContribuinte)]
         [InlineData("Contingencia", "pcont", Servicos.AACBSGerarDarfContribuinte)]
         [InlineData("Validar", "rad", Servicos.AACBSGerarDarfAdquirente)]
-        public void WatcherRejeitaPedidoForaDoEnvioDaEmpresa(string pasta, string cicloDarf, Servicos servico)
+        [InlineData("Geral", "pagamentos", Servicos.AACBSConsultarPagamentos)]
+        [InlineData("Validar", "recolhimentos", Servicos.AACBSConsultarRecolhimentos)]
+        public void WatcherRejeitaPedidoForaDoEnvioDaEmpresa(string pasta, string cicloAbertura, Servicos servico)
         {
             var extensao = AACBSArquivos.Extensao(servico);
-            var pedido = cicloDarf == null ? PedidoSituacao : LerModeloAbertura(cicloDarf, extensao).Pedido;
+            var pedido = cicloAbertura == null ? PedidoSituacao : LerModeloAbertura(cicloAbertura, extensao).Pedido;
             using (var contexto = new ContextoMonitor(TipoAplicativo.Nfe))
             {
                 var chamadasDll = 0;

@@ -1,3 +1,4 @@
+using NFe.Components;
 using System;
 using System.IO;
 using System.Net;
@@ -18,6 +19,10 @@ namespace UniNFe.Test.AACBS
         [InlineData("rad", "gerar-darf-adquirente", false, "Transporte")]
         [InlineData("pcont", "gerar-darf-contribuinte", true, "Autenticação")]
         [InlineData("pcont", "gerar-darf-contribuinte", false, "Transporte")]
+        [InlineData("pagamentos", "consultar-pagamentos", true, "Autenticação")]
+        [InlineData("pagamentos", "consultar-pagamentos", false, "Transporte")]
+        [InlineData("recolhimentos", "consultar-recolhimentos", true, "Autenticação")]
+        [InlineData("recolhimentos", "consultar-recolhimentos", false, "Transporte")]
         public void ClassificaFalhaSemPrefixoPelaUltimaEtapaDoTransporte(string familia, string operacao, bool falhouNaAutenticacao, string categoria)
         {
             const string dadoProtegido = "DADO-SENSIVEL-SINTETICO";
@@ -54,6 +59,9 @@ namespace UniNFe.Test.AACBS
                     Assert.DoesNotContain("HttpStatusCode|", erro);
                 }
                 Assert.DoesNotContain(dadoProtegido, erro);
+                var logs = Directory.GetFiles(Propriedade.PastaLog, "*.log");
+                Assert.NotEmpty(logs);
+                Assert.All(logs, log => Assert.DoesNotContain(dadoProtegido, File.ReadAllText(log)));
             }
         }
 
@@ -88,6 +96,8 @@ namespace UniNFe.Test.AACBS
         [InlineData("creditos", "consultar-creditos", HttpStatusCode.Unauthorized, "DADO-SENSIVEL-SINTETICO", null)]
         [InlineData("rad", "gerar-darf-adquirente", HttpStatusCode.BadRequest, "invalid_client", "invalid_client")]
         [InlineData("pcont", "gerar-darf-contribuinte", HttpStatusCode.Unauthorized, "DADO-SENSIVEL-SINTETICO", null)]
+        [InlineData("pagamentos", "consultar-pagamentos", HttpStatusCode.BadRequest, "invalid_client", "invalid_client")]
+        [InlineData("recolhimentos", "consultar-recolhimentos", HttpStatusCode.Unauthorized, "DADO-SENSIVEL-SINTETICO", null)]
         public void FalhaOAuthTipadaPublicaDiagnosticoSeguroEPreservaOErroNaReapresentacao(
             string familia, string operacao, HttpStatusCode status, string codigoRecebido, string codigoEsperado)
         {
@@ -139,16 +149,24 @@ namespace UniNFe.Test.AACBS
             }
         }
 
-        [Fact]
-        public void FalhaLocalAposOAuthNaoUsaStatusDaAutenticacao()
+        [Theory]
+        [InlineData("debitos")]
+        [InlineData("pagamentos")]
+        [InlineData("recolhimentos")]
+        public void FalhaLocalAposOAuthNaoUsaStatusDaAutenticacao(string familia)
         {
-            using (var contexto = new Contexto("id-ped-aacbs-consultar-debitos.xml", Abertura()))
+            const string dadoProtegido = "https://example.com/a%2Fb?token=SEGREDO-SINTETICO";
+            var sufixo = "-ped-aacbs-consultar-" + familia + ".xml";
+            var pedido = File.ReadAllText(AACBSModelosTests.Caminho(familia + "-0001" + sufixo));
+            using (var contexto = new Contexto("id" + sufixo, pedido))
             {
                 contexto.Responder = () =>
                 {
                     InformarTransporte("Autenticacao");
                     InformarRespostaHttp(HttpStatusCode.OK);
-                    throw new InvalidOperationException("Falha sintética ao preparar a operação fiscal.");
+                    InformarTransporte("Servico");
+                    InformarRespostaHttp(HttpStatusCode.BadRequest);
+                    throw new InvalidOperationException("Falha sintética no serviço fiscal. " + dadoProtegido);
                 };
 
                 ProcessarArquivo(contexto.ArquivoEnvio);
@@ -158,6 +176,8 @@ namespace UniNFe.Test.AACBS
                 var erro = File.ReadAllText(arquivo);
                 Assert.Contains("Categoria|Serviço", erro);
                 Assert.DoesNotContain("HttpStatusCode|", erro);
+                Assert.DoesNotContain("CodigoOAuth|", erro);
+                Assert.DoesNotContain(dadoProtegido, erro);
             }
         }
 

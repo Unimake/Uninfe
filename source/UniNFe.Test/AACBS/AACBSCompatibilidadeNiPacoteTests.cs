@@ -46,18 +46,51 @@ namespace UniNFe.Test.AACBS
         }
 
         [Theory]
-        [InlineData("consultarPagamentos")]
-        [InlineData("consultarRecolhimentos")]
-        public void PedidoContinuaComIdentificacaoDeOitoDigitos(string raiz)
+        [InlineData("consultarPagamentos", null)]
+        [InlineData("consultarRecolhimentos", null)]
+        [InlineData("baixarArquivoRetorno", "PAGAMENTOS")]
+        [InlineData("baixarArquivoRetorno", "RECOLHIMENTOS")]
+        public void PedidoContinuaComIdentificacaoDeOitoDigitos(string raiz, string familia)
         {
             var pedido = new XElement(Namespace + raiz,
                 new XAttribute("versao", "1.00"),
                 new XElement(Namespace + "cnpj", "00000001"));
+            if (familia != null)
+            {
+                pedido.AddFirst(new XElement(Namespace + "tipoConsulta", familia));
+                pedido.Add(new XElement(Namespace + "tiqueteSolicitacao", "TIQUETE-SINTETICO-01"),
+                    new XElement(Namespace + "urlAssinada", "https://example.com/arquivo?assinatura=a%2Bb&v=2"));
+            }
 
             ValidarSchema(pedido, esperado: true);
 
-            pedido.Element(Namespace + "cnpj").Value = "00000001000002";
-            ValidarSchema(pedido, esperado: false);
+            foreach (var invalido in new[] { "00000001000002", "0000000\u0661" })
+            {
+                pedido.Element(Namespace + "cnpj").Value = invalido;
+                ValidarSchema(pedido, esperado: false);
+            }
+        }
+
+        [Theory]
+        [InlineData("pagamentos", "retArquivoPagamentos")]
+        [InlineData("recolhimentos", "retArquivoRecolhimentos")]
+        public void ArquivoPreenchidoSerializaEValidaIndividualmenteNoPacote(string familia, string raiz)
+        {
+            var caminho = AACBSModelosTests.Caminho(familia + "-0004-ret-ped-aacbs-baixar-arquivo.xml", true);
+            var envelope = XElement.Load(caminho);
+            var arquivo = new XElement(Assert.Single(envelope.Elements()));
+            Assert.Equal(Namespace + raiz, arquivo.Name);
+            ValidarSchema(arquivo, esperado: true);
+
+            var texto = arquivo.ToString();
+            var serializado = familia == "pagamentos"
+                ? XMLUtility.Deserializar<RetArquivoPagamentos>(texto).GerarXML().OuterXml
+                : XMLUtility.Deserializar<RetArquivoRecolhimentos>(texto).GerarXML().OuterXml;
+            var arquivoSerializado = XElement.Parse(serializado);
+            ValidarSchema(arquivoSerializado, esperado: true);
+            Assert.Equal(arquivo.Element(Namespace + "ni").Value, arquivoSerializado.Element(Namespace + "ni").Value);
+            Assert.Equal(arquivo.Element(Namespace + "tiqueteSolicitacao").Value,
+                arquivoSerializado.Element(Namespace + "tiqueteSolicitacao").Value);
         }
 
         private static void ValidarSchema(XElement elemento, bool esperado)

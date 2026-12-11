@@ -36,6 +36,8 @@ namespace UniNFe.Test.AACBS
         [InlineData("erp-ped-aacbs--BoletoRegistrar.xml")]
         [InlineData("erp-ped-aacbs-gerar-darf-adquirente-ped-sta.xml")]
         [InlineData("erp-ped-aacbs-gerar-darf-contribuinte-alt-con.txt")]
+        [InlineData("erp-ped-aacbs-consultar-pagamentos-ped-sta.xml")]
+        [InlineData("erp-ped-aacbs-consultar-recolhimentos-alt-con.txt")]
         public void MarcadorNoIdentificadorPreservaSufixoDeOutroServico(string nome)
         {
             Assert.False(AACBSArquivos.IdentificarNome(nome));
@@ -60,6 +62,8 @@ namespace UniNFe.Test.AACBS
         [Theory]
         [InlineData("rad", "gerar-darf-adquirente")]
         [InlineData("pcont", "gerar-darf-contribuinte")]
+        [InlineData("pagamentos", "consultar-pagamentos")]
+        [InlineData("recolhimentos", "consultar-recolhimentos")]
         public void RaizDistingueReciboDePedidoComIdentificadorTerminadoEmRet(string familia, string operacao)
         {
             var sufixo = "-ped-aacbs-" + operacao + ".xml";
@@ -83,9 +87,40 @@ namespace UniNFe.Test.AACBS
         }
 
         [Theory]
+        [InlineData("pagamentos", Servicos.AACBSConsultarPagamentos)]
+        [InlineData("recolhimentos", Servicos.AACBSConsultarRecolhimentos)]
+        public void ClassificaPorConteudoEDespachaIdentificadorComMarcadores(string familia, Servicos servico)
+        {
+            const string identificador = "erp-env-ped-ret";
+            var sufixo = "-ped-aacbs-consultar-" + familia;
+            var pedido = File.ReadAllText(AACBSModelosTests.Caminho(familia + "-0001" + sufixo + ".xml"));
+            var recibo = File.ReadAllText(AACBSModelosTests.Caminho(familia + "-0001-ret" + sufixo + ".xml", true));
+            using (var contexto = new Contexto(identificador + sufixo + ".xml", pedido))
+            {
+                var porConteudo = Path.Combine(contexto.Empresa.PastaXmlEnvio, "xml-sem-sufixo-aacbs.xml");
+                File.Copy(contexto.ArquivoEnvio, porConteudo);
+                Assert.Equal(Servicos.Nulo, AACBSArquivos.IdentificarServico(porConteudo));
+                Assert.True(Processar.TentarClassificarAACBS(0, porConteudo, out var ehAACBS));
+                Assert.True(ehAACBS);
+                Assert.Equal(servico, AACBSArquivos.IdentificarServico(contexto.ArquivoEnvio));
+                Assert.Equal(sufixo + ".xml", AACBSArquivos.Extensao(servico).EnvioXML);
+                Assert.Equal("-ret" + sufixo + ".err", AACBSArquivos.Extensao(servico).RetornoERR);
+                contexto.Responder = () => recibo;
+
+                ProcessarArquivo(contexto.ArquivoEnvio);
+
+                Assert.Equal(servico, Assert.Single(contexto.Chamadas).Servico);
+                var retorno = Assert.Single(Directory.GetFiles(contexto.PastaRetorno));
+                Assert.Equal(identificador + "-ret" + sufixo + ".xml", Path.GetFileName(retorno));
+                Assert.Equal(recibo, File.ReadAllText(retorno));
+            }
+        }
+
+        [Theory]
         [InlineData("erp-ped-aacbs-ordem_2026.xml", false)]
         [InlineData("erp-ped-aacbs-autenticar.xml", true)]
         [InlineData("erp-ped-aacbs-consultar-pagamentos.xml", true)]
+        [InlineData("erp-ped-aacbs-consultar-recolhimentos.xml", true)]
         [InlineData("erp-ped-aacbs-consultar-creditos.xml", true)]
         public void RaizLegadaValidaEmProducaoSoResolveCandidatosAmbiguos(string nome, bool esperadoAACBS)
         {
