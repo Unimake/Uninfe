@@ -37,3 +37,5 @@ Se a Receita devolver uma rejeição da abertura, trate `codigoErro` e `mensagem
 ## Próxima etapa
 
 Guarde o `tiqueteSolicitacao` associado à empresa, à credencial e ao ambiente usados na abertura. Use o mesmo tíquete para consultar o andamento. [Consultar situação da solicitação](consultar-situacao-solicitacao.md)
+
+No arquivo final, interprete `origem` pelo domínio de débitos e preserve o código recebido. Por exemplo, o código `56` é válido em débitos. [Códigos de origem e documento no download](baixar-arquivo-retorno.md#dominios-de-origem-e-documento)

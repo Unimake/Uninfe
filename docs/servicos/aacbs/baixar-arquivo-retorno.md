@@ -56,6 +56,22 @@ Os grupos de débitos e créditos informam o tíquete, `ni` com oito ou 14 dígi
 
 Cada `item` diretamente em `apuracao` representa um período identificado por `pa` no formato `MM/AAAA`. Cada período presente contém pelo menos um item fiscal. O ERP pode ler `origem`, `documento` e `chave` para identificar o registro, `emissao`, `registro` e `atualizacao` para obter as datas e `cbs` para ler os valores da família consultada.
 
+<a id="dominios-de-origem-e-documento"></a>
+
+### Domínios de origem e documento
+
+Interprete `origem` conforme o ramo recebido, `retArquivoDebitos` ou `retArquivoCreditos`. Preserve os valores inteiros de `origem` e `documento` como recebidos no XML, inclusive a origem válida `0`.
+
+| Campo no arquivo final | Códigos aceitos pelo contrato atualizado |
+|---|---|
+| `origem` em débitos | `0, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 50, 51, 52, 53, 54, 55, 56` |
+| `origem` em créditos | `0, 20, 23, 32, 52` |
+| `documento` em débitos e créditos | `55, 57, 62, 63, 65, 66, 67, 83, 91, 92, 93, 97, 98` |
+
+Para aceitar todos os códigos da tabela, use uma versão do UniNFe que incorpore o pacote `Unimake.DFe` com os domínios atualizados. O contrato atualizado recusa os documentos `64` e `94` nas duas famílias e as origens antigas de crédito que ficaram fora da tabela, como `31`. Use o XML `1.00` e os pedidos de abertura, situação, link e download descritos no guia. [Fluxo pelo ERP](consulta-debitos-creditos.md)
+
+Na retomada, o UniNFe consulta apenas os registros e arquivos locais da tentativa e valida o XML pelo contrato do pacote instalado. Um arquivo histórico com código removido pode ser recusado nessa etapa. Preserve os resultados históricos tal como foram recebidos.
+
 ### Exemplo de créditos com dados
 
 O retorno contém um crédito em um período. Dentro de `cbs`, o XML informa o valor `apurado` e os grupos de apropriação e utilização.

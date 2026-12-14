@@ -37,3 +37,5 @@ Se a Receita devolver uma rejeição da abertura, trate `codigoErro` e `mensagem
 ## Próxima etapa
 
 Guarde o `tiqueteSolicitacao` associado à empresa, à credencial e ao ambiente usados na abertura. Use o mesmo tíquete para consultar o andamento. [Consultar situação da solicitação](consultar-situacao-solicitacao.md)
+
+No arquivo final, interprete `origem` pelo domínio de créditos e preserve o código recebido. O contrato atualizado admite `0`, `20`, `23`, `32` e `52`. [Códigos de origem e documento no download](baixar-arquivo-retorno.md#dominios-de-origem-e-documento)
