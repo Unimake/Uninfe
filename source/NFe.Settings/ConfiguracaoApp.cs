@@ -1,8 +1,10 @@
 using NFe.Components;
+using Org.BouncyCastle.Asn1.X509;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -2027,6 +2029,23 @@ namespace NFe.Settings
 
             try
             {
+                // O CN pode identificar o titular com "nome:documento", mesmo quando há números no OU.
+                var nomeTitular = ObterNomeComumPrincipal(certificado);
+                var documentoTitular = Regex.Match(nomeTitular,
+                    @":(?:(?<cpf>[0-9]{10,11})|(?<cnpj>[a-zA-Z0-9]{12}[0-9]{2}|[0-9]{13}))\s*$");
+                if(documentoTitular.Success)
+                {
+                    if(documentoTitular.Groups["cpf"].Success)
+                    {
+                        resultado.CPF = documentoTitular.Groups["cpf"].Value.PadLeft(11, '0');
+                    }
+                    else
+                    {
+                        resultado.CNPJ = documentoTitular.Groups["cnpj"].Value.PadLeft(14, '0').ToUpper();
+                    }
+                    return resultado;
+                }
+
                 var cnpjMatch = Regex.Match(certificado, @"(?<![a-zA-Z0-9])([a-zA-Z0-9]{12}\d{2})(?![a-zA-Z0-9])");
                 if(cnpjMatch.Success)
                 {
@@ -2061,6 +2080,22 @@ namespace NFe.Settings
             }
 
             return resultado;
+        }
+
+        private static string ObterNomeComumPrincipal(string certificado)
+        {
+            try
+            {
+                // Subject já apresenta o CN principal primeiro. Preserve essa ordem ao interpretar o texto.
+                var assunto = new X500DistinguishedName(certificado, X500DistinguishedNameFlags.None);
+                var nomesComuns = X509Name.GetInstance(assunto.RawData).GetValueList(X509Name.CN);
+                return nomesComuns.Count > 0 ? nomesComuns[0] : string.Empty;
+            }
+            catch(CryptographicException)
+            {
+                // A busca legada também aceita textos que não são nomes distintos X.500.
+                return string.Empty;
+            }
         }
 
         /// <summary>
