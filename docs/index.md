@@ -52,6 +52,9 @@ Este indice organiza a documentacao Markdown do UniNFe. As paginas devem ser cri
 - [NFS-e Nacional e municipal pelo mesmo cadastro de empresa](servicos/nfse/roteamento-nacional-e-municipal.md) — emissão, consultas e eventos por XML.
 
 - [Apuração Assistida da CBS (AACBS)](servicos/aacbs/consulta-debitos-creditos.md)
+  - [Erros e retomada pelo mesmo tíquete](servicos/aacbs/consulta-debitos-creditos.md#erros-e-retomada)
+  - [Configuração dos ambientes e migração de cadastros](servicos/aacbs/consulta-debitos-creditos.md#configuracao-da-empresa)
+  - [Retomada por ambiente e tíquete](servicos/aacbs/consulta-debitos-creditos.md#retomada-por-ambiente-e-tiquete)
   - [Consultar débitos da CBS](servicos/aacbs/consultar-debitos.md)
   - [Consultar créditos da CBS](servicos/aacbs/consultar-creditos.md)
   - [Consultar pagamentos da CBS](servicos/aacbs/consultar-pagamentos.md)

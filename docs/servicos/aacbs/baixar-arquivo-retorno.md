@@ -1,6 +1,6 @@
 # Baixar o arquivo de retorno da AACBS
 
-Use esta operação para obter o XML de débitos, créditos, pagamentos, recolhimentos ou do resultado de DARF após receber a URL assinada. Envie o pedido pela mesma empresa que abriu a solicitação. O download usa a autorização da própria URL assinada. [Guia da AACBS](consulta-debitos-creditos.md) · [Consultar o link de download](consultar-link-download.md)
+Use esta operação para obter o XML de débitos, créditos, pagamentos, recolhimentos ou do resultado de DARF. Envie o pedido pela mesma empresa que abriu a solicitação. O UniNFe confere a família, o ambiente, a credencial e a URL de download que registrou para o tíquete. O acesso ao armazenamento usa a autorização contida na própria URL assinada. [Retomada por ambiente e tíquete](consulta-debitos-creditos.md#retomada-por-ambiente-e-tiquete) · [Consultar o link de download](consultar-link-download.md)
 
 ## Arquivos
 
@@ -21,7 +21,7 @@ Use a raiz `baixarArquivoRetorno`, o namespace `http://www.unimake.com.br/dfe/aa
 | `tipoConsulta` | Informe `DEBITOS`, `CREDITOS`, `PAGAMENTOS`, `RECOLHIMENTOS`, `DARF_ADQUIRENTE` ou `DARF_CONTRIBUINTE` conforme a família registrada na abertura. |
 | `cnpj` | Informe os oito primeiros dígitos do CNPJ da matriz configurada para AACBS, com os zeros à esquerda. Use a mesma base da abertura. |
 | `tiqueteSolicitacao` | Informe o tíquete recebido na abertura e usado para obter o link. |
-| `urlAssinada` | Use a URL HTTPS absoluta recebida na consulta de link. Preserve o caminho, os parâmetros, os escapes e o comprimento integral, inclusive acima de 255 caracteres. No XML, represente `&` como `&amp;`. Use um endereço sem usuário, senha ou fragmento (`#`). |
+| `urlAssinada` | Use uma URL HTTPS absoluta devolvida e registrada pelo UniNFe na consulta de link do mesmo tíquete. Preserve o caminho, os parâmetros, os escapes e o comprimento integral, inclusive acima de 255 caracteres. No XML, represente `&` como `&amp;`. Use um endereço sem usuário, senha ou fragmento (`#`). |
 | `urlAssinadaExpiraEm` | Campo opcional. Quando a consulta de link devolver a expiração, copie o valor com o fuso para o pedido. Se a expiração informada já tiver sido atingida, o download é recusado. |
 
 O exemplo de pedido usa um tíquete e uma URL sintéticos.
@@ -177,4 +177,6 @@ Quando `cdRetorno` indicar erro, leia `mensagem` e os itens textuais `dadosInval
 
 ## Erros
 
-Se o UniNFe gravar o `.err`, consulte `Message` e `Categoria` para distinguir falhas no pedido, na comunicação ou na validação do retorno. O campo `HttpStatusCode` aparece quando o status HTTP está disponível. Para um link com expiração conhecida já atingida, preserve o tíquete. A possibilidade de obter outro link depende da Receita. A situação remota `EXPIRADA` informa o desfecho da própria solicitação. Mantenha a URL assinada e os dados fiscais fora de logs, chamados e mensagens.
+Se o UniNFe gravar o `.err`, consulte `Message` e `Categoria` para distinguir falhas no pedido, no contexto do tíquete, na comunicação ou na validação do retorno. Para `Categoria|Contexto`, confira a configuração original da empresa, a família e o vínculo da URL com o tíquete. O campo `HttpStatusCode` aparece quando o status HTTP está disponível. Se a URL vencer, solicite outro link com o tíquete e o ambiente originais. A situação remota `EXPIRADA` informa o desfecho da própria solicitação. Mantenha a URL assinada e os dados fiscais fora de logs, chamados e mensagens.
+
+Nos downloads de débitos e créditos, HTTP `404` ou `410` gera um `.err` com aviso de possível lacuna no período. Se a solicitação ainda estiver disponível, obtenha outro link para o mesmo tíquete. Se a solicitação tiver expirado antes de o ERP receber o arquivo, registre a possível lacuna para conciliação. Registre apuração vazia somente quando receber um XML de download válido com o grupo `apuracao` vazio.

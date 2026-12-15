@@ -14,7 +14,7 @@ Use as pastas configuradas para a empresa. O UniNFe preserva o identificador do 
 
 ## Pedido XML
 
-Grave o XML em UTF-8 com a raiz `consultarLinkDownload`, o namespace AACBS e a versão `1.00`. O único campo do pedido é `tiqueteSolicitacao`. Use o mesmo valor enviado na consulta de situação.
+Grave o XML em UTF-8 com a raiz `consultarLinkDownload`, o namespace AACBS e a versão `1.00`. O único campo do pedido é `tiqueteSolicitacao`. Use o mesmo valor enviado na consulta de situação, com o ambiente e a credencial originais. [Retomada por ambiente e tíquete](consulta-debitos-creditos.md#retomada-por-ambiente-e-tiquete)
 
 O exemplo sintético usa o arquivo `creditos-0003-ped-aacbs-consultar-link-download.xml`.
 
@@ -42,7 +42,7 @@ O exemplo sintético corresponde ao arquivo `creditos-0003-ret-ped-aacbs-consult
 | `urlAssinada` | URL HTTPS do arquivo. Preserve o valor integral, inclusive quando ultrapassar 255 caracteres, com os parâmetros e escapes percentuais. Ao gravar o XML do download, represente `&` como `&amp;`. |
 | `urlAssinadaExpiraEm` | Data e hora de expiração, quando informadas pela Receita, com o fuso horário. Respeite a validade e copie o valor recebido para o pedido de download. |
 
-Associe a URL e a expiração ao tíquete e à família que o ERP registrou na abertura. Para RAD e PCONT, este é o link do arquivo de resultado. O eventual `linkDarfPDF` aparece dentro do XML final de DARF. A URL assinada dá acesso temporário ao arquivo fiscal. Restrinja o acesso ao XML de retorno e mantenha a URL fora de logs e mensagens. Descarte a URL depois de usá-la ou quando expirar. A possibilidade de obter outro link depende da Receita. [Baixar o arquivo de retorno](baixar-arquivo-retorno.md)
+O UniNFe registra a URL assinada devolvida para o tíquete e seu contexto. Use uma URL registrada nesse fluxo no pedido de download. No ERP, associe também a URL e a expiração ao tíquete e à família. Para RAD e PCONT, este é o link do arquivo de resultado. O eventual `linkDarfPDF` aparece dentro do XML final de DARF. A URL assinada dá acesso temporário ao arquivo fiscal. Restrinja o acesso ao XML de retorno e mantenha a URL fora de logs e mensagens. Se a URL expirar, use o mesmo tíquete para solicitar outro link à Receita. [Baixar o arquivo de retorno](baixar-arquivo-retorno.md)
 
 ## Erros
 

@@ -14,7 +14,7 @@ Use as pastas configuradas para a empresa. O UniNFe preserva o identificador do 
 
 ## Pedido XML
 
-Grave o XML em UTF-8 com a raiz `consultarSituacaoSolicitacao`, o namespace AACBS e a versão `1.00`. O único campo do pedido é `tiqueteSolicitacao`. Copie o valor recebido na abertura. O ERP mantém a associação entre o tíquete e a família da solicitação.
+Grave o XML em UTF-8 com a raiz `consultarSituacaoSolicitacao`, o namespace AACBS e a versão `1.00`. O único campo do pedido é `tiqueteSolicitacao`. Copie o valor recebido na abertura pelo UniNFe. Antes da consulta, o UniNFe confere a empresa, a base do CNPJ, o ambiente e a credencial registrados para o tíquete. [Retomada por ambiente e tíquete](consulta-debitos-creditos.md#retomada-por-ambiente-e-tiquete)
 
 O exemplo sintético usa o arquivo `creditos-0002-ped-aacbs-consultar-situacao-solicitacao.xml`.
 

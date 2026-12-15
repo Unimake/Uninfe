@@ -141,7 +141,7 @@ Para alterar uma empresa já cadastrada:
 
 ### Configuração da AACBS
 
-O UniNFe ignora os campos da AACBS enviados em `-alt-con.xml` ou `-alt-con.txt` e preserva as credenciais e demais opções da integração ao alterar o cadastro por arquivo. Para configurar a AACBS, use a aba **AACBS** do cadastro da empresa. [Configuração da empresa para AACBS](../servicos/aacbs/consulta-debitos-creditos.md#configuracao-da-empresa)
+O UniNFe ignora os campos da AACBS enviados em `-alt-con.xml` ou `-alt-con.txt` e preserva as credenciais e o ambiente AACBS ao alterar o cadastro por arquivo. Use a aba **AACBS** do cadastro da empresa para selecionar **Produção** ou **Produção Restrita (Piloto)** e salvar a credencial correspondente. [Configuração da empresa para AACBS](../servicos/aacbs/consulta-debitos-creditos.md#configuracao-da-empresa)
 
 A consulta de informações por `-cons-inf.xml` ou `-cons-inf.txt` omite os campos da AACBS. [Consulta de informações do UniNFe](../servicos/uninfe/consulta-informacoes.md)
 
