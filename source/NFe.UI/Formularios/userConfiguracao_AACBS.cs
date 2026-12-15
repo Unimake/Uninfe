@@ -18,6 +18,8 @@ namespace NFe.UI.Formularios
         public userConfiguracao_AACBS()
         {
             InitializeComponent();
+            cbAmbiente.Items.Clear();
+            cbAmbiente.Items.AddRange(new object[] { "Produção", "Produção Restrita (Piloto)" });
         }
 
         public void Populate(Empresa empresa)
@@ -31,7 +33,18 @@ namespace NFe.UI.Formularios
                 txtCnpjMatriz.Text = empresa.AACBSCnpjMatriz ?? string.Empty;
                 txtClientID.Text = empresa.AACBSClientID ?? string.Empty;
                 txtClientSecret.Text = empresa.AACBSClientSecret ?? string.Empty;
-                cbAmbiente.SelectedIndex = ambienteCarregado == (int)TipoAmbiente.Producao ? 0 : -1;
+                switch (ambienteCarregado)
+                {
+                    case (int)TipoAmbiente.Producao:
+                        cbAmbiente.SelectedIndex = 0;
+                        break;
+                    case (int)TipoAmbiente.Homologacao:
+                        cbAmbiente.SelectedIndex = 1;
+                        break;
+                    default:
+                        cbAmbiente.SelectedIndex = -1;
+                        break;
+                }
                 AtualizarControles();
             }
             finally
@@ -76,8 +89,19 @@ namespace NFe.UI.Formularios
                 AACBSClientID = habilitado ? txtClientID.Text : empresa.AACBSClientID,
                 AACBSClientSecret = segredo,
                 AACBSClientSecretProtegido = string.IsNullOrEmpty(segredo) ? empresa.AACBSClientSecretProtegido : null,
-                AACBSAmbiente = habilitado && cbAmbiente.SelectedIndex == 0 ? (int)TipoAmbiente.Producao : ambienteCarregado
+                AACBSAmbiente = habilitado ? ObterAmbienteSelecionado() : empresa.AACBSAmbiente
             };
+        }
+
+        private int ObterAmbienteSelecionado()
+        {
+            switch (cbAmbiente.SelectedIndex)
+            {
+                case 0: return (int)TipoAmbiente.Producao;
+                case 1: return (int)TipoAmbiente.Homologacao;
+                default:
+                    return Empresa.TentarObterAmbienteAACBS(ambienteCarregado, out _) ? 0 : ambienteCarregado;
+            }
         }
 
         private void Alterar(object sender, EventArgs e)
@@ -96,7 +120,9 @@ namespace NFe.UI.Formularios
             txtCnpjMatriz.Enabled = txtClientID.Enabled = txtClientSecret.Enabled = cbAmbiente.Enabled = chkHabilitado.Checked;
             lblAviso.Text = segredoInvalido && string.IsNullOrEmpty(txtClientSecret.Text)
                 ? "O ClientSecret protegido não pôde ser lido. Informe o segredo novamente."
-                : cbAmbiente.SelectedIndex < 0 ? "Selecione o ambiente Produção Beta da Receita Federal." : string.Empty;
+                : chkHabilitado.Checked && cbAmbiente.SelectedIndex < 0
+                    ? "Selecione Produção ou Produção Restrita (Piloto)."
+                    : string.Empty;
         }
 
         public void FocusFirstControl()

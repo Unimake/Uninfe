@@ -21,8 +21,12 @@ namespace NFe.Service.AACBS
         internal const string ExtensaoAbertura = ".tentativa";
         internal const string ExtensaoEntrega = ".entrega";
         internal const string ExtensaoCopia = ".retorno.xml";
+        internal const string ExtensaoCopiaComOrigem = ".retorno-contexto.xml";
+        internal const string ExtensaoConciliacao = ".conciliacao.xml";
 
-        private static readonly byte[] FormatoDesfecho = Encoding.ASCII.GetBytes("AACBS-R2");
+        private const int BitExigeOrigem = 0x80;
+        private static readonly byte[] FormatoDesfechoLegado = Encoding.ASCII.GetBytes("AACBS-R2");
+        private static readonly byte[] FormatoDesfechoComOrigem = Encoding.ASCII.GetBytes("AACBS-R3");
         private const int TamanhoResumo = 32;
 
         internal static string Caminho(Empresa empresa, string arquivo, string extensao, bool criarPasta = true)
@@ -78,22 +82,44 @@ namespace NFe.Service.AACBS
             }
         }
 
-        internal static void RegistrarInicio(FileStream tentativa)
+        internal static void RegistrarInicio(FileStream tentativa, bool exigeOrigem = false)
         {
-            tentativa.WriteByte(EmCurso);
+            tentativa.Position = 0;
+            tentativa.WriteByte((byte)(EmCurso | (exigeOrigem ? BitExigeOrigem : 0)));
             tentativa.Flush(true);
+        }
+
+        internal static int LerEstado(FileStream tentativa, out bool exigeOrigem)
+        {
+            tentativa.Position = 0;
+            var estado = tentativa.ReadByte();
+            // Os valores fora das faixas reconhecidas continuam sendo estados inválidos.
+            var marcado = estado >= BitExigeOrigem + EmCurso && estado <= BitExigeOrigem + FalhaEntregue;
+            exigeOrigem = marcado;
+            if (!marcado && tentativa.Length >= 1 + FormatoDesfechoComOrigem.Length)
+            {
+                // O cabeçalho redundante conserva a exigência se o byte de confirmação for danificado.
+                using (var leitor = new BinaryReader(tentativa, AACBSRetornos.Utf8, true))
+                {
+                    exigeOrigem = leitor.ReadBytes(FormatoDesfechoComOrigem.Length).SequenceEqual(FormatoDesfechoComOrigem);
+                }
+                tentativa.Position = 1;
+            }
+            return marcado ? estado & ~BitExigeOrigem : estado;
         }
 
         internal static void Guardar(FileStream tentativa, int estado, string conteudo)
         {
             var dados = AACBSRetornos.Utf8.GetBytes(conteudo);
+            LerEstado(tentativa, out var exigeOrigem);
+            var formato = exigeOrigem ? FormatoDesfechoComOrigem : FormatoDesfechoLegado;
             tentativa.Position = 1;
             using (var escritor = new BinaryWriter(tentativa, AACBSRetornos.Utf8, true))
             {
-                escritor.Write(FormatoDesfecho);
+                escritor.Write(formato);
                 escritor.Write((byte)estado);
                 escritor.Write(dados.Length);
-                escritor.Write(CalcularResumo(estado, dados));
+                escritor.Write(CalcularResumo(estado, dados, exigeOrigem));
                 escritor.Write(dados);
             }
             tentativa.SetLength(tentativa.Position);
@@ -104,12 +130,13 @@ namespace NFe.Service.AACBS
 
         internal static void MarcarEstado(FileStream tentativa, int estado)
         {
+            LerEstado(tentativa, out var exigeOrigem);
             tentativa.Position = 0;
-            tentativa.WriteByte((byte)estado);
+            tentativa.WriteByte((byte)(estado | (exigeOrigem ? BitExigeOrigem : 0)));
             tentativa.Flush(true);
         }
 
-        internal static string LerConteudo(FileStream tentativa, int estado)
+        internal static string LerConteudo(FileStream tentativa, ref int estado)
         {
             if (!TentarLerDesfecho(tentativa, out var desfecho, out var conteudo))
             {
@@ -119,7 +146,13 @@ namespace NFe.Service.AACBS
             var estadoEsperado = estado == RespostaEntregue || estado == Resposta ? Resposta : Falha;
             if (desfecho != estadoEsperado)
             {
-                throw new InvalidDataException("O desfecho do registro local diverge do estado confirmado.");
+                if (estado != Resposta || desfecho != Falha)
+                {
+                    throw new InvalidDataException("O desfecho do registro local diverge do estado confirmado.");
+                }
+
+                // A falha de entrega pode ter sido gravada antes da confirmação do novo estado.
+                estado = Falha;
             }
             return conteudo;
         }
@@ -131,7 +164,9 @@ namespace NFe.Service.AACBS
             tentativa.Position = 1;
             using (var leitor = new BinaryReader(tentativa, AACBSRetornos.Utf8, true))
             {
-                if (!leitor.ReadBytes(FormatoDesfecho.Length).SequenceEqual(FormatoDesfecho))
+                var formato = leitor.ReadBytes(FormatoDesfechoLegado.Length);
+                var exigeOrigem = formato.SequenceEqual(FormatoDesfechoComOrigem);
+                if (!exigeOrigem && !formato.SequenceEqual(FormatoDesfechoLegado))
                 {
                     return false;
                 }
@@ -151,7 +186,7 @@ namespace NFe.Service.AACBS
                 }
 
                 var dados = leitor.ReadBytes(tamanho);
-                if (dados.Length != tamanho || !CalcularResumo(desfecho, dados).SequenceEqual(resumo))
+                if (dados.Length != tamanho || !CalcularResumo(desfecho, dados, exigeOrigem).SequenceEqual(resumo))
                 {
                     throw new InvalidDataException("Desfecho corrompido no registro local.");
                 }
@@ -161,11 +196,11 @@ namespace NFe.Service.AACBS
             }
         }
 
-        private static byte[] CalcularResumo(int desfecho, byte[] dados)
+        private static byte[] CalcularResumo(int desfecho, byte[] dados, bool exigeOrigem)
         {
             using (var algoritmo = IncrementalHash.CreateHash(HashAlgorithmName.SHA256))
             {
-                algoritmo.AppendData(new[] { (byte)desfecho });
+                algoritmo.AppendData(new[] { (byte)(desfecho | (exigeOrigem ? BitExigeOrigem : 0)) });
                 algoritmo.AppendData(dados);
                 return algoritmo.GetHashAndReset();
             }
@@ -216,6 +251,14 @@ namespace NFe.Service.AACBS
                         .Concat(ListarRegistros(grupo.Key, "*" + ExtensaoCopia)
                             .Where(arquivo => NomeRegistro(arquivo, ExtensaoCopia))
                             .Select(copia => copia.Substring(0, copia.Length - ExtensaoCopia.Length) + ExtensaoAbertura))
+                        .Concat(ListarRegistros(grupo.Key, "*" + ExtensaoCopiaComOrigem)
+                            .Where(arquivo => NomeRegistro(arquivo, ExtensaoCopiaComOrigem))
+                            .SelectMany(copia =>
+                            {
+                                var nome = copia.Substring(0, copia.Length - ExtensaoCopiaComOrigem.Length);
+                                return new[] { nome + ExtensaoAbertura, nome + ExtensaoEntrega };
+                            }))
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
                         .Where(arquivo => File.GetLastWriteTimeUtc(arquivo) <= limiteUtc)
                         .ToArray();
                     if (antigas.Length == 0)
@@ -285,7 +328,7 @@ namespace NFe.Service.AACBS
                 // Permite excluir o registro sem abrir uma janela para outro trabalhador alterá-lo.
                 using (var registro = new FileStream(caminho, FileMode.Open, FileAccess.Read, FileShare.Delete))
                 {
-                    var estado = registro.ReadByte();
+                    var estado = LerEstado(registro, out _);
                     if ((estado != RespostaEntregue && estado != FalhaEntregue) ||
                         (pedido != null && !AACBSArquivos.AusenciaConfirmada(pedido)) ||
                         (limiteUtc.HasValue && File.GetLastWriteTimeUtc(caminho) > limiteUtc.Value))
@@ -298,6 +341,8 @@ namespace NFe.Service.AACBS
                         // Mantém o estado confirmado disponível se a exclusão da cópia falhar.
                         File.Delete(Path.ChangeExtension(caminho, ExtensaoCopia));
                     }
+                    File.Delete(Path.ChangeExtension(caminho, ExtensaoCopiaComOrigem));
+                    File.Delete(Path.ChangeExtension(caminho, AACBSContextoSolicitacao.ExtensaoOrigem));
                     if (string.Equals(Path.GetExtension(caminho), ExtensaoEntrega, StringComparison.OrdinalIgnoreCase))
                     {
                         File.Delete(caminho);

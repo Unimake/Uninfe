@@ -22,6 +22,7 @@ namespace NFe.Service.AACBS
             internal string Ramo { get; }
             internal string Tiquete { get; }
             internal bool EhPagamentoOuRecolhimento { get; }
+            internal bool EhDebitoOuCredito => Ramo == "retArquivoDebitos" || Ramo == "retArquivoCreditos";
 
             internal ReferenciaDownload(string ramo, string tiquete = null, bool ehPagamentoOuRecolhimento = false)
             {
@@ -39,11 +40,12 @@ namespace NFe.Service.AACBS
         private readonly Servico servicoDll;
         private readonly bool abertura;
         private readonly bool confereCnpj;
+        private bool EhLink => Servico == Servicos.AACBSConsultarLinkDownload;
         private bool EhAberturaDarf => Servico == Servicos.AACBSGerarDarfAdquirente ||
             Servico == Servicos.AACBSGerarDarfContribuinte;
         private bool EhAberturaPagamentosOuRecolhimentos => Servico == Servicos.AACBSConsultarPagamentos ||
             Servico == Servicos.AACBSConsultarRecolhimentos;
-        private bool ExigeRegistroDeAberturaNaRetomada => EhAberturaDarf || EhAberturaPagamentosOuRecolhimentos;
+        private bool EhAberturaDebitoOuCredito => Servico == Servicos.AACBSConsultarDebitos || Servico == Servicos.AACBSConsultarCreditos;
 
         protected TaskAACBS(string arquivo, Servicos servico, Servico servicoDll, string raizEnvio, bool abertura = false)
         {
@@ -89,13 +91,30 @@ namespace NFe.Service.AACBS
                     throw new AACBSFalha("Arquivo", "Informe a base de oito dígitos do CNPJ da matriz configurada para AACBS.");
                 }
 
+                var contexto = AACBSContextoSolicitacao.Capturar(empresa, configuracao, cnpjBase);
                 if (abertura)
                 {
-                    ExecutarAbertura(empresa, xml, configuracao);
+                    ExecutarComRegistro(empresa, xml, configuracao, contexto, FamiliaDaAbertura());
                 }
                 else
                 {
-                    ExecutarConsulta(empresa, xml, configuracao, download);
+                    var tiquete = raiz["tiqueteSolicitacao", AACBSArquivos.NamespaceXml]?.InnerText;
+                    if (string.IsNullOrEmpty(tiquete))
+                    {
+                        throw new AACBSFalha("Arquivo", "Informe o tíquete da solicitação AACBS.");
+                    }
+
+                    var familia = raiz["tipoConsulta", AACBSArquivos.NamespaceXml]?.InnerText;
+                    var url = download == null ? null : raiz["urlAssinada", AACBSArquivos.NamespaceXml]?.InnerText ?? string.Empty;
+                    familia = contexto.Validar(empresa, tiquete, familia, url);
+                    if (EhLink)
+                    {
+                        ExecutarComRegistro(empresa, xml, configuracao, contexto, familia, tiquete);
+                    }
+                    else
+                    {
+                        ExecutarConsulta(empresa, xml, configuracao, download);
+                    }
                 }
             }
             catch (AACBSFalha falha)
@@ -113,6 +132,20 @@ namespace NFe.Service.AACBS
             }
         }
 
+        private string FamiliaDaAbertura()
+        {
+            switch (Servico)
+            {
+                case Servicos.AACBSConsultarDebitos: return "DEBITOS";
+                case Servicos.AACBSConsultarCreditos: return "CREDITOS";
+                case Servicos.AACBSConsultarPagamentos: return "PAGAMENTOS";
+                case Servicos.AACBSConsultarRecolhimentos: return "RECOLHIMENTOS";
+                case Servicos.AACBSGerarDarfAdquirente: return "DARF_ADQUIRENTE";
+                case Servicos.AACBSGerarDarfContribuinte: return "DARF_CONTRIBUINTE";
+                default: throw new InvalidOperationException("Serviço de abertura AACBS desconhecido.");
+            }
+        }
+
         private ReferenciaDownload IdentificarDownload(XmlElement raiz)
         {
             if (Servico != Servicos.AACBSBaixarArquivoRetorno)
@@ -123,8 +156,8 @@ namespace NFe.Service.AACBS
             var familia = raiz?["tipoConsulta", AACBSArquivos.NamespaceXml]?.InnerText;
             switch (familia)
             {
-                case "DEBITOS": return new ReferenciaDownload("retArquivoDebitos");
-                case "CREDITOS": return new ReferenciaDownload("retArquivoCreditos");
+                case "DEBITOS": return new ReferenciaDownload("retArquivoDebitos", TiqueteDoDownload(raiz, "AACBS"));
+                case "CREDITOS": return new ReferenciaDownload("retArquivoCreditos", TiqueteDoDownload(raiz, "AACBS"));
                 case "PAGAMENTOS":
                     return new ReferenciaDownload("retArquivoPagamentos", TiqueteDoDownload(raiz, "AACBS"), ehPagamentoOuRecolhimento: true);
                 case "RECOLHIMENTOS":
@@ -168,7 +201,7 @@ namespace NFe.Service.AACBS
                     return;
                 }
 
-                if (ExigeRegistroDeAberturaNaRetomada)
+                if (abertura)
                 {
                     ConservarAberturaInterrompida(empresa);
                     return;
@@ -180,7 +213,7 @@ namespace NFe.Service.AACBS
                 }
 
                 throw new AACBSFalha("Tentativa",
-                    "O processamento local foi interrompido antes de registrar um resultado. Envie um novo pedido com outro identificador.");
+                    "O processamento local foi interrompido antes de registrar um resultado. Repita apenas esta etapa com outro identificador de arquivo e o mesmo tíquete, se o seu contexto estiver comprovado.");
             }
             catch (AACBSFalha falha)
             {
@@ -212,7 +245,7 @@ namespace NFe.Service.AACBS
                 {
                     return;
                 }
-                if (nova && EhAberturaPagamentosOuRecolhimentos)
+                if (nova && !EhAberturaDarf)
                 {
                     // Reserve a identidade antes de retirar de Temp um pedido que pode ter sido enviado.
                     AACBSTentativa.RegistrarInicio(tentativa);
@@ -429,7 +462,8 @@ namespace NFe.Service.AACBS
             throw new AACBSFalha(categoria, mensagem, categoria == "Retorno" && abertura);
         }
 
-        private void ExecutarAbertura(Empresa empresa, string xml, Configuracao configuracao)
+        private void ExecutarComRegistro(Empresa empresa, string xml, Configuracao configuracao,
+            AACBSContextoSolicitacao contexto, string familia, string tiquete = null)
         {
             FileStream tentativa;
             bool nova;
@@ -450,50 +484,54 @@ namespace NFe.Service.AACBS
                 return;
             }
 
-            if (!nova)
+            try
             {
                 using (tentativa)
                 {
-                    TratarRegistro(empresa, tentativa, caminho, reconciliando: false);
+                    if (!nova)
+                    {
+                        TratarRegistro(empresa, tentativa, caminho, reconciliando: false);
+                        return;
+                    }
+
+                    try
+                    {
+                        AACBSTentativa.RegistrarInicio(tentativa, exigeOrigem: true);
+                        // Registra a origem antes da chamada para recuperá-la mesmo após troca de configuração.
+                        contexto.GuardarOrigem(caminho, familia, tiquete);
+                    }
+                    catch (Exception)
+                    {
+                        RegistrarFalha(empresa, tentativa, new AACBSFalha("Armazenamento",
+                            "Não foi possível registrar a origem da tentativa. O pedido não foi enviado."));
+                        return;
+                    }
+
+                    string retorno;
+                    try
+                    {
+                        retorno = ExecutarEConferirRetorno(xml, configuracao);
+                    }
+                    catch (AACBSFalha falha)
+                    {
+                        RegistrarFalha(empresa, tentativa, falha, exigirRegistro: EhAberturaPagamentosOuRecolhimentos);
+                        return;
+                    }
+
+                    if (GuardarTentativa(tentativa, AACBSTentativa.Resposta, retorno))
+                    {
+                        EntregarRegistro(empresa, tentativa, retorno, erro: false, recuperado: false);
+                    }
+                    else
+                    {
+                        // A recuperação escreve o contexto antes de publicar a cópia ao ERP.
+                        PreservarCopiaLocal(empresa, retorno, AACBSTentativa.ExtensaoCopiaComOrigem);
+                    }
                 }
-                AACBSTentativa.LimparDesfechoEntregue(caminho, Servico, NomeArquivoXML);
-                return;
             }
-
-            using (tentativa)
+            finally
             {
-                try
-                {
-                    AACBSTentativa.RegistrarInicio(tentativa);
-                }
-                catch (Exception)
-                {
-                    throw new AACBSFalha("Armazenamento", "Não foi possível registrar o início da tentativa. O pedido não foi enviado.");
-                }
-
-                string retorno;
-                try
-                {
-                    retorno = ExecutarEConferirRetorno(xml, configuracao);
-                }
-                catch (AACBSFalha falha)
-                {
-                    RegistrarFalha(empresa, tentativa, falha, exigirRegistro: EhAberturaPagamentosOuRecolhimentos);
-                    return;
-                }
-
-                if (GuardarTentativa(tentativa, AACBSTentativa.Resposta, retorno))
-                {
-                    EntregarRegistro(empresa, tentativa, retorno, erro: false, recuperado: false);
-                }
-                else if (EhAberturaPagamentosOuRecolhimentos)
-                {
-                    PreservarCopiaLocal(empresa, retorno);
-                }
-                else
-                {
-                    EntregarSemRegistro(empresa, retorno, erro: false);
-                }
+                AACBSTentativa.LimparDesfechoEntregue(caminho, Servico, NomeArquivoXML);
             }
         }
 
@@ -552,8 +590,8 @@ namespace NFe.Service.AACBS
         private void TratarRegistro(Empresa empresa, FileStream tentativa, string caminho, bool reconciliando,
             ReferenciaDownload download = null)
         {
-            var estado = tentativa.ReadByte();
-            if (estado == AACBSTentativa.RespostaEntregue && reconciliando && !ExigeRegistroDeAberturaNaRetomada &&
+            var estado = AACBSTentativa.LerEstado(tentativa, out var exigeOrigem);
+            if (estado == AACBSTentativa.RespostaEntregue && reconciliando && !abertura &&
                 Servico != Servicos.AACBSBaixarArquivoRetorno)
             {
                 AACBSRetornos.RemoverPedido(NomeArquivoXML, Servico);
@@ -566,19 +604,45 @@ namespace NFe.Service.AACBS
                 return;
             }
 
+            if (abertura)
+            {
+                var conciliacao = Path.ChangeExtension(caminho, AACBSTentativa.ExtensaoConciliacao);
+                if (LerXmlLocal(conciliacao, null, out _) != null)
+                {
+                    if (!exigeOrigem)
+                    {
+                        AACBSTentativa.RegistrarInicio(tentativa, exigeOrigem: true);
+                    }
+                    RegistrarFalhaDeContexto(empresa, tentativa, Path.GetFileName(conciliacao),
+                        "A abertura AACBS foi encaminhada para conciliação após uma falha na comprovação de origem.");
+                    return;
+                }
+            }
+
             download = ReferenciaDownloadRecuperada(download);
             var resposta = estadoConfirmado ? null : LerRespostaDaTentativa(tentativa, download);
-            var arquivoRecuperado = Path.ChangeExtension(caminho, AACBSTentativa.ExtensaoCopia);
             var copiaIncompativel = false;
-            if (resposta == null)
+            if (resposta == null && (abertura || EhLink))
             {
-                resposta = LerXmlLocal(arquivoRecuperado, download, out copiaIncompativel);
+                var copiaComOrigem = Path.ChangeExtension(caminho, AACBSTentativa.ExtensaoCopiaComOrigem);
+                resposta = LerXmlLocal(copiaComOrigem, download, out copiaIncompativel);
+                if (!exigeOrigem && (resposta != null || copiaIncompativel))
+                {
+                    // A cópia atual conserva a exigência mesmo se o diário precisar ser reconstruído.
+                    AACBSTentativa.RegistrarInicio(tentativa, exigeOrigem: true);
+                    exigeOrigem = true;
+                }
+            }
+            if (resposta == null && !exigeOrigem)
+            {
+                var copiaLegada = Path.ChangeExtension(caminho, AACBSTentativa.ExtensaoCopia);
+                resposta = LerXmlLocal(copiaLegada, download, out copiaIncompativel);
             }
 
             if (resposta == null)
             {
                 // O recibo de abertura de pagamentos ou recolhimentos depende do vínculo com a tentativa local.
-                if ((EhAberturaDarf || Servico == Servicos.AACBSBaixarArquivoRetorno) &&
+                if (!exigeOrigem && (EhAberturaDarf || Servico == Servicos.AACBSBaixarArquivoRetorno) &&
                     TentarRecuperarPublicacao(empresa, tentativa, download))
                 {
                     return;
@@ -587,10 +651,14 @@ namespace NFe.Service.AACBS
                 var mensagem = EhAberturaDarf
                     ? "A abertura do DARF ficou sem resultado recuperável. Concilie o desfecho da solicitação antes de decidir sobre outra abertura."
                     : "Já existe um registro sem resultado recuperável para este identificador. O pedido não foi reenviado.";
+                if (EhAberturaDebitoOuCredito)
+                {
+                    mensagem = "A abertura da consulta ficou sem desfecho recuperável e foi reservada para conciliação. Se já houver um tíquete com contexto comprovado, retome pelo mesmo tíquete.";
+                }
                 var falha = copiaIncompativel && !EhAberturaDarf
-                    ? RetornoInvalido(0)
+                    ? RetornoInvalido(0, EhAberturaDebitoOuCredito ? mensagem : null)
                     : new AACBSFalha("Tentativa", mensagem, abertura);
-                RegistrarFalha(empresa, tentativa, falha, exigirRegistro: ExigeRegistroDeAberturaNaRetomada);
+                RegistrarFalha(empresa, tentativa, falha, exigirRegistro: abertura);
                 return;
             }
 
@@ -609,7 +677,7 @@ namespace NFe.Service.AACBS
             {
                 if (estadoConfirmado)
                 {
-                    conteudo = AACBSTentativa.LerConteudo(tentativa, estado);
+                    conteudo = AACBSTentativa.LerConteudo(tentativa, ref estado);
                     erro = estado == AACBSTentativa.Falha || estado == AACBSTentativa.FalhaEntregue;
                 }
                 else if (AACBSTentativa.TentarLerDesfecho(tentativa, out var desfecho, out conteudo))
@@ -658,7 +726,8 @@ namespace NFe.Service.AACBS
             }
             else
             {
-                EntregarRegistro(empresa, tentativa, conteudo, erro, recuperado: true);
+                EntregarRegistro(empresa, tentativa, conteudo, erro, recuperado: true,
+                    republicacaoConfirmada: estado == AACBSTentativa.RespostaEntregue);
             }
             return true;
         }
@@ -676,8 +745,30 @@ namespace NFe.Service.AACBS
             }
         }
 
-        private void EntregarRegistro(Empresa empresa, FileStream tentativa, string conteudo, bool erro, bool recuperado)
+        private void EntregarRegistro(Empresa empresa, FileStream tentativa, string conteudo, bool erro, bool recuperado,
+            bool republicacaoConfirmada = false)
         {
+            if (!erro && !republicacaoConfirmada && (abertura || EhLink))
+            {
+                try
+                {
+                    AACBSTentativa.LerEstado(tentativa, out var exigeOrigem);
+                    AACBSContextoSolicitacao.RegistrarRetorno(empresa, tentativa.Name, conteudo, abertura,
+                        exigeOrigem, abertura ? FamiliaDaAbertura() : null);
+                }
+                catch (Exception ex) when (ex is AACBSFalha || ex is XmlException ||
+                                           ex is DecoderFallbackException || ex is FormatException)
+                {
+                    PreservarEComunicarFalhaDeContexto(empresa, tentativa, conteudo, ex as AACBSFalha);
+                    return;
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                {
+                    AACBSRetornos.Registrar(Servico, "O resultado aguarda a gravação do contexto local AACBS.");
+                    return;
+                }
+            }
+
             if (erro)
             {
                 if (!AACBSRetornos.PublicarErro(empresa, NomeArquivoXML, Servico, conteudo, recuperado))
@@ -703,6 +794,30 @@ namespace NFe.Service.AACBS
             {
                 AACBSRetornos.RemoverPedido(NomeArquivoXML, Servico);
             }
+        }
+
+        private void PreservarEComunicarFalhaDeContexto(Empresa empresa, FileStream tentativa, string retorno, AACBSFalha falha)
+        {
+            string recibo;
+            try
+            {
+                // O diário mantém a resposta até haver uma cópia durável para conciliação.
+                recibo = AACBSContextoSolicitacao.PreservarParaConciliacao(tentativa.Name, retorno);
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                AACBSRetornos.Registrar(Servico, "O resultado aguarda o arquivamento para conciliação AACBS.");
+                return;
+            }
+
+            RegistrarFalhaDeContexto(empresa, tentativa, recibo,
+                falha?.Message ?? "A comprovação de origem do resultado AACBS está inválida.");
+        }
+
+        private void RegistrarFalhaDeContexto(Empresa empresa, FileStream tentativa, string recibo, string mensagem)
+        {
+            RegistrarFalha(empresa, tentativa, new AACBSFalha("Contexto",
+                mensagem + " Consulte o arquivo " + recibo + " na pasta Erro\\AACBS.", abertura), exigirRegistro: true);
         }
 
         private bool TentarConfirmarEntrega(FileStream tentativa, bool erro)
@@ -808,11 +923,11 @@ namespace NFe.Service.AACBS
             PreservarCopiaLocal(empresa, retorno);
         }
 
-        private void PreservarCopiaLocal(Empresa empresa, string retorno)
+        private void PreservarCopiaLocal(Empresa empresa, string retorno, string extensao = AACBSTentativa.ExtensaoCopia)
         {
             try
             {
-                var copia = AACBSTentativa.Caminho(empresa, NomeArquivoXML, AACBSTentativa.ExtensaoCopia);
+                var copia = AACBSTentativa.Caminho(empresa, NomeArquivoXML, extensao);
                 TFunctions.GravarRetornoLocal(copia, retorno, atomico: true);
             }
             catch (Exception)
@@ -830,7 +945,9 @@ namespace NFe.Service.AACBS
 
             var caminho = CaminhoRegistro(empresa, criarPasta: false);
             var copia = Path.ChangeExtension(caminho, AACBSTentativa.ExtensaoCopia);
-            if (RegistroAusente(copia))
+            if (RegistroAusente(copia) && (!(abertura || EhLink) ||
+                RegistroAusente(Path.ChangeExtension(caminho, AACBSTentativa.ExtensaoCopiaComOrigem))) &&
+                (!abertura || RegistroAusente(Path.ChangeExtension(caminho, AACBSTentativa.ExtensaoConciliacao))))
             {
                 return false;
             }
@@ -927,6 +1044,16 @@ namespace NFe.Service.AACBS
                         ? observacao.Etapa
                         : null;
                     var httpAutenticacao = etapa == "Autenticacao" ? observacao.HttpStatusCode : 0;
+                    if (download?.EhDebitoOuCredito == true)
+                    {
+                        var httpDownload = http != 0 ? (int)http : etapa == "Servico" ? observacao.HttpStatusCode : 0;
+                        if (httpDownload == 404 || httpDownload == 410)
+                        {
+                            throw new AACBSFalha("Download",
+                                "O arquivo da apuração está indisponível e pode haver uma lacuna no período. Obtenha outro link para o mesmo tíquete se a solicitação ainda estiver disponível.",
+                                http: httpDownload);
+                        }
+                    }
                     throw ClassificarFalha(ex, (int)http, etapa, httpAutenticacao);
                 }
             }
@@ -992,8 +1119,8 @@ namespace NFe.Service.AACBS
             }
         }
 
-        private AACBSFalha RetornoInvalido(int http) =>
-            new AACBSFalha("Retorno", "O serviço não devolveu um XML de aplicação válido.", abertura, http);
+        private AACBSFalha RetornoInvalido(int http, string mensagem = null) =>
+            new AACBSFalha("Retorno", mensagem ?? "O serviço não devolveu um XML de aplicação válido.", abertura, http);
 
         private AACBSFalha ClassificarFalha(Exception ex, int http, string etapa, int httpAutenticacao)
         {

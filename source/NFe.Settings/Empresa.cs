@@ -1,6 +1,7 @@
 ﻿using NFe.Components;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography.X509Certificates;
@@ -762,7 +763,18 @@ namespace NFe.Settings
         public bool AACBSHabilitado { get; set; }
         public string AACBSCnpjMatriz { get; set; }
         public string AACBSClientID { get; set; }
+
+        [XmlIgnore]
         public int AACBSAmbiente { get; set; }
+
+        // Mantém o elemento existente e permite carregar o cadastro fiscal mesmo com um ambiente AACBS ilegível.
+        [XmlElement(nameof(AACBSAmbiente))]
+        public string AACBSAmbienteXml
+        {
+            get => XmlConvert.ToString(AACBSAmbiente);
+            set => AACBSAmbiente = int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var ambiente)
+                ? ambiente : 0;
+        }
 
         [XmlIgnore]
         public string AACBSClientSecret { get; set; }
@@ -849,16 +861,35 @@ namespace NFe.Settings
             return string.Equals(valor ?? string.Empty, anterior ?? string.Empty, StringComparison.Ordinal);
         }
 
-        public string ObterErroConfiguracaoAACBS()
+        internal static bool TentarObterAmbienteAACBS(int ambiente, out TipoAmbiente tipoAmbiente)
         {
+            switch (ambiente)
+            {
+                case (int)TipoAmbiente.Producao:
+                    tipoAmbiente = TipoAmbiente.Producao;
+                    return true;
+                case (int)TipoAmbiente.Homologacao:
+                    tipoAmbiente = TipoAmbiente.Homologacao;
+                    return true;
+                default:
+                    tipoAmbiente = default(TipoAmbiente);
+                    return false;
+            }
+        }
+
+        public string ObterErroConfiguracaoAACBS() => ObterErroConfiguracaoAACBS(out _);
+
+        private string ObterErroConfiguracaoAACBS(out TipoAmbiente ambiente)
+        {
+            var ambienteValido = TentarObterAmbienteAACBS(AACBSAmbiente, out ambiente);
             if (!AACBSHabilitado)
             {
                 return "A integração AACBS está desabilitada para esta empresa.";
             }
 
-            if (AACBSAmbiente != (int)TipoAmbiente.Producao)
+            if (!ambienteValido)
             {
-                return "O ambiente configurado para AACBS não é suportado. Selecione Produção Beta da Receita Federal.";
+                return "Selecione Produção ou Produção Restrita (Piloto) na aba AACBS.";
             }
 
             if (AACBSCnpjMatriz == null || AACBSCnpjMatriz.Length != 14 ||
@@ -885,7 +916,7 @@ namespace NFe.Settings
         {
             lock (configuracaoLock)
             {
-                var erro = ObterErroConfiguracaoAACBS();
+                var erro = ObterErroConfiguracaoAACBS(out var ambiente);
                 if (erro != null)
                 {
                     throw new InvalidOperationException(erro);
@@ -901,7 +932,7 @@ namespace NFe.Settings
                 var configuracao = new Configuracao
                 {
                     TipoDFe = TipoDFe.AACBS,
-                    TipoAmbiente = (TipoAmbiente)AACBSAmbiente,
+                    TipoAmbiente = ambiente,
                     ClientID = AACBSClientID,
                     ClientSecret = AACBSClientSecret,
                     HasProxy = false
@@ -1509,7 +1540,7 @@ namespace NFe.Settings
             empresa.EFreteSenha = string.Empty;
 
             empresa.AACBSHabilitado = false;
-            empresa.AACBSAmbiente = (int)TipoAmbiente.Producao;
+            empresa.AACBSAmbiente = 0;
             empresa.AACBSCnpjMatriz = null;
             empresa.AACBSClientID = null;
             empresa.AACBSClientSecret = null;
