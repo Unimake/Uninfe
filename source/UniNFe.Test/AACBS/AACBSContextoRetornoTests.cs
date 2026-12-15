@@ -132,7 +132,11 @@ namespace UniNFe.Test.AACBS
                 Assert.Equal(ClientID, chamada.Configuracao.ClientID);
                 Assert.True(reservaExistiaNaChamada);
                 Assert.Equal(retorno, File.ReadAllText(retornoOriginal));
-                Assert.Equal(AACBSTentativa.RespostaEntregue, (int)File.ReadAllBytes(registroOriginal)[0]);
+                using (var tentativa = File.OpenRead(registroOriginal))
+                {
+                    Assert.Equal(AACBSTentativa.RespostaEntregue, AACBSTentativa.LerEstado(tentativa, out var exigeOrigem));
+                    Assert.True(exigeOrigem);
+                }
                 Assert.Empty(Directory.GetFiles(outraEmpresa.PastaXmlRetorno));
                 Assert.Empty(Directory.GetDirectories(outraEmpresa.PastaXmlErro));
                 Assert.False(File.Exists(contexto.ArquivoEnvio));
@@ -566,7 +570,13 @@ namespace UniNFe.Test.AACBS
                 Assert.Empty(contexto.Chamadas);
                 var retorno = Assert.Single(Directory.GetFiles(contexto.PastaRetorno));
                 Assert.Equal(id + "-ret-ped-aacbs-" + operacao + ".err", Path.GetFileName(retorno));
-                Assert.Contains("Categoria|Retorno", File.ReadAllText(retorno));
+                var erro = File.ReadAllText(retorno);
+                Assert.Contains("Categoria|Retorno", erro);
+                if (abertura)
+                {
+                    Assert.Contains("ResultadoIndeterminado|true", erro);
+                    Assert.Contains("retome pelo mesmo tíquete", erro);
+                }
             }
         }
 

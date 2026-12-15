@@ -7,6 +7,9 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
+using System.Security;
+using System.Xml;
+using System.Xml.Linq;
 using UniNFe.Test.Abstractions;
 using Unimake.Business.DFe.Servicos;
 using Xunit;
@@ -55,7 +58,8 @@ namespace UniNFe.Test.AACBS
             private readonly string senhaAnterior = ConfiguracaoApp.ProxySenha;
             private readonly Func<Servicos, string, Configuracao, string> executorAnterior = TaskAACBS.ExecutarServico;
 
-            internal Contexto(string nome, string conteudo, TipoAplicativo tipo = TipoAplicativo.Nfe) : base(nome, conteudo)
+            internal Contexto(string nome, string conteudo, TipoAplicativo tipo = TipoAplicativo.Nfe,
+                bool registrarContexto = true) : base(nome, conteudo)
             {
                 Propriedade.PastaExecutavel = PastaTemporaria;
                 Directory.CreateDirectory(Propriedade.PastaLog);
@@ -65,6 +69,10 @@ namespace UniNFe.Test.AACBS
                 ConfiguracaoApp.ChecarConexaoInternet = false;
                 ConfiguracaoApp.Proxy = false;
                 ConfiguracaoApp.DetectarConfiguracaoProxyAuto = false;
+                if (registrarContexto)
+                {
+                    RegistrarOrigemSintetica(Empresa, conteudo);
+                }
                 TaskAACBS.ExecutarServico = (servico, xml, configuracao) =>
                 {
                     Chamadas.Add(new Chamada(servico, xml, configuracao));
@@ -125,6 +133,54 @@ namespace UniNFe.Test.AACBS
                 ConfiguracaoApp.ProxySenha = senhaAnterior;
                 base.Dispose();
             }
+        }
+
+        // Testes focados em uma única etapa recebem um histórico sintético. Os testes do fluxo abrem o tíquete por arquivo.
+        internal static void RegistrarOrigemSintetica(Empresa empresa, string pedido)
+        {
+            if (string.IsNullOrWhiteSpace(pedido))
+            {
+                return;
+            }
+            XElement raiz;
+            try
+            {
+                raiz = XElement.Parse(pedido, LoadOptions.PreserveWhitespace);
+            }
+            catch (XmlException)
+            {
+                return;
+            }
+            XNamespace ns = AACBSModelosTests.NamespaceAACBS;
+            var tiquete = raiz.Element(ns + "tiqueteSolicitacao");
+            if (raiz.Name.Namespace != ns || string.IsNullOrEmpty(tiquete?.Value) ||
+                (raiz.Name.LocalName != "consultarSituacaoSolicitacao" &&
+                 raiz.Name.LocalName != "consultarLinkDownload" &&
+                 raiz.Name.LocalName != "baixarArquivoRetorno"))
+            {
+                return;
+            }
+
+            var configuracao = empresa.CriarConfiguracaoAACBS(out var cnpjBase);
+            var contexto = AACBSContextoSolicitacao.Capturar(empresa, configuracao, cnpjBase);
+            var familia = (string)raiz.Element(ns + "tipoConsulta") ?? "DEBITOS";
+            RegistrarRetornoSintetico(empresa, contexto, familia, "retAbertura", tiquete, abertura: true);
+            var url = raiz.Element(ns + "urlAssinada");
+            if (url != null)
+            {
+                RegistrarRetornoSintetico(empresa, contexto, familia, "retConsultarLinkDownload", url, abertura: false, tiquete: tiquete.Value);
+            }
+        }
+
+        private static void RegistrarRetornoSintetico(Empresa empresa, AACBSContextoSolicitacao contexto, string familia,
+            string raiz, XElement elemento, bool abertura, string tiquete = null)
+        {
+            var caminho = AACBSTentativa.Caminho(empresa, Guid.NewGuid().ToString("N"), AACBSTentativa.ExtensaoAbertura);
+            contexto.GuardarOrigem(caminho, familia, tiquete);
+            var tag = elemento.Name.LocalName;
+            var texto = SecurityElement.Escape(elemento.Value).Replace("\r", "&#xD;");
+            AACBSContextoSolicitacao.RegistrarRetorno(empresa, caminho, Xml(raiz, "<" + tag + ">" + texto + "</" + tag + ">"), abertura);
+            File.Delete(Path.ChangeExtension(caminho, AACBSContextoSolicitacao.ExtensaoOrigem));
         }
 
         internal sealed class Chamada

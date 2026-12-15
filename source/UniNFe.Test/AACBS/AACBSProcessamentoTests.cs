@@ -249,6 +249,7 @@ namespace UniNFe.Test.AACBS
                 var outraEmpresa = contexto.AdicionarEmpresa(TipoAplicativo.Nfse);
                 outraEmpresa.AACBSClientID = "id-sintetico-outra";
                 outraEmpresa.AACBSClientSecret = "segredo-sintetico-outra";
+                RegistrarOrigemSintetica(outraEmpresa, pedido);
                 Assert.Equal(contexto.Empresa.CNPJ, outraEmpresa.CNPJ);
                 contexto.Responder = () => resposta;
                 var arquivo = Path.Combine(outraEmpresa.PastaXmlEnvio, "Temp", nome);

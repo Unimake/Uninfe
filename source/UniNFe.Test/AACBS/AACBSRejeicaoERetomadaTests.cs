@@ -226,6 +226,7 @@ namespace UniNFe.Test.AACBS
             using (var contexto = new Contexto(nome, ""))
             {
                 contexto.Empresa.AmbienteCodigo = 1;
+                RegistrarOrigemSintetica(contexto.Empresa, xml);
                 contexto.Responder = () => Situacao("PENDENTE");
                 File.Delete(contexto.ArquivoEnvio);
                 var arquivo = origem == "temp"
@@ -293,7 +294,7 @@ namespace UniNFe.Test.AACBS
 
         [Theory]
         [InlineData(Servicos.AACBSConsultarDebitos, false, 1)]
-        [InlineData(Servicos.AACBSConsultarDebitos, true, 2)]
+        [InlineData(Servicos.AACBSConsultarDebitos, true, 0)]
         [InlineData(Servicos.AACBSConsultarPagamentos, false, 1)]
         [InlineData(Servicos.AACBSConsultarRecolhimentos, false, 1)]
         public void IntegracaoInativaOuAmbienteSemRotaFalhamLocalmente(Servicos servico, bool habilitado, int ambiente)
@@ -722,8 +723,17 @@ namespace UniNFe.Test.AACBS
                 ProcessarArquivo(arquivo);
                 Processar.ReconciliarPedidoAACBS(0, arquivo);
 
-                var registro = AACBSTentativa.Caminho(contexto.Empresa, arquivo, ".tentativa");
-                Assert.Equal(falhaNoServico ? AACBSTentativa.Falha : AACBSTentativa.Resposta, (int)File.ReadAllBytes(registro)[0]);
+                var registro = AACBSTentativa.Caminho(contexto.Empresa, arquivo, AACBSTentativa.ExtensaoAbertura);
+                int LerEstadoDaTentativa()
+                {
+                    using (var tentativa = File.OpenRead(registro))
+                    {
+                        var estadoPersistido = AACBSTentativa.LerEstado(tentativa, out var exigeOrigem);
+                        Assert.True(exigeOrigem);
+                        return estadoPersistido;
+                    }
+                }
+                Assert.Equal(falhaNoServico ? AACBSTentativa.Falha : AACBSTentativa.Resposta, LerEstadoDaTentativa());
                 Assert.Single(contexto.Chamadas);
                 Assert.True(File.Exists(arquivo));
 
@@ -741,7 +751,7 @@ namespace UniNFe.Test.AACBS
                     Processar.ReconciliarPedidoAACBS(0, arquivo);
 
                     Assert.True(File.Exists(arquivo));
-                    Assert.Equal(falhaNoServico ? AACBSTentativa.Falha : AACBSTentativa.Resposta, (int)File.ReadAllBytes(registro)[0]);
+                    Assert.Equal(falhaNoServico ? AACBSTentativa.Falha : AACBSTentativa.Resposta, LerEstadoDaTentativa());
                 }
 
                 var conciliado = SpinWait.SpinUntil(() =>
@@ -751,13 +761,13 @@ namespace UniNFe.Test.AACBS
                 }, TimeSpan.FromSeconds(3));
 
                 Assert.Single(contexto.Chamadas);
-                var estado = File.ReadAllBytes(registro)[0];
+                var estado = LerEstadoDaTentativa();
                 if (!conciliado)
                 {
                     var logs = Array.ConvertAll(Directory.GetFiles(Propriedade.PastaLog, "*.log"), File.ReadAllText);
                     Assert.Fail("O pedido permaneceu em Temp no estado " + estado + ". " + string.Join(Environment.NewLine, logs));
                 }
-                Assert.Equal(falhaNoServico ? AACBSTentativa.FalhaEntregue : AACBSTentativa.RespostaEntregue, (int)estado);
+                Assert.Equal(falhaNoServico ? AACBSTentativa.FalhaEntregue : AACBSTentativa.RespostaEntregue, estado);
                 var conteudo = File.ReadAllText(destino);
                 if (falhaNoServico)
                 {

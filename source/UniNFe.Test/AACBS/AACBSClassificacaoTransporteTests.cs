@@ -13,6 +13,35 @@ namespace UniNFe.Test.AACBS
     public sealed class AACBSClassificacaoTransporteTests : AACBSTestFixture
     {
         [Theory]
+        [InlineData("debitos", HttpStatusCode.NotFound)]
+        [InlineData("creditos", HttpStatusCode.Gone)]
+        public void DownloadIndisponivelInformaPossivelLacunaSemPublicarApuracaoVazia(string familia, HttpStatusCode status)
+        {
+            var extensao = AACBSArquivos.Extensao(Servicos.AACBSBaixarArquivoRetorno);
+            var nome = familia + "-0004" + extensao.EnvioXML;
+            var pedido = File.ReadAllText(AACBSModelosTests.Caminho(nome));
+            using (var contexto = new Contexto(nome, pedido))
+            {
+                contexto.Responder = () =>
+                {
+                    InformarTransporte("Servico");
+                    InformarRespostaHttp(status);
+                    throw new InvalidOperationException("Falha sintética de leitura do armazenamento.");
+                };
+
+                ProcessarArquivo(contexto.ArquivoEnvio);
+
+                var retorno = Assert.Single(Directory.GetFiles(contexto.PastaRetorno));
+                Assert.EndsWith(extensao.RetornoERR, retorno);
+                var erro = File.ReadAllText(retorno);
+                Assert.Contains("lacuna no período", erro);
+                Assert.Contains("mesmo tíquete", erro);
+                Assert.Contains("HttpStatusCode|" + (int)status, erro);
+                Assert.Equal(Servicos.AACBSBaixarArquivoRetorno, Assert.Single(contexto.Chamadas).Servico);
+            }
+        }
+
+        [Theory]
         [InlineData("debitos", "consultar-debitos", true, "Autenticação")]
         [InlineData("debitos", "consultar-debitos", false, "Transporte")]
         [InlineData("rad", "gerar-darf-adquirente", true, "Autenticação")]

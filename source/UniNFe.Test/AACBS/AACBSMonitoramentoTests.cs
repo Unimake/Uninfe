@@ -55,12 +55,13 @@ namespace UniNFe.Test.AACBS
         }
 
         [Theory]
-        [InlineData("debitos", Servicos.AACBSConsultarDebitos, false)]
-        [InlineData("rad", Servicos.AACBSGerarDarfAdquirente, true)]
-        [InlineData("pcont", Servicos.AACBSGerarDarfContribuinte, true)]
-        [InlineData("pagamentos", Servicos.AACBSConsultarPagamentos, true)]
-        [InlineData("recolhimentos", Servicos.AACBSConsultarRecolhimentos, true)]
-        public void InicializacaoSinalizaAberturaInterrompidaSemReenviar(string ciclo, Servicos servico, bool reservaOrfao)
+        [InlineData("debitos", Servicos.AACBSConsultarDebitos)]
+        [InlineData("creditos", Servicos.AACBSConsultarCreditos)]
+        [InlineData("rad", Servicos.AACBSGerarDarfAdquirente)]
+        [InlineData("pcont", Servicos.AACBSGerarDarfContribuinte)]
+        [InlineData("pagamentos", Servicos.AACBSConsultarPagamentos)]
+        [InlineData("recolhimentos", Servicos.AACBSConsultarRecolhimentos)]
+        public void InicializacaoSinalizaAberturaInterrompidaSemReenviar(string ciclo, Servicos servico)
         {
             var extensao = AACBSArquivos.Extensao(servico);
             var modelo = LerModeloAbertura(ciclo, extensao);
@@ -104,18 +105,22 @@ namespace UniNFe.Test.AACBS
                 var caminhoErroSemRegistro = Path.Combine(contexto.PastaRetorno, "sem-registro" + extensao.RetornoERR);
                 var erroSemRegistro = File.ReadAllText(caminhoErroSemRegistro);
                 Assert.Contains("Categoria|Tentativa", erroSemRegistro);
-                if (reservaOrfao)
+                Assert.Contains("ResultadoIndeterminado|true", erroSemRegistro);
+                Assert.DoesNotContain("outro identificador", erroSemRegistro);
+                Assert.DoesNotContain("outro identificador", File.ReadAllText(erro));
+                var arquivado = Path.Combine(contexto.PastaTemporaria, "Erro", AACBSRetornos.PastaRegistros,
+                    Path.GetFileName(semRegistro));
+                Assert.Equal(modelo.Pedido, File.ReadAllText(arquivado));
+                if (servico == Servicos.AACBSConsultarDebitos || servico == Servicos.AACBSConsultarCreditos)
                 {
-                    Assert.Contains("ResultadoIndeterminado|true", erroSemRegistro);
-                    Assert.DoesNotContain("outro identificador", erroSemRegistro);
-                    Assert.DoesNotContain("outro identificador", File.ReadAllText(erro));
-
-                    File.Delete(caminhoErroSemRegistro);
-                    var reapresentado = contexto.CriarArquivo("sem-registro" + extensao.EnvioXML, modelo.Pedido);
-                    Assert.True(AguardarArquivo(caminhoErroSemRegistro, TempoLimite));
-                    Assert.Equal(erroSemRegistro, File.ReadAllText(caminhoErroSemRegistro));
-                    Assert.True(SpinWait.SpinUntil(() => !File.Exists(reapresentado), TempoLimite));
+                    Assert.Contains("retome pelo mesmo tíquete", erroSemRegistro);
                 }
+
+                File.Delete(caminhoErroSemRegistro);
+                var reapresentado = contexto.CriarArquivo("sem-registro" + extensao.EnvioXML, modelo.Pedido);
+                Assert.True(AguardarArquivo(caminhoErroSemRegistro, TempoLimite));
+                Assert.Equal(erroSemRegistro, File.ReadAllText(caminhoErroSemRegistro));
+                Assert.True(SpinWait.SpinUntil(() => !File.Exists(reapresentado), TempoLimite));
                 Assert.True(File.Exists(Path.Combine(contexto.PastaRetorno, "situacao-orfa-ret-ped-aacbs-consultar-situacao-solicitacao.err")));
                 Assert.Equal(0, Volatile.Read(ref chamadasDll));
                 Assert.Equal(0, contexto.Provedor.Invocacoes);
@@ -277,7 +282,7 @@ namespace UniNFe.Test.AACBS
                     Directory.Delete(contexto.PastaRetorno);
                     File.WriteAllText(contexto.PastaRetorno, "Bloqueio temporário da pasta Retorno.");
                     contexto.Iniciar(null);
-                    var entrada = contexto.CriarArquivo(nome, modelo.Pedido);
+                    var entrada = contexto.CriarArquivo(nome, modelo.Pedido, registrarContexto: cicloAbertura == null);
 
                     Assert.True(concluiuPedido.Wait(TempoLimite));
                     Assert.True(File.Exists(temporario));
@@ -355,7 +360,7 @@ namespace UniNFe.Test.AACBS
 
                 try
                 {
-                    contexto.CriarArquivo(nome, modelo.Pedido);
+                    contexto.CriarArquivo(nome, modelo.Pedido, registrarContexto: cicloAbertura == null);
                     Assert.True(iniciou.Wait(TempoLimite));
                     ThreadService.Stop();
                     new MonitoraPasta();
@@ -447,7 +452,7 @@ namespace UniNFe.Test.AACBS
 
                     var alterado = contexto.CriarArquivo(nomeAlterado, "<pedidoFiscal />");
                     File.SetCreationTimeUtc(alterado, DateTime.UtcNow.AddSeconds(-15));
-                    contexto.CriarArquivo("marcador" + SufixoSituacao, PedidoSituacao);
+                    contexto.CriarArquivo("marcador" + SufixoSituacao, PedidoSituacao, registrarContexto: true);
                     Assert.True(AguardarArquivo(retornoMarcador, TempoLimite));
                     Assert.True(File.Exists(alterado));
 
@@ -520,7 +525,7 @@ namespace UniNFe.Test.AACBS
                     var arquivoTerceiro = contexto.CriarArquivo(terceiro, "<pedidoFiscal />");
                     File.SetCreationTimeUtc(arquivoSegundo, DateTime.UtcNow.AddSeconds(-15));
                     File.SetCreationTimeUtc(arquivoTerceiro, DateTime.UtcNow.AddSeconds(-10));
-                    contexto.CriarArquivo("consulta-aacbs" + extensao.EnvioXML, modelo.Pedido);
+                    contexto.CriarArquivo("consulta-aacbs" + extensao.EnvioXML, modelo.Pedido, registrarContexto: cicloAbertura == null);
 
                     var retorno = Path.Combine(contexto.PastaRetorno, "consulta-aacbs" + extensao.RetornoXML);
                     Assert.True(AguardarArquivo(retorno, TempoLimite));
@@ -783,10 +788,14 @@ namespace UniNFe.Test.AACBS
                 new MonitoraPasta();
             }
 
-            internal string CriarArquivo(string nome, string conteudo, string pasta = "Envio")
+            internal string CriarArquivo(string nome, string conteudo, string pasta = "Envio", bool registrarContexto = false)
             {
                 var diretorio = pasta == "Contingencia" ? empresa.PastaContingencia : Path.Combine(PastaTemporaria, pasta);
                 var arquivo = Path.Combine(diretorio, nome);
+                if (registrarContexto)
+                {
+                    AACBSTestFixture.RegistrarOrigemSintetica(empresa, conteudo);
+                }
                 File.WriteAllText(arquivo, conteudo);
                 return arquivo;
             }

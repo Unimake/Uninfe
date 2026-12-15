@@ -12,18 +12,24 @@ using System.Windows.Forms;
 using System.Xml;
 using System.Xml.Linq;
 using Xunit;
+using TipoAmbiente = Unimake.Business.DFe.Servicos.TipoAmbiente;
 
 namespace UniNFe.Test.AACBS
 {
     [Collection("AACBS Serial")]
     public class AACBSConfiguracaoTests : AACBSTestFixture
     {
-        [Fact]
-        public void ConfiguracaoPersisteOClientSecretProtegidoECarregaCadastrosAntigos()
+        [Theory]
+        [InlineData(TipoAmbiente.Producao, TipoAmbiente.Homologacao)]
+        [InlineData(TipoAmbiente.Homologacao, TipoAmbiente.Producao)]
+        public void ConfiguracaoPersisteAmbienteEClientSecretProtegidoECarregaCadastrosAntigos(
+            TipoAmbiente ambienteAACBS, TipoAmbiente ambienteFiscal)
         {
             using (var contexto = CriarContextoConfiguracao())
             {
                 var empresa = contexto.Empresa;
+                empresa.AACBSAmbiente = (int)ambienteAACBS;
+                empresa.AmbienteCodigo = (int)ambienteFiscal;
                 empresa.SalvarConfiguracao(false, false);
                 var configuracao = XDocument.Load(empresa.NomeArquivoConfig);
 
@@ -32,23 +38,66 @@ namespace UniNFe.Test.AACBS
                 Assert.StartsWith(ProtecaoCredencialAACBS.Prefixo,
                     configuracao.Root.Element(nameof(Empresa.AACBSClientSecretProtegido)).Value);
                 Assert.Equal(ClientSecret, empresa.AACBSClientSecret);
+                Assert.Equal((int)ambienteAACBS, (int)configuracao.Root.Element(nameof(Empresa.AACBSAmbiente)));
 
                 var recarregada = Recarregar(empresa);
                 var credencial = recarregada.CriarConfiguracaoAACBS(out var cnpjBase);
                 Assert.Equal("00000001", cnpjBase);
                 Assert.Equal(ClientID, credencial.ClientID);
                 Assert.Equal(ClientSecret, credencial.ClientSecret);
-                Assert.Equal(1, (int)credencial.TipoAmbiente);
-                Assert.Equal(2, recarregada.AmbienteCodigo);
+                Assert.Equal(ambienteAACBS, credencial.TipoAmbiente);
+                Assert.Equal((int)ambienteFiscal, recarregada.AmbienteCodigo);
 
                 configuracao.Root.Elements().Where(campo => Functions.PropriedadePrivadaAACBS(campo.Name.LocalName)).Remove();
                 configuracao.Save(empresa.NomeArquivoConfig);
                 var legada = Recarregar(empresa);
                 Assert.False(legada.AACBSHabilitado);
                 Assert.Null(legada.AACBSClientSecret);
-                Assert.Equal(2, legada.AmbienteCodigo);
+                Assert.Equal(0, legada.AACBSAmbiente);
+                Assert.Equal((int)ambienteFiscal, legada.AmbienteCodigo);
                 Assert.False(legada.UsaCertificado);
                 legada.SalvarConfiguracao(false, false);
+            }
+        }
+
+        [Theory]
+        [InlineData(null, 0)]
+        [InlineData("0", 0)]
+        [InlineData("17", 17)]
+        [InlineData("invalido", 0)]
+        public void AmbienteAusenteOuInvalidoBloqueiaAACBSEDeixaAbaSemSelecao(string valorPersistido, int ambienteEsperado)
+        {
+            using (var contexto = CriarContextoConfiguracao())
+            {
+                var empresa = contexto.Empresa;
+                empresa.SalvarConfiguracao(false, false);
+                var configuracao = XDocument.Load(empresa.NomeArquivoConfig);
+                configuracao.Root.SetElementValue(nameof(Empresa.AACBSAmbiente), valorPersistido);
+                configuracao.Save(empresa.NomeArquivoConfig);
+
+                var recarregada = Recarregar(empresa);
+                Assert.True(recarregada.AACBSHabilitado);
+                Assert.Equal(ambienteEsperado, recarregada.AACBSAmbiente);
+                Assert.Equal(2, recarregada.AmbienteCodigo);
+                var erro = Assert.Throws<InvalidOperationException>(() => recarregada.CriarConfiguracaoAACBS(out _));
+                Assert.Contains("Selecione Produção ou Produção Restrita (Piloto) na aba AACBS", erro.Message);
+                Assert.DoesNotContain(ClientSecret, erro.Message);
+
+                ExecutarEmSta(() =>
+                {
+                    using (var aba = new userConfiguracao_AACBS())
+                    {
+                        aba.Populate(recarregada);
+                        var ambientes = (ComboBox)aba.Controls["cbAmbiente"];
+                        Assert.Equal(-1, ambientes.SelectedIndex);
+                        Assert.Contains("Selecione", aba.Controls["lblAviso"].Text);
+                        Assert.False(aba.TemAlteracoes(recarregada));
+
+                        ambientes.SelectedIndex = 1;
+                        aba.Validar(recarregada);
+                        Assert.Equal((int)TipoAmbiente.Homologacao, recarregada.AACBSAmbiente);
+                    }
+                });
             }
         }
 
@@ -138,10 +187,7 @@ namespace UniNFe.Test.AACBS
                 interfaceUsuario.AACBSCnpjMatriz = "11222333000181";
                 interfaceUsuario.AACBSClientID = "novo-id-sintetico";
                 interfaceUsuario.AACBSClientSecret = "novo-segredo-sintetico";
-                if (desabilitar)
-                {
-                    interfaceUsuario.AACBSAmbiente = 2;
-                }
+                interfaceUsuario.AACBSAmbiente = (int)TipoAmbiente.Homologacao;
                 interfaceUsuario.SalvarConfiguracao(false, false, empresa);
 
                 administrativo.SalvarConfiguracao(false, false, empresa, preservarConfiguracaoAACBS: true);
@@ -414,6 +460,7 @@ namespace UniNFe.Test.AACBS
                     aba.Populate(empresaSemCredencial);
                     Assert.False(habilitado.Checked);
                     Assert.False(segredo.Enabled);
+                    Assert.Equal(-1, ((ComboBox)aba.Controls["cbAmbiente"]).SelectedIndex);
                     Assert.Equal(0, mudancas);
                     Assert.False(aba.TemAlteracoes(empresaSemCredencial));
                     aba.Validar(empresaSemCredencial);
@@ -433,6 +480,51 @@ namespace UniNFe.Test.AACBS
                     Assert.Equal(1, mudancas);
                 }
             });
+        }
+
+        [Fact]
+        public void AbaSelecionaOsDoisAmbientesEPreservaConfiguracaoAoDesabilitar()
+        {
+            using (var contexto = new Contexto("configuracao.xml", "<teste/>", TipoAplicativo.Nfe))
+            {
+                var empresa = contexto.Empresa;
+                empresa.AmbienteCodigo = (int)TipoAmbiente.Producao;
+                ExecutarEmSta(() =>
+                {
+                    using (var aba = new userConfiguracao_AACBS())
+                    {
+                        var ambientes = (ComboBox)aba.Controls["cbAmbiente"];
+                        var habilitado = (CheckBox)aba.Controls["chkHabilitado"];
+                        Assert.Equal(new[] { "Produção", "Produção Restrita (Piloto)" }, ambientes.Items.Cast<string>());
+
+                        aba.Populate(empresa);
+                        Assert.Equal(0, ambientes.SelectedIndex);
+                        ambientes.SelectedIndex = 1;
+                        aba.Validar(empresa);
+                        Assert.Equal((int)TipoAmbiente.Homologacao, empresa.AACBSAmbiente);
+                        Assert.Equal((int)TipoAmbiente.Producao, empresa.AmbienteCodigo);
+                        Assert.Equal(TipoAmbiente.Homologacao, empresa.CriarConfiguracaoAACBS(out _).TipoAmbiente);
+
+                        empresa.AmbienteCodigo = (int)TipoAmbiente.Homologacao;
+                        aba.Populate(empresa);
+                        Assert.Equal(1, ambientes.SelectedIndex);
+                        ambientes.SelectedIndex = 0;
+                        aba.Validar(empresa);
+                        Assert.Equal((int)TipoAmbiente.Producao, empresa.AACBSAmbiente);
+                        Assert.Equal((int)TipoAmbiente.Homologacao, empresa.AmbienteCodigo);
+                        Assert.Equal(TipoAmbiente.Producao, empresa.CriarConfiguracaoAACBS(out _).TipoAmbiente);
+
+                        aba.Populate(empresa);
+                        ambientes.SelectedIndex = 1;
+                        habilitado.Checked = false;
+                        aba.Validar(empresa);
+                        Assert.False(empresa.AACBSHabilitado);
+                        Assert.False(ambientes.Enabled);
+                        Assert.Equal((int)TipoAmbiente.Producao, empresa.AACBSAmbiente);
+                        Assert.Equal(ClientSecret, empresa.AACBSClientSecret);
+                    }
+                });
+            }
         }
 
         private static Contexto CriarContextoConfiguracao()
