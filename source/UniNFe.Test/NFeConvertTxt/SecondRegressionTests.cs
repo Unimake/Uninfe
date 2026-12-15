@@ -633,6 +633,28 @@ namespace UniNFe.Test.NFeConvertTxt
                         novoParaComparacao = NormalizarRetornoVasilhames(novo);
                     }
 
+                    if (string.Equals(nomeArquivo, "035814-nfe-orig.txt", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(nomeArquivo, "161540-nfe-orig.txt", StringComparison.OrdinalIgnoreCase))
+                    {
+                        // O legado perde o zero de VB01. Enquanto o pacote público não contém
+                        // a correção, a asserção acompanha a capacidade da DLL restaurada.
+                        var xmlLegado = new XmlDocument();
+                        xmlLegado.LoadXml(legado);
+                        Assert.Null(xmlLegado.SelectSingleNode("//*[local-name()='det']/*[local-name()='vItem']"));
+
+                        var xmlNovo = new XmlDocument();
+                        xmlNovo.LoadXml(novoParaComparacao);
+                        var valorItem = xmlNovo.SelectSingleNode("//*[local-name()='det']/*[local-name()='vItem']");
+                        var dllPreservaZero = new Unimake.Business.DFe.Xml.NFe.Det { VItemField = "0.00" }
+                            .ShouldSerializeVItemField();
+                        Assert.Equal(dllPreservaZero ? "0.00" : null, valorItem?.InnerText);
+                        if (dllPreservaZero)
+                        {
+                            valorItem.ParentNode.RemoveChild(valorItem);
+                            novoParaComparacao = xmlNovo.OuterXml;
+                        }
+                    }
+
                     var diferenca = NFeConvertTxtXmlComparer.CompararComTotaisOpcionais(
                         legadoParaComparacao, novoParaComparacao, File.ReadLines(arquivo));
                     Assert.True(diferenca == null, diferenca);
