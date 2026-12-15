@@ -434,6 +434,18 @@ FodyWeavers.xsd
 **/Erro/AACBS/
 *-ret-ped-aacbs-*.err
 
+# Registros operacionais quando a pasta Erro tem um nome personalizado
+**/AACBS/*.tentativa
+**/AACBS/*.entrega
+**/AACBS/*.origem.xml
+**/AACBS/*.contexto.xml
+**/AACBS/*.contexto.lock
+**/AACBS/*.link.xml
+**/AACBS/*.link.lock
+**/AACBS/*.retorno.xml
+**/AACBS/*.retorno-contexto.xml
+**/AACBS/*.conciliacao.xml
+
 # Retornos de NFS-e copiados para diagnóstico na raiz do repositório
 /*-ret-loterps.xml
 /*-ret-loterps.err
