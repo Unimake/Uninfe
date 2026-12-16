@@ -33,7 +33,7 @@ Referência exclusiva do `MODO_ATUALIZAR_NOTAS_TECNICAS_VIGENTES`. As regras dos
 ## Formato fixo da página
 
 - Introdução com link da fonte, data real de atualização e contagem de registros SIM e fichas após consolidação. Explicar que é uma fotografia do acompanhamento da planilha e que não confirma implantação nem atendimento por versão do UniNFe.
-- Tabela **Consulta rápida**: documento fiscal, nota/versão com link para sua ficha, abrangência e produção (várias etapas quando necessário). Agrupar as linhas por documento e manter ordem consistente entre resumo e fichas.
+- Tabela **Consulta rápida**: documento fiscal, nota/versão com link para sua ficha, abrangência e produção (várias etapas quando necessário). Aplicar sempre a ordenação dupla **Documento crescente → Produção cronológica crescente**, conforme a seção abaixo, e manter a mesma ordem entre resumo e fichas.
 - Grupos por documento fiscal com fichas expansíveis fechadas por padrão. Usar HTML somente para `<details>`, `<summary>` e o identificador; manter o conteúdo em Markdown.
 - Cada ficha: título com identificação/versão e assunto, documento fiscal e UF da fonte, publicação quando informada, data de análise da Unimake, tabela **Prazos** (etapa, homologação e produção), **Principais alterações e orientações** quando houver conteúdo e **Documentos e links**.
 - Modelo:
@@ -67,6 +67,26 @@ Referência exclusiva do `MODO_ATUALIZAR_NOTAS_TECNICAS_VIGENTES`. As regras dos
 - IDs começam com `nt-` ou `it-`, incluem documento, número e versão, usam minúsculas sem acentos, números e hífens. Acrescentar abrangência quando necessário para distinguir fichas. Nunca usar o número da linha como ID. Preservar o ID das fichas sobreviventes mesmo ao revisar o título.
 - Preservar linha em branco depois de `</summary>` e antes de `</details>`. Links da consulta rápida usam `#id`; links públicos usam `viewer/?doc=referencias/notas-tecnicas-vigentes.md#id`.
 
+## Ordenação obrigatória da consulta rápida
+
+Aplicar em toda execução de `$uninfe-documentacao atualizar notas técnicas vigentes`, depois de consolidar as fichas e resolver os conflitos de cronograma:
+
+1. **Documento:** ordem alfabética crescente em português do Brasil, sem distinguir maiúsculas/minúsculas. Usar o documento fiscal exibido na coluna, mantendo suas grafias e agrupamentos; não priorizar NF-e/NFC-e por uma lista fixa.
+2. **Produção:** dentro de cada documento, ordenar do menor prazo conhecido para o maior, comparando ano, mês e dia; nunca ordenar o texto DD/MM/AAAA alfabeticamente nem usar número/ano da NT como chave principal.
+
+Critérios da chave de Produção:
+
+- **Imediato** vem primeiro dentro do documento, sem ser convertido em data.
+- Depois vêm os prazos com data, em ordem cronológica. Os qualificadores **Em** e **Até** não mudam a posição de uma mesma data e devem permanecer no texto.
+- Datas informadas somente como **MM/AAAA** participam pela combinação ano/mês, antes dos dias específicos daquele mesmo mês. Preservar MM/AAAA na página, sem inventar um dia.
+- Quando uma ficha tiver várias etapas, usar seu **menor prazo de produção conhecido** como chave: Imediato, se houver; caso contrário, a menor data ou mês informado. Considerar também marcos adicionais explicitamente descritos nas observações e incluídos no cronograma. Preservar todos os prazos e suas condições na célula e na ficha; a presença de Implementação futura ou de outro prazo indefinido não desloca uma ficha que também tenha prazo conhecido.
+- Fichas com apenas **Implementação futura** ficam depois das fichas com data. As demais fichas sem prazo ordenável, como **Sem data específica**, **Sem prazo informado**, **Não divulgado**, **Não se aplica**, **Conforme a NT aplicável** ou **Consultar o cronograma oficial**, ficam ao final do documento.
+- Em empate, ordenar pelo título da nota/publicação, depois pela abrangência e pelo ID estável, em ordem crescente, para que a saída seja reproduzível.
+
+Exemplo dentro de NFe/NFCe: **Imediato → 14/12/2026 → Até 01/2027 → 18/01/2027 → 05/04/2027 → 01/09/2027 → Implementação futura → Sem data específica**. Uma ficha com produção em 14/12/2026, 22/03/2027 e 26/04/2027 usa 14/12/2026 como chave e continua mostrando as três etapas.
+
+Manter os grupos e as fichas expansíveis na mesma sequência da consulta rápida, preservando os IDs e links. A ordenação não altera a seleção exclusiva por SIM: não remover prazos já passados nem criar um filtro de datas futuras.
+
 ## Tratamento das observações
 
 - Reescrever em português claro, com parágrafos curtos, listas, subtítulos e destaques. Converter negritos de WhatsApp e preservar código inline, XML e identificadores técnicos.
@@ -81,6 +101,6 @@ Referência exclusiva do `MODO_ATUALIZAR_NOTAS_TECNICAS_VIGENTES`. As regras dos
 - Manter links em `docs/referencias/README.md`, `docs/index.md` e na página estável `docs/referencias/notas-tecnicas-e-noticias-para-desenvolvedores.md`, sem duplicá-los a cada execução.
 - Atualizar `docs/_catalogo-documentacao.md` com data, origem, intervalo lido, contagem selecionada, mapeamento das consolidações e conflitos atuais. Separar registros históricos da seleção corrente.
 - Executar `node viewer/build-docs-index.js` a partir de `docs` em toda atualização; incluir manifesto e busca regenerados. Não é necessário alterar o viewer para este formato.
-- Conferir cobertura de todas as linhas SIM, ausência de registros excluídos, IDs únicos, âncoras válidas, cronogramas e links. Verificar que uma alteração SIM → NÃO remove também resumo/etapas/links correspondentes.
+- Conferir cobertura de todas as linhas SIM, ausência de registros excluídos, IDs únicos, âncoras válidas, cronogramas e links. Verificar que uma alteração SIM → NÃO remove também resumo/etapas/links correspondentes. Conferir a ordenação Documento → Produção, incluindo datas de anos diferentes, datas mensais, fichas com várias etapas e prazos sem data, e a correspondência dessa sequência com as fichas.
 - Quando a prévia local estiver disponível, conferir renderização, abertura da ficha por link e busca. Informar limitações reais de verificação sem alegar sucesso visual não observado.
 - Na entrega, indicar contagem de registros/fichas, documento criado ou reconstruído, conflitos que afetaram os prazos e o comando de atualização. Não alterar outros assuntos da documentação nessa rotina.
