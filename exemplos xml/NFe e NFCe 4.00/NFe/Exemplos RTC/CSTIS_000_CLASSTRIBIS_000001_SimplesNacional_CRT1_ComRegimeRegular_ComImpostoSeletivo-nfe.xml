@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<NFe xmlns="http://www.portalfiscal.inf.br/nfe">
+  <!-- Exemplo anonimizado para estudo. Identificadores ficticios. Sem assinatura ou protocolo; nao transmitir. -->
+  <infNFe versao="4.00" Id="NFe41261200000000000000550010009000011700000010">
+    <ide>
+      <cUF>41</cUF>
+      <cNF>70000001</cNF>
+      <natOp>Venda de producao do estabelecimento.</natOp>
+      <mod>55</mod>
+      <serie>1</serie>
+      <nNF>900001</nNF>
+      <dhEmi>2026-12-16T10:00:00-03:00</dhEmi>
+      <dhSaiEnt>2026-12-16T10:00:00-03:00</dhSaiEnt>
+      <tpNF>1</tpNF>
+      <idDest>2</idDest>
+      <cMunFG>4118402</cMunFG>
+      <tpImp>1</tpImp>
+      <tpEmis>1</tpEmis>
+      <cDV>0</cDV>
+      <tpAmb>2</tpAmb>
+      <finNFe>1</finNFe>
+      <indFinal>0</indFinal>
+      <indPres>1</indPres>
+      <procEmi>0</procEmi>
+      <verProc>UNICO V8.0</verProc>
+    </ide>
+    <emit>
+      <CNPJ>00000000000000</CNPJ>
+      <xNome>EMPRESA EMITENTE EXEMPLO LTDA</xNome>
+      <xFant>EMITENTE EXEMPLO</xFant>
+      <enderEmit>
+        <xLgr>RUA EXEMPLO</xLgr>
+        <nro>100</nro>
+        <xBairro>BAIRRO EXEMPLO</xBairro>
+        <cMun>4118402</cMun>
+        <xMun>PARANAVAI</xMun>
+        <UF>PR</UF>
+        <CEP>00000000</CEP>
+        <cPais>1058</cPais>
+        <xPais>BRASIL</xPais>
+      </enderEmit>
+      <IE>0000000000</IE>
+      <CRT>1</CRT>
+      <tpRegimeIBSCBS>1</tpRegimeIBSCBS>
+    </emit>
+    <dest>
+      <CNPJ>11111111111111</CNPJ>
+      <xNome>NF-E EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL</xNome>
+      <enderDest>
+        <xLgr>RUA EXEMPLO</xLgr>
+        <nro>100</nro>
+        <xBairro>BAIRRO EXEMPLO</xBairro>
+        <cMun>3548708</cMun>
+        <xMun>SAO BERNARDO DO CAMPO</xMun>
+        <UF>SP</UF>
+        <CEP>00000000</CEP>
+        <cPais>1058</cPais>
+        <xPais>BRASIL</xPais>
+      </enderDest>
+      <indIEDest>1</indIEDest>
+      <IE>000000000000</IE>
+    </dest>
+    <autXML>
+      <CPF>00000000000</CPF>
+    </autXML>
+    <det nItem="1">
+      <prod>
+        <cProd>EXEMPLO-001</cProd>
+        <cEAN>SEM GTIN</cEAN>
+        <xProd>BEBIDA NAO ALCOOLICA - EXEMPLO</xProd>
+        <NCM>22021000</NCM>
+        <CFOP>6101</CFOP>
+        <uCom>UN</uCom>
+        <qCom>1</qCom>
+        <vUnCom>1000.0000000000</vUnCom>
+        <vProd>1000.00</vProd>
+        <vUnComLiq>1000</vUnComLiq>
+        <vProdLiq>1000.00</vProdLiq>
+        <cEANTrib>SEM GTIN</cEANTrib>
+        <uTrib>UN</uTrib>
+        <qTrib>1</qTrib>
+        <vUnTrib>1000.0000000000</vUnTrib>
+        <indTot>1</indTot>
+        <cAtivSN>01</cAtivSN>
+      </prod>
+      <imposto>
+        <ICMS>
+          <ICMSSN101>
+            <orig>0</orig>
+            <CSOSN>101</CSOSN>
+            <pCredSN>0.0000</pCredSN>
+            <vCredICMSSN>0.00</vCredICMSSN>
+          </ICMSSN101>
+        </ICMS>
+        <PIS>
+          <PISOutr>
+            <CST>99</CST>
+            <vBC>0.00</vBC>
+            <pPIS>0.0000</pPIS>
+            <vPIS>0.00</vPIS>
+          </PISOutr>
+        </PIS>
+        <COFINS>
+          <COFINSOutr>
+            <CST>99</CST>
+            <vBC>0.00</vBC>
+            <pCOFINS>0.0000</pCOFINS>
+            <vCOFINS>0.00</vCOFINS>
+          </COFINSOutr>
+        </COFINS>
+        <IS>
+          <CSTIS>000</CSTIS>
+          <cClassTribIS>000001</cClassTribIS>
+          <vBCIS>1000.00</vBCIS>
+          <pIS>2.6000</pIS>
+          <vIS>26.00</vIS>
+        </IS>
+        <IBSCBS>
+          <CST>000</CST>
+          <cClassTrib>000001</cClassTrib>
+          <gIBSCBS>
+            <vBC>1000.00</vBC>
+            <gIBSUF>
+              <pIBSUF>0.1000</pIBSUF>
+              <vIBSUF>1.00</vIBSUF>
+            </gIBSUF>
+            <gIBSMun>
+              <pIBSMun>0.0000</pIBSMun>
+              <vIBSMun>0.00</vIBSMun>
+            </gIBSMun>
+            <vIBS>1.00</vIBS>
+            <gCBS>
+              <pCBS>0.9000</pCBS>
+              <vCBS>9.00</vCBS>
+            </gCBS>
+          </gIBSCBS>
+        </IBSCBS>
+      </imposto>
+      <vItem>1010.00</vItem>
+    </det>
+    <total>
+      <vProdLiqTot>1000.00</vProdLiqTot>
+      <ICMSTot>
+        <vBC>0.00</vBC>
+        <vICMS>0.00</vICMS>
+        <vICMSDeson>0.00</vICMSDeson>
+        <vFCP>0.00</vFCP>
+        <vBCST>0.00</vBCST>
+        <vST>0.00</vST>
+        <vFCPST>0.00</vFCPST>
+        <vFCPSTRet>0.00</vFCPSTRet>
+        <vProd>1000.00</vProd>
+        <vFrete>0.00</vFrete>
+        <vSeg>0.00</vSeg>
+        <vDesc>0.00</vDesc>
+        <vII>0.00</vII>
+        <vIPI>0.00</vIPI>
+        <vIPIDevol>0.00</vIPIDevol>
+        <vPIS>0.00</vPIS>
+        <vCOFINS>0.00</vCOFINS>
+        <vOutro>0.00</vOutro>
+        <vNF>1000.00</vNF>
+      </ICMSTot>
+      <ISTot>
+        <vIS>26.00</vIS>
+      </ISTot>
+      <IBSCBSTot>
+        <vBCIBSCBS>1000.00</vBCIBSCBS>
+        <gIBS>
+          <gIBSUF>
+            <vDif>0.00</vDif>
+            <vDevTrib>0.00</vDevTrib>
+            <vIBSUF>1.00</vIBSUF>
+          </gIBSUF>
+          <gIBSMun>
+            <vDif>0.00</vDif>
+            <vDevTrib>0.00</vDevTrib>
+            <vIBSMun>0.00</vIBSMun>
+          </gIBSMun>
+          <vIBS>1.00</vIBS>
+          <vCredPres>0.00</vCredPres>
+          <vCredPresCondSus>0.00</vCredPresCondSus>
+        </gIBS>
+        <gCBS>
+          <vDif>0.00</vDif>
+          <vDevTrib>0.00</vDevTrib>
+          <vCBS>9.00</vCBS>
+          <vCredPres>0.00</vCredPres>
+          <vCredPresCondSus>0.00</vCredPresCondSus>
+        </gCBS>
+      </IBSCBSTot>
+      <vNFTot>1010.00</vNFTot>
+    </total>
+    <transp>
+      <modFrete>0</modFrete>
+      <transporta />
+      <vol>
+        <qVol>1</qVol>
+        <esp>UN</esp>
+        <marca>MARCA EXEMPLO</marca>
+      </vol>
+    </transp>
+    <cobr>
+      <fat>
+        <nFat>900001</nFat>
+        <vOrig>1000.00</vOrig>
+        <vDesc>0.00</vDesc>
+        <vLiq>1000.00</vLiq>
+      </fat>
+      <dup>
+        <nDup>001</nDup>
+        <dVenc>2027-01-15</dVenc>
+        <vDup>1000.00</vDup>
+      </dup>
+    </cobr>
+    <pag>
+      <detPag>
+        <indPag>1</indPag>
+        <tPag>05</tPag>
+        <vPag>1000.00</vPag>
+      </detPag>
+    </pag>
+    <infAdic>
+      <infCpl>Exemplo didatico anonimizado de homologacao. Sem valor fiscal. Nao transmitir.</infCpl>
+    </infAdic>
+    <infRespTec>
+      <CNPJ>22222222222222</CNPJ>
+      <xContato>CONTATO TECNICO EXEMPLO</xContato>
+      <email>suporte@example.com</email>
+      <fone>1100000000</fone>
+    </infRespTec>
+  </infNFe>
+</NFe>
