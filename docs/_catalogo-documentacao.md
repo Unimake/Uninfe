@@ -6,6 +6,49 @@
 
 ## Notas técnicas vigentes — seleção corrente de 16/12/2026
 
+- Nova leitura integral atual de `A1:K990` da planilha autorizada `1vW6Gu_joO2mvua4rGjnBQ5LccVUVljvEpUtYin30BFs`, aba `Unimake - NTs e Prazos`, gid 0. Metadados confirmados: 990 linhas, 33 colunas, três linhas congeladas; modificação `2026-12-16T12:54:35.638Z`.
+- Cabeçalhos A–K conferidos na linha 3 e seleção exclusiva por `trim(valor).toUpperCase() === 'SIM'`: **49 registros em 31 fichas**. A leitura atual, inclusive todas as observações, é idêntica à leitura anterior deste dia. Nenhuma inclusão, exclusão ou alteração de cronograma. Reconstrução de resumo, metadados, prazos e links com a fonte relida; interpretações editoriais conferidas contra os mesmos registros atuais.
+- Aplicada a regra da skill: **Documento crescente (pt-BR, sem distinção de caixa) → Produção cronológica crescente**. Imediato primeiro; múltiplas etapas usam o menor prazo conhecido; MM/AAAA precede dias específicos do mesmo mês sem receber dia fictício; futuras/sem data ao final. Empates por título, abrangência e ID. Fichas expansíveis na mesma sequência do resumo; preservados os 31 IDs e links.
+- Mapeamento atual, na ordem de apresentação:
+  - 21 → `nt-bpe-2026-004-v1-02`.
+  - 33, 40, 72 → `nt-bpe-2026-005-v1-01`.
+  - 66 → `nt-bpe-2026-006-v1-00`.
+  - 22, 58 → `nt-cte-2026-004-v1-02`.
+  - 32, 39, 70 → `nt-cte-2026-005-v1-01`.
+  - 53 → `nt-dce-2024-001-v1-40`.
+  - 44 → `nt-dfe-ato-tecnico-conjunto-13-2026`.
+  - 65 → `nt-dfe-ato-conjunto-rfb-cgibs-12-2026`.
+  - 46, 52 → `nt-esocial-s-1-3-07-2026-rev-2026-10-20`.
+  - 47 → `nt-esocial-s-1-3-08-2026`.
+  - 26, 59 → `nt-nf3e-2026-004-v1-02`.
+  - 50 → `nt-nf3e-2026-004-v1-02-pr`.
+  - 42 → `nt-nfeabi-2026-001-v1-00`.
+  - 43 → `nt-nfag-2026-004-v1-02`.
+  - 49 → `nt-nfcom-2026-002-v1-01a`.
+  - 24, 55 → `nt-nfcom-2026-004-v1-02`.
+  - 35, 41, 73 → `nt-nfcom-2026-005-v1-01`.
+  - 68 → `nt-nfe-nfce-2025-002-v1-61`.
+  - 45, 60, 63 → `nt-nfe-nfce-2025-002-v1-60`.
+  - 18 → `nt-nfe-nfce-2026-002-v1-11`.
+  - 27, 74 → `nt-nfe-nfce-2026-005-v1-01`.
+  - 20 → `nt-nfe-nfce-2026-006-v1-02`.
+  - 29, 54, 69 → `nt-nfe-nfce-2026-008-v1-02`.
+  - 67 → `nt-nfe-nfce-2026-010-v1-10`.
+  - 51, 62 → `nt-nfe-nfce-2026-011-v1-00`.
+  - 61 → `nt-nfe-nfce-2023-002-v1-02`.
+  - 64 → `nt-nfe-nfce-2021-003-v1-50`.
+  - 75 → `it-nfe-nfce-manual-danfe-nfce-qr-code-v6-1`.
+  - 25, 57 → `nt-nfgas-2026-004-v1-02`.
+  - 17, 48 → `nt-nfse-009-v1-02`.
+  - 76 → `nt-nfse-008-v1-03`.
+- Exemplos conferidos: na NF-e/NFC-e, v1.61 Imediato antes das etapas de 14/12/2026, DANFE até 01/2027 antes de 18/01/2027, autorização síncrona 05/04/2027 antes de GTIN 01/09/2027 e manual sem data ao final. Em DF-e, ATC 13 de 14/12/2026 antes dos efeitos de cancelamento do Ato 12 em 01/01/2028.
+- NFCom 2026.002 v1.01a usa **31/08/2026** como menor prazo, por ser o marco das demais RVs explicitamente incluído nas observações; a Rejeição 261 mantém **04/01/2027**. A ordenação não elimina etapas passadas nem substitui o filtro SIM por um filtro de datas futuras.
+- Permanecem excluídas as linhas 15/16 (releases 1 e 2 da NFS-e). Conteúdo funcional e marcos próprios não reintroduzidos. Continuam válidas as distinções entre vigência geral do Ato 12, efeitos específicos de 2028, revisão 1.07 dos schemas ABI e versão 1.00 do leiaute.
+- Mantida a pendência de homologação NFAg (43), com **Consultar o cronograma oficial**. eSocial etapa 3.6 (52) segue com **Sem prazo informado**, conforme observação da seção; Emissor Web NFS-e continua como previsão informada, sem confirmar implantação pelo decurso do prazo. Fontes de confirmação e limites permanecem registrados na leitura anterior abaixo.
+- Catálogo atualizado, vínculos existentes no índice/README/página de notícias conferidos sem duplicação e manifesto/busca regenerados. Conferidos cobertura, identidade das fichas por ID, ordenação dupla, cronogramas completos, âncoras, links locais e busca. Prévia visual não executada. Planilha somente consultada; sem alteração da skill, publicação ou commit.
+
+## Histórico — primeira leitura de 16/12/2026, antes da ordenação dupla
+
 - Fonte autorizada: planilha `1vW6Gu_joO2mvua4rGjnBQ5LccVUVljvEpUtYin30BFs`, aba `Unimake - NTs e Prazos`, gid 0. Metadados confirmados: 990 linhas, 33 colunas, três linhas congeladas; modificação em `2026-12-16T12:54:35.638Z`. Leitura integral atual `A1:K990`, cabeçalhos A–K na linha 3.
 - Seleção exclusiva `trim(valor).toUpperCase() === 'SIM'`: **49 registros em 31 fichas**. Fonte reorganizada: números de linha anteriores não foram usados como identidade de documento. Reconstruídos seleção, resumo, prazos, observações e links; preservados os 30 IDs anteriores e criada a ficha `nt-dfe-ato-conjunto-rfb-cgibs-12-2026`.
 - Mapeamento de linhas atuais:
@@ -358,7 +401,7 @@ Este arquivo e um controle interno da documentacao Markdown do UniNFe. Atualize-
 
 | Titulo | Caminho do arquivo | Assunto/modulo | Publico-alvo | Status | Evidencias analisadas | Pendencias |
 |---|---|---|---|---|---|---|
-| Notas técnicas vigentes e prazos | `docs/referencias/notas-tecnicas-vigentes.md` | Consulta rápida e fichas expansíveis das publicações marcadas SIM na planilha; cronogramas por etapa e UF | Desenvolvedor integrador, suporte | Reconstruído em 16/12/2026 | Planilha autorizada `1vW6Gu_joO2mvua4rGjnBQ5LccVUVljvEpUtYin30BFs`, aba `Unimake - NTs e Prazos`, A1:K990; 49 registros SIM em 31 fichas; MOC PR, aviso SVRS, NFS-e, eSocial e DeRE registrados acima | Confirmar homologação NFAg (43); acompanhar coexistência das versões NFS-e, implantação efetiva do Emissor Web previsto até 11/12, datas mensais e cronogramas próprios; reconstruir a seleção a cada solicitação |
+| Notas técnicas vigentes e prazos | `docs/referencias/notas-tecnicas-vigentes.md` | Consulta rápida e fichas expansíveis das publicações marcadas SIM na planilha; cronogramas por etapa e UF | Desenvolvedor integrador, suporte | Reconstruído em 16/12/2026; ordenado por Documento e Produção | Planilha autorizada `1vW6Gu_joO2mvua4rGjnBQ5LccVUVljvEpUtYin30BFs`, aba `Unimake - NTs e Prazos`, A1:K990; 49 registros SIM em 31 fichas; MOC PR, aviso SVRS, NFS-e, eSocial e DeRE registrados acima | Confirmar homologação NFAg (43); acompanhar coexistência das versões NFS-e, implantação efetiva do Emissor Web previsto até 11/12, datas mensais e cronogramas próprios; reconstruir a seleção a cada solicitação |
 | Visualizador da documentação | `docs/viewer/README.md` | Navegação, busca, links diretos e comportamento de acordeão do FAQ e de erros e soluções | Usuario, suporte, desenvolvedor integrador | Revisado | Solicitação do usuário; `docs/viewer/app.js`; `docs/viewer/index.html`; páginas com identificadores `faq-` e `erro-` | Nenhuma |
 | FAQ - Impressão de IBS e CBS no DANFE | `docs/referencias/perguntas-frequentes.md#faq-impressao-ibs-cbs-danfe` | Diferença entre os grupos tributários do XML e o leiaute de impressão do DANFE convencional ou Simplificado Tipo 2 | Usuario, suporte, desenvolvedor integrador | Revisado | Solicitação do usuário; Wiki UniNFe duv15; Portal Nacional da NF-e; Nota Técnica 2025.002; Nota Técnica 2026.003; `source/NFe.Service/UniDanfe.cs`; `docs/contingencia/off-line.md`; `docs/referencias/reforma-tributaria-nfe-nfce.md` | Acompanhar novas versões das notas técnicas e a publicação do leiaute oficial dos novos tributos no DANFE convencional |
 | FAQ - Documentação e modelos XML da NFS-e Nacional | `docs/referencias/perguntas-frequentes.md#faq-documentacao-modelos-xml-nfse-nacional` | Localização e uso da planilha oficial, XSD, regras de negócio e modelos XML da NFS-e Nacional 1.01 | Usuario, suporte, desenvolvedor integrador | Revisado | Solicitação do usuário; Wiki UniNFe duv17; Portal Nacional da NFS-e, páginas de documentação atual e produção restrita; modelos públicos da Unimake; `exemplos xml/NFSe/NACIONAL/1.01`; `source/NFe.Service/NFSe/TaskRecepcionarLoteRps.cs`; `source/NFe.Service/NFSe/TaskCancelarNfse.cs`; `source/NFe.Service/NFSe/TaskRecepcionarEventos.cs`; `source/NFe.Service/NFSe/TaskConsultarDistribuicaoNSUNFSe.cs`; `docs/referencias/reforma-tributaria-nfse.md` | Acompanhar revisões dos anexos, XSD, regras de negócio e modelos do Ambiente Nacional |
