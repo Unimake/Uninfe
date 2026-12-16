@@ -2,7 +2,7 @@
 
 Consulte as notas, os informes e as demais publicações marcados como **SIM** na coluna **NT Vigente?** da [planilha Notas técnicas e prazos](https://docs.google.com/spreadsheets/d/1vW6Gu_joO2mvua4rGjnBQ5LccVUVljvEpUtYin30BFs/edit?gid=0#gid=0).
 
-**Conteúdo atualizado em 14/12/2026.** Esta edição reúne 50 registros da planilha em 30 fichas, consolidando duplicatas equivalentes e cronogramas por etapa.
+**Conteúdo atualizado em 16/12/2026.** Esta edição reúne 49 registros da planilha em 31 fichas, consolidando duplicatas equivalentes e cronogramas por etapa.
 
 A seleção indica vigência no acompanhamento da planilha. A presença de uma publicação nesta página não confirma sua implantação em produção nem o atendimento por uma versão específica do UniNFe.
 
@@ -10,7 +10,7 @@ Os resumos e os prazos abaixo refletem esse acompanhamento e as publicações of
 
 ## Consulta rápida
 
-Selecione uma publicação para abrir sua ficha. As datas de produção aparecem por etapa quando há mais de uma implantação. **Em** indica uma data de implantação; **até** indica o prazo-limite informado. Prazos informados somente por mês não definem um dia. **Imediato** preserva o marco informado na publicação, sem inventar uma data. **Implementação futura** indica uma etapa sem data definida na fonte. Quando o prazo exige confirmação, consulte o cronograma oficial acessível na ficha.
+Selecione uma publicação para abrir sua ficha. As datas de produção aparecem por etapa quando há mais de uma implantação. **Em** indica a data informada para a etapa; **até** indica o prazo-limite informado. Prazos informados somente por mês não definem um dia. **Imediato** preserva o marco informado na publicação, sem inventar uma data. **Implementação futura** indica uma etapa sem data definida na fonte. Quando o prazo exige confirmação, consulte o cronograma oficial acessível na ficha.
 
 | Documento | Nota ou publicação | Abrangência | Produção |
 |---|---|---|---|
@@ -31,6 +31,7 @@ Selecione uma publicação para abrir sua ficha. As datas de produção aparecem
 | CTe | [NT 2026.004 v1.02 — Valores, eventos e pagamento antecipado](#nt-cte-2026-004-v1-02) | Todas as UFs | Em 14/12/2026; Em 01/03/2027 |
 | CTe | [NT 2026.005 v1.01 — Simples Nacional](#nt-cte-2026-005-v1-01) | Todas as UFs | Em 14/12/2026; Implementação futura |
 | DCe | [NT 2024.001 v1.40 — Leiaute e correções da DC-e](#nt-dce-2024-001-v1-40) | Todas as UFs | Em 27/01/2027 |
+| DF-e | [Ato Conjunto RFB/CGIBS nº 12/2026 — Prazos nacionais de cancelamento](#nt-dfe-ato-conjunto-rfb-cgibs-12-2026) | Todas as UFs | Em 01/01/2028 |
 | DF-e | [Ato Técnico Conjunto nº 13/2026 — Aprovação da documentação técnica](#nt-dfe-ato-tecnico-conjunto-13-2026) | Todas as UFs | Em 14/12/2026 |
 | eSocial | [NT eSocial S-1.3 nº 07/2026 — Revisão de 20/10/2026](#nt-esocial-s-1-3-07-2026-rev-2026-10-20) | Todas as UFs | Em 14/12/2026; Em 18/01/2027 |
 | eSocial | [NT eSocial S-1.3 nº 08/2026 — Bases de contribuição](#nt-esocial-s-1-3-08-2026) | Todas as UFs | Em 14/12/2026 |
@@ -43,7 +44,7 @@ Selecione uma publicação para abrir sua ficha. As datas de produção aparecem
 | NFCom | [NT 2026.005 v1.01 — Simples Nacional](#nt-nfcom-2026-005-v1-01) | Todas as UFs | Em 14/12/2026; Implementação futura |
 | NFGas | [NT 2026.004 v1.02 — Valores e ICMS previsto da NFGas](#nt-nfgas-2026-004-v1-02) | Todas as UFs | Em 14/12/2026; Em 01/03/2027 |
 | NFSe | [NT SE/CGNFS-e nº 008 v1.03 — DANFSe](#nt-nfse-008-v1-03) | Todas as UFs | Sem data específica |
-| NFSe | [NT SE/CGNFS-e nº 009 v1.02 — NFS-e Nacional](#nt-nfse-009-v1-02) | Todas as UFs | Releases 1–3: Em 08/12/2026; Release 4: Em 24/12/2026; Emissor Web 99.02–99.05: previsão Até 11/12/2026; marcos específicos: ver ficha |
+| NFSe | [NT SE/CGNFS-e nº 009 v1.02 — NFS-e Nacional](#nt-nfse-009-v1-02) | Todas as UFs | Release 3: Em 08/12/2026; Release 4: Em 24/12/2026; Emissor Web 99.02–99.05: previsão Até 11/12/2026; testes: ver ficha |
 
 ## Detalhes por documento fiscal
 
@@ -70,7 +71,7 @@ Abra a ficha para consultar o cronograma completo, as orientações e os documen
 Amplia a relação de NCMs sujeitos à verificação da existência do GTIN no **CCG — Cadastro Centralizado de GTIN**, incluindo o **Grupo V**, dedicado a mercadorias de construção civil.
 
 - Identifique os NCMs e os produtos abrangidos.
-- Confira o cadastro de GTIN/EAN e o preenchimento de `cEAN` e `cEANTrib`.
+- Confira o cadastro de GTIN/EAN e os campos `cEAN` e `cEANTrib`.
 - Prepare os testes para a entrada da regra em homologação.
 
 ### Documentos e links
@@ -99,7 +100,7 @@ Prevê o fim da autorização assíncrona de NF-e/NFC-e. O uso de `indSinc=0` po
 
 Para a NF-e modelo 55, a orientação considera também a NT 2025.001: **uma NF-e por lote**, com resposta direta de autorização. Revise as rotinas de envio em lote e de consulta de recibos.
 
-A publicação trata ainda do fim da inutilização de numeração no **Acre, na Bahia e em São Paulo**. Confira o alcance e as condições na NT.
+A publicação trata ainda do fim da inutilização de numeração no **Acre, na Bahia e em São Paulo**. Confira na NT o alcance e as condições.
 
 ### Documentos e links
 
@@ -209,9 +210,9 @@ Publicada em **09/12/2026**, tem implantação **imediata em homologação e pro
 | `W11-10` | 601 | Total de `vII` igual a zero quando `nDPI` estiver informado |
 | `W16-10` | 610 | Exclui `vII` da soma na internação |
 
-As regras `UB89b-10` (**Rejeição 1227**) e `UB99b-10` (**Rejeição 1257**) permanecem com **implementação futura**.
+As regras `UB89b-10` (**Rejeição 1227**) e `UB99b-10` (**Rejeição 1257**) continuam com **implementação futura**.
 
-As três etapas da v1.60 continuam em [ficha separada](#nt-nfe-nfce-2025-002-v1-60); o prazo imediato da revisão não antecipa essas etapas.
+As três etapas da v1.60 permanecem em [ficha separada](#nt-nfe-nfce-2025-002-v1-60). O prazo imediato da revisão não antecipa essas etapas.
 
 ### Documentos e links
 
@@ -331,9 +332,9 @@ A v1.02 altera somente o cronograma. Permanecem as orientações da v1.01:
 
 A revisão não introduz nova fórmula nem implica correção da Rejeição 1022.
 
-A `NB01-30` (**Rejeição 1281**) exige o grupo de ICMS previsto nas hipóteses de pagamento antecipado definidas na NT, com cronograma específico em 2027.
+A `NB01-30` (**Rejeição 1281**) exige o grupo de ICMS previsto nas hipóteses de pagamento antecipado definidas na NT, com cronograma próprio de 2027.
 
-As regras `VB01-10` (composição geral de `vItem`) e `VB01-20` (venda direta de veículos novos, `tpOp=2`), relacionadas à **Rejeição 1105**, permanecem com implementação futura. Prepare o cálculo sem pressupor rejeição ativa.
+As regras `VB01-10` (composição geral de `vItem`) e `VB01-20` (venda direta de veículos novos, `tpOp=2`), relacionadas à **Rejeição 1105**, continuam com implementação futura. Prepare o cálculo sem pressupor rejeição ativa.
 
 ### Documentos e links
 
@@ -388,7 +389,7 @@ Inclui bloco de IBS/CBS/IS. O QR Code nos formatos retrato e paisagem depende de
 
 ### Principais alterações e orientações
 
-O pacote oficial de schemas **010i v1.02**, publicado em **07/12/2026**, acompanha esta NT e a NT 2025.002 v1.60, mantendo os prazos específicos de ativação.
+O pacote oficial de schemas **010i v1.02**, publicado em **07/12/2026**, acompanha esta NT e a NT 2025.002 v1.60, preservando os prazos específicos de ativação.
 
 **Etapa 1**
 
@@ -638,7 +639,37 @@ Os demais contribuintes do ICMS continuam sujeitos ao bloqueio. Homologação em
 
 </details>
 
-## DF-e — atos técnicos conjuntos
+## DF-e — atos conjuntos
+
+<details id="nt-dfe-ato-conjunto-rfb-cgibs-12-2026">
+<summary><strong>Ato Conjunto RFB/CGIBS nº 12/2026 — Prazos nacionais de cancelamento</strong></summary>
+
+**Documento fiscal na planilha:** DF-e.  
+**Abrangência:** Todas as UFs.  
+**Publicação:** 14/12/2026.  
+**Análise pela Unimake:** 16/12/2026.
+
+### Prazos
+
+| Etapa | Homologação | Produção |
+|---|---|---|
+| Prazos de cancelamento — art. 208, I–IX | Não divulgado | Em 01/01/2028 |
+
+### Principais alterações e orientações
+
+Consolida regras de emissão e eventos de **18 DF-e**. A vigência geral ocorre pela publicação.
+
+O art. 208 estabelece que **somente os prazos de cancelamento dos nove dispositivos relacionados nos incisos I a IX produzem efeitos a partir de 01/01/2028**. Essa data não adia a vigência de todo o ato.
+
+Consulte os dispositivos alcançados e as condições de cada documento no texto oficial. **Não aplique antecipadamente os novos prazos de cancelamento.**
+
+O ato não é um novo pacote de schemas e não estabelece calendário de homologação dos autorizadores para essa etapa.
+
+### Documentos e links
+
+- [Ato Conjunto RFB/CGIBS nº 12/2026 — Prazos nacionais de cancelamento](https://cgibs.gov.br/upload/arquivos/202612/14071000-ato-conjunto-rfb-cgibs-12-09-12-dou-958751507-0-1.pdf#page=87)
+
+</details>
 
 <details id="nt-dfe-ato-tecnico-conjunto-13-2026">
 <summary><strong>Ato Técnico Conjunto nº 13/2026 — Aprovação da documentação técnica</strong></summary>
@@ -817,7 +848,7 @@ O XSD mantém a versão **1.00** nesta fase. A retirada física das tags está p
 **Documento fiscal na planilha:** NFAbi.  
 **Abrangência:** Todas as UFs.  
 **Publicação:** 30/10/2026.  
-**Análise pela Unimake:** 02/12/2026.
+**Análise pela Unimake:** 16/12/2026.
 
 ### Prazos
 
@@ -831,10 +862,15 @@ Ajusta o leiaute e as regras de validação da NF-e ABI (modelo 77), incluindo t
 
 Homologação inicial prevista para 30/11/2026 e produção para **14/12/2026**, mantida pelo aviso de 13/11/2026. O cronograma técnico não define obrigatoriedade fiscal.
 
+**Pacote de schemas**
+
+O portal da SVRS lista desde **09/12/2026** o **Pacote de Schemas NF-e ABI 1.00, revisão 1.07**. A revisão do pacote mantém a versão **1.00 do leiaute** e não comprova novo prazo nem implantação efetiva.
+
 ### Documentos e links
 
 - [NT 2026.001 v1.00 — NF-e ABI, modelo 77](https://www.nfe.fazenda.gov.br/pOrtal/exibirArquivo.aspx?conteudo=vDwdfHkjfNc%3D)
 - [Comunicado — cronograma NF-e ABI](https://www.cte.fazenda.gov.br/portal/informe.aspx?informe=185)
+- [SVRS — schemas NF-e ABI 1.00, revisão 1.07](https://dfe-portal.svrs.rs.gov.br/NFABI/Documentos#)
 
 </details>
 
@@ -1054,54 +1090,31 @@ O ATC 15 produz efeitos na publicação, sem data separada de homologação/prod
 
 **Documento fiscal na planilha:** NFSe.  
 **Abrangência:** Todas as UFs.  
-**Análise pela Unimake:** 09/12/2026; 11/12/2026; 03/12/2026.
+**Análise pela Unimake:** 11/12/2026; 03/12/2026.
 
 ### Prazos
 
 | Etapa | Homologação | Produção |
 |---|---|---|
-| Release 1 | Em 20/10/2026 | Em 08/12/2026 |
-| Release 2 — cronograma geral | Em 24/11/2026 | Em 08/12/2026 |
 | Release 3 — demais evoluções | Em 07/12/2026 | Em 08/12/2026 |
 | Release 4 — previsto | Em 24/12/2026 | Em 24/12/2026 |
-| Release 2 — procurações e alternância de perfis | Em 24/11/2026 | Em 31/10/2026 |
 | Release 3 — tabela cIndOp (testes antecipados) | Em 27/11/2026 | Em 08/12/2026 |
 | Calculadora — antecipação da alíquota de CBS para testes | Em 27/11/2026 | Sem prazo informado |
 | Emissor Web — fatos geradores 99.02–99.05 (previsão informada) | Sem prazo informado | Até 11/12/2026 |
 
 ### Principais alterações e orientações
 
-A **NT 009 v1.02** e o **Anexo VI v1.04.02** organizam as evoluções em quatro releases. Os **releases 1, 2 e 3 entraram em produção em 08/12/2026, por volta das 20h**, substituindo a previsão de 07/12. O release 3 chegou à produção restrita em 07/12.
-
-As datas de disponibilização técnica não definem obrigatoriedade fiscal. Para os prazos legais de emissão, consulte o Ato Conjunto RFB/CGIBS nº 7/2026.
-
-**Release 1**
-
-- Reposiciona `CST` e `cClassTrib`, com adequação das regras (2.16).
-- Amplia os fatos geradores da API para 99.02 a 99.04 (NT 007 e itens 2.6/2.7).
-- Cria `vAjusteBC`, unificando `vDedRed` e `gReeRepRes` (2.3).
-
-Notas de finalidade de ajuste e eventos específicos da RTC dependem de cronograma próprio.
-
-**Release 2**
-
-Abrange os itens 2.9 a 2.14:
-
-- `verCalcIBSCBS`, regras de endereço e incidência do ISS no subitem 17.05.
-- Reorganização do destinatário na DPS, `comExt`, `vAjusteBCIBSCBSComExt` e identificação municipal de eventos.
-- Nota do tomador/intermediário para importação.
-- Consultas a serviços municipais e ao primeiro NSU por data.
-- Parametrização da retenção de ISSQN.
-
-Procurações e alternância de perfis estão em produção desde **31/10/2026**, como exceção ao cronograma geral.
+A **NT 009 v1.02** e o **Anexo VI v1.04.02** detalham as evoluções da NFS-e Nacional. Nesta seleção, os cronogramas abrangem os **releases 3 e 4**.
 
 **Release 3 e itens 2.17 a 2.20**
 
-Inclui operações condominiais (2.15) e evoluções para fatos geradores 99.02 a 99.05. A fonte mantém a previsão do **Emissor Web específico desses fatos até 11/12/2026**, sem confirmação posterior de implantação. Esse marco é distinto da implantação geral dos releases.
+Homologação implantada em **07/12/2026** e produção em **08/12/2026**, por volta das 20h.
+
+Inclui operações condominiais (2.15) e evoluções para fatos geradores 99.02 a 99.05. A fonte mantém a previsão do **Emissor Web específico desses fatos até 11/12/2026**, sem confirmação posterior de implantação. Esse marco é distinto da implantação geral do release.
 
 O DANFSe Especial é tratado na **NT 008 v1.03**, já aprovada e disponível em [ficha própria](#nt-nfse-008-v1-03).
 
-A v1.02 detalha:
+A versão 1.02 detalha:
 
 - **Chave da NFS-e:** mantém 50 posições e o dígito verificador; o `Id`, com prefixo `NFS`, tem 53 posições. As nove posições aleatórias passam a conter a série da DPS com cinco posições e um código aleatório alfanumérico com quatro.
 - **`emitRepres`:** grupo opcional gerado pela SEFIN para representante legal, CNPJ de mesma raiz ou procurador.
@@ -1137,22 +1150,23 @@ A Calculadora de Tributos também antecipou para testes a alíquota de CBS previ
 
 Mantido para **24/12/2026**, abrange adequações ao Simples Nacional (2.4) nos emissores nacionais, leiaute, regras de validação e DANFSe.
 
+As datas de disponibilização técnica não definem obrigatoriedade fiscal. Para os prazos legais de emissão, consulte o Ato Conjunto RFB/CGIBS nº 7/2026.
+
 ### Documentos e links
 
 - [NT SE/CGNFS-e nº 009 v1.02 — NFS-e Nacional](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-009-se-cgnfse-v1-02.pdf)
-- [Comunicado — Release 1 em testes](https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-disponibilizadas-no-ambiente-de-testes-o-release-1-das-evolucoes-da-nota-tecnica-009/)
-- [Comunicado — Release 2 e cronograma](https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-disponibilizado-no-ambiente-de-testes-o-release-2-das-evolucoes-da-nota-tecnica-009)
-- [Comunicado — obrigatoriedade da NFS-e](https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-ato-conjunto-rfb-cgibs-no-7-2026-atualiza-o-cronograma-de-obrigatoriedade-de-emissao-da-nfs-e-para-ibs-e-cbs)
-- [Anexo VI — leiautes e regras de negócio v1.04.02](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexovi-leiautesrn_rtc_ibscbs-v1-04-02-nt009.xlsx)
 - [Cronograma oficial dos releases da NT 009](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009)
+- [Comunicado — obrigatoriedade da NFS-e](https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-ato-conjunto-rfb-cgibs-no-7-2026-atualiza-o-cronograma-de-obrigatoriedade-de-emissao-da-nfs-e-para-ibs-e-cbs)
+- [NFS-e — atualizações e implantações](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/atualizacoes-e-implantacoes)
+- [Anexo VI — leiautes e regras de negócio v1.04.02](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexovi-leiautesrn_rtc_ibscbs-v1-04-02-nt009.xlsx)
 - [SEFIN — documentação Swagger da API v2](https://sefin.nfse.gov.br/v2/docs/index)
 - [ADN — documentação Swagger da API v2](https://adn.nfse.gov.br/v2/docs/index.html)
 - [NFS-e — documentação de produção, schemas e anexos](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual)
 - [NFS-e — documentação de homologação](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/producao-restrita/documentacao-tecnica-rtc-producao-restrita)
-- [Comunicado — releases 1, 2 e 3 em produção](https://www.gov.br/nfse/pt-br/noticias/releases-1-2-e-3-em-producao)
-- [NFS-e — atualizações e implantações](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/atualizacoes-e-implantacoes)
+- [Comunicado — implantação em produção da NT 009](https://www.gov.br/nfse/pt-br/noticias/releases-1-2-e-3-em-producao)
 - [Anexo I v1.02 — produção, revisão de 10/12/2026](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/anexo_i-sefin_adn-dps_nfse-snnfse-v1-02-20261210.xlsx)
 - [Anexo I v1.02 — homologação, revisão de 10/12/2026](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/producao-restrita/anexo_i-sefin_adn-dps_nfse-snnfse_prodrest-v1-02-20261210.xlsx)
+- [Comunicado — cronograma dos releases da NT 009](https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-disponibilizado-no-ambiente-de-testes-o-release-2-das-evolucoes-da-nota-tecnica-009)
 
 </details>
 
