@@ -806,7 +806,7 @@ namespace NFe.ConvertTxt
                         nodeDI.AppendChild(e1);
                         nodeCurrent = e1;
 
-                        wCampo(adi.nAdicao, TpcnTipoCampo.tcInt, TpcnResources.nAdicao);
+                        wCampo(adi.nAdicao, TpcnTipoCampo.tcInt, TpcnResources.nAdicao, ObOp.Opcional);
                         wCampo(adi.nSeqAdi, TpcnTipoCampo.tcInt, TpcnResources.nSeqAdic);
                         wCampo(adi.cFabricante, TpcnTipoCampo.tcStr, TpcnResources.cFabricante);
                         wCampo(adi.vDescDI, TpcnTipoCampo.tcDouble2, TpcnResources.vDescDI, ObOp.Opcional);

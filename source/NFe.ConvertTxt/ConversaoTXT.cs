@@ -1206,12 +1206,23 @@ namespace NFe.ConvertTxt
         {
             Adi adiItem = new Adi();
 
-            adiItem.nAdicao = this.LerInt32(TpcnResources.nAdicao, ObOp.Obrigatorio, 1, 3);
-            adiItem.nSeqAdi = this.LerInt32(TpcnResources.nSeqAdic, ObOp.Obrigatorio, 1, 3);
+            var campos = this.Registro.Split('|');
+            adiItem.nAdicao = this.LerInt32(TpcnResources.nAdicao, ObOp.Opcional, 1, 3);
+            if (campos.Length > 1 && !string.IsNullOrWhiteSpace(campos[1]) && adiItem.nAdicao == 0)
+            {
+                throw new InvalidOperationException("I25: nAdicao deve ser de 1 a 999 ou ficar vazio para DUImp.");
+            }
+
+            adiItem.nSeqAdi = this.LerInt32(TpcnResources.nSeqAdic, ObOp.Obrigatorio, 1, 5);
+            if (campos.Length > 2 && !string.IsNullOrWhiteSpace(campos[2]) && adiItem.nSeqAdi == 0)
+            {
+                throw new InvalidOperationException("I25: nSeqAdic deve ser de 1 a 99999.");
+            }
+
             adiItem.cFabricante = this.LerString(TpcnResources.cFabricante, ObOp.Obrigatorio, 1, 60);
             adiItem.vDescDI = this.LerDouble(TpcnTipoCampo.tcDouble2, TpcnResources.vDescDI, ObOp.Opcional, 15);
             if (NFe.infNFe.Versao >= 3)
-                adiItem.nDraw = this.LerString(TpcnResources.nDraw, ObOp.Opcional, 0, 11);
+                adiItem.nDraw = this.LerString(TpcnResources.nDraw, ObOp.Opcional, 0, 20);
 
             NFe.det[nProd].Prod.DI[NFe.det[nProd].Prod.DI.Count - 1].adi.Add(adiItem);
         }
