@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<eventoBPe versao="1.00" xmlns="http://www.portalfiscal.inf.br/bpe">
+	<infEvento Id="ID1101303526071234567800019563001000000006112345678601">
+		<cOrgao>35</cOrgao>
+		<tpAmb>2</tpAmb>
+		<CNPJ>12345678000195</CNPJ>
+		<chBPe>35260712345678000195630010000000061123456786</chBPe>
+		<dhEvento>2026-07-06T10:05:00-03:00</dhEvento>
+		<tpEvento>110130</tpEvento>
+		<nSeqEvento>1</nSeqEvento>
+		<detEvento versaoEvento="1.00">
+			<evConfirmacaoEmbarque>
+				<descEvento>Confirmação do Embarque</descEvento>
+				<nProt>135260000000006</nProt>
+				<dhEmbarque>2026-07-06T09:55:00-03:00</dhEmbarque>
+				<gIBSCBS>
+					<vBP>100.00</vBP>
+					<vBC>100.00</vBC>
+					<pIBSUF>0.7500</pIBSUF>
+					<vIBSUF>0.75</vIBSUF>
+					<pIBSMun>0.2500</pIBSMun>
+					<vIBSMun>0.25</vIBSMun>
+					<pCBS>2.0000</pCBS>
+					<vCBS>2.00</vCBS>
+					<vTotDFe>103.00</vTotDFe>
+				</gIBSCBS>
+			</evConfirmacaoEmbarque>
+		</detEvento>
+	</infEvento>
+</eventoBPe>
