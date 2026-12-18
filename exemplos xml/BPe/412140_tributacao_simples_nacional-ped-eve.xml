@@ -9,7 +9,7 @@
 		<tpEvento>412140</tpEvento>
 		<nSeqEvento>1</nSeqEvento>
 		<detEvento versaoEvento="1.00">
-			<evTributacaoSN>
+			<evTribSN>
 				<descEvento>Tributacao do Simples Nacional</descEvento>
 				<nProt>135260000000006</nProt>
 				<gTribItemSN nItem="1">
@@ -29,7 +29,7 @@
 					<vCBSSNTot>2.00</vCBSSNTot>
 					<vCBSSNtotPendSusp>0.00</vCBSSNtotPendSusp>
 				</gTotalSN>
-			</evTributacaoSN>
+			</evTribSN>
 		</detEvento>
 	</infEvento>
 </eventoBPe>
