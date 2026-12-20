@@ -14,7 +14,7 @@ As oito tabelas não são alternativas: elas se complementam. Algumas ajudam a d
 | --- | --- |
 | [Tabela de Operações](https://www.unimake.com.br/downloads/Tabela_Operacao.json) | Ponto de partida. Classifica a natureza da operação e fornece o enquadramento padrão ou prioritário. |
 | [Tabela CFOP](https://www.unimake.com.br/downloads/tabela_cfop.json) | Catálogo dos CFOPs com descrição, tipo e destino da operação, vigência e indicadores de aplicação, inclusive para NF-e e exclusão de IBS/CBS. |
-| [Tabela NCM](https://www.unimake.com.br/downloads/tabela_ncm.json) | Identifica o produto e aponta enquadramento direto, anexos ordinários e exceções legais prioritárias. |
+| [Tabela NCM](https://www.unimake.com.br/downloads/tabela_ncm.json) | Identifica a classificação do produto e fornece candidatos tributários pelo par direto, por anexos ordinários e por exceções legais prioritárias. |
 | [Tipos de aplicação da exceção prioritária](https://www.unimake.com.br/downloads/tabela_ncm_tipo_aplicacao_anexo_excecao_prioritaria.json) | Traduz o `Tipo_Aplicacao` de uma exceção do NCM em condição de negócio e pergunta orientadora. Ajuda a decidir quando a aplicação pode automatizar e quando deve solicitar confirmação. |
 | [Tabela de Anexos da LC 214](https://www.unimake.com.br/downloads/tabela_anexos_lc214.json) | Catálogo descritivo dos Anexos I a XV. É usado para interpretar a finalidade de cada anexo apontado pelo NCM; não contém a regra de seleção por si só. |
 | [Tabela CST IBS/CBS](https://www.unimake.com.br/downloads/tabela_cst_ibscbs.json) | Define a situação tributária e quais grupos técnicos do leiaute podem/devem ser preenchidos para cada CST. |
@@ -23,7 +23,7 @@ As oito tabelas não são alternativas: elas se complementam. Algumas ajudam a d
 
 O `cClassTrib` detalha a hipótese legal e o seu prefixo de três posições deve corresponder ao `CST`. Exemplo: `200035` pertence ao CST `200`.
 
-> Importante: NCM sozinho não prova o benefício. Quando o mesmo NCM possui mais de um anexo ou exceção, a aplicação deve usar fatos conhecidos da operação e do cadastro. Se ainda restar mais de uma resposta possível, deve pedir a decisão ao usuário e guardar a origem dessa decisão; não deve escolher o primeiro registro nem cair silenciosamente na regra genérica.
+> Use os fatos da operação e do cadastro para avaliar os candidatos do NCM. Se faltarem fatos que possam mudar a classificação, solicite confirmação e aguarde. Havendo mais de um candidato aplicável, siga a precedência legal e registre a origem da decisão.
 
 ## 2. Relação entre as tabelas
 
@@ -35,23 +35,21 @@ flowchart TD
     B -- "Não" --> C{"Há regra específica<br/>já validada?"}
     C -- "Sim" --> P["Revalidar regra do item<br/>na data do documento"]
     C -- "Não" --> D["Localizar NCM<br/>vigente do item"]
-    D --> E{"NCM tem classificação<br/>direta?"}
-    E -- "Sim" --> N["Usar CST e cClassTrib<br/>diretos do NCM"]
-    E -- "Não" --> F["Avaliar exceções com<br/>Tipo_Aplicacao"]
-    F --> G{"Uma hipótese foi<br/>comprovada?"}
-    G -- "Sim" --> X["Usar CST e cClassTrib<br/>da exceção"]
-    G -- "Não há exceção" --> H["Avaliar anexos,<br/>finalidade e vigência"]
-    G -- "Ambíguo" --> U["Solicitar decisão<br/>ao usuário"]
-    H --> I{"Resultado dos<br/>anexos"}
-    I -- "Um aplicável" --> J["Usar CST e cClassTrib<br/>do anexo"]
-    I -- "Nenhum aplicável" --> K["Usar padrão<br/>da operação"]
-    I -- "Mais de um possível" --> U
-    U --> L["Guardar escolha, fatos<br/>e origem da decisão"]
+    D --> E["Reunir par direto,<br/>exceções e anexos"]
+    E --> F["Avaliar fatos, condição,<br/>exceção, vigência da regra<br/>e tabela CST/cClassTrib"]
+    F --> G{"Faltam fatos que<br/>mudam a classificação?"}
+    G -- "Sim" --> U["Sinalizar pendência e<br/>solicitar confirmação"]
+    U -- "Fatos confirmados" --> F
+    G -- "Não" --> H{"Há candidatos<br/>aplicáveis?"}
+    H -- "Não" --> K["Usar padrão<br/>da operação"]
+    H -- "Sim" --> I["Resolver pela<br/>precedência legal"]
+    I --> T{"Resultado<br/>definido?"}
+    T -- "Sim" --> J["Usar par selecionado"]
+    T -- "Não" --> M["Solicitar revisão fiscal"]
+    M -- "Após revisão" --> F
+    J --> L["Guardar escolha, fatos<br/>e origem da decisão"]
     Z --> V["Validar na tabela<br/>CST + cClassTrib"]
     P --> V
-    N --> V
-    X --> V
-    J --> V
     K --> V
     L --> V
     V --> Q{"Há crédito<br/>presumido?"}
@@ -65,15 +63,15 @@ flowchart TD
 1. **Operação com `Prioridade = "S"`**: use o `CST` e o `cClassTrib` da própria operação. Não permita que uma regra genérica de NCM substitua uma operação que encerra a decisão.
 2. **Regra específica já confirmada**: se o ERP guarda uma escolha fiscal para a combinação exata de operação e item, ela pode ser reutilizada, mas deve ser revalidada pela data do documento e pelas tabelas atuais.
 3. **Operação com `Prioridade = "N"`**: localize o NCM completo e vigente do item.
-4. Se o NCM possuir `CST` e `cClassTrib` diretamente, use a dupla indicada.
-5. Sem classificação direta, avalie `Anexos_excecao_prioritaria`. Relacione `Tipo_Aplicacao` com a tabela de tipos e responda à pergunta orientadora usando dados conhecidos, como perfil do adquirente, destinação, registro do produto ou outra condição legal.
-6. Se nenhuma exceção for comprovada, avalie os `Anexos` ordinários, inclusive `Aplicabilidade.Condicao`, `Aplicabilidade.Excecao` e vigência.
-7. Quando o NCM não produzir candidato aplicável, use o `CST` e o `cClassTrib` padrão da operação.
-8. Quando houver candidatos, mas os fatos disponíveis não permitirem escolher um único resultado, solicite a decisão ao usuário. Não selecione o primeiro candidato e não esconda a ambiguidade usando a operação genérica.
+4. Reúna os candidatos do NCM: o par direto `CST`/`cClassTrib`, quando completo, os itens de `Anexos_excecao_prioritaria` e os itens de `Anexos`. Para cada exceção prioritária, relacione `Tipo_Aplicacao` à tabela de tipos e use a pergunta orientadora para verificar a hipótese.
+5. Avalie cada candidato com os fatos da operação, a condição, a exceção e a vigência da própria regra, separadamente da vigência da linha NCM. Confira a hipótese, a vigência do par e a compatibilidade com o DF-e na tabela CST/cClassTrib, inclusive se o par direto vier sem `cClassTrib_Aplicabilidade`. Descarte cada hipótese comprovadamente inaplicável e prossiga com as demais.
+6. Se faltarem fatos que possam mudar a classificação, sinalize a pendência, solicite confirmação e aguarde antes de concluir a seleção.
+7. Use o par do candidato aplicável. Se houver mais de um, siga a precedência prevista na legislação. Uma exceção prioritária aplicável prevalece sobre o anexo ordinário que ela excepciona. Entre o par direto e uma exceção, a precedência depende das hipóteses legais envolvidas. Se a precedência ainda deixar a seleção indefinida, solicite revisão fiscal. Registre a escolha, os fatos e a origem da decisão.
+8. Use o `CST` e o `cClassTrib` padrão da operação somente quando a avaliação concluir que nenhum candidato do NCM se aplica.
 9. Valide o resultado na tabela CST/cClassTrib: prefixo, vigência, `indNFe` ou `indNFCe`, reduções e grupos condicionais.
 10. Se houver crédito presumido, valide também o código na tabela `cCredPres`, suas vigências e a forma de apropriação.
 
-Finalidade, destinação, perfil do adquirente e demais condições materiais são fatos de negócio. Parte deles aparece em textos como `Aplicabilidade.Condicao` e `Pergunta_Orientadora`, mas o JSON não sabe se o item concreto satisfaz a condição. A aplicação deve obter esses fatos do cadastro, da operação, do destinatário ou do usuário.
+Finalidade, destinação, perfil do adquirente e demais condições materiais são fatos de negócio. Textos como `cClassTrib_Aplicabilidade.Condicao`, `Aplicabilidade.Condicao` e `Pergunta_Orientadora` orientam a verificação. A aplicação deve obter os fatos do cadastro, da operação, do destinatário ou do usuário.
 
 ## 3. Algoritmo de referência
 
@@ -88,26 +86,27 @@ senão:
     senão:
         ncm = localizar Tabela_NCM.Nomenclaturas pelo Codigo e data do documento
 
-        se ncm possui CST e cClassTrib diretos:
-            resultado = (ncm.CST, ncm.cClassTrib)
-        senão:
-            para cada excecao em ncm.Anexos_excecao_prioritaria:
-                tipo = localizar Tipos pelo excecao.Tipo_Aplicacao
-                avaliar Pergunta_Orientadora e Aplicabilidade com fatos conhecidos
+        candidatos = reunir par direto completo, ncm.Anexos_excecao_prioritaria e ncm.Anexos
+        para cada candidato:
+            ler, se presente, cClassTrib_Aplicabilidade do par direto ou Aplicabilidade do próprio anexo ou exceção
+            para exceção prioritária, consultar Pergunta_Orientadora pelo Tipo_Aplicacao
+            conferir hipótese, vigência do par e compatibilidade na tabela CST/cClassTrib
+            avaliar condição, exceção e vigência da regra com os fatos da operação
+            marcar como aplicável, inaplicável ou pendente de fatos
 
-            excecoes_comprovadas = filtrar exceções atendidas pelos fatos da operação
-            se exatamente uma exceção for comprovada:
-                resultado = (excecao.CST, excecao.cClassTrib)
-            senão se houver mais de uma exceção comprovada ou possível:
-                solicitar decisão ao usuário e registrar fatos e escolha
-            senão:
-                anexos = filtrar ncm.Anexos por finalidade, condição e vigência
-                se exatamente um anexo for aplicável:
-                    resultado = (anexo.CST, anexo.cClassTrib)
-                senão se não houver candidato aplicável:
-                    resultado = (operacao.CST, operacao.cClassTrib)
-                senão:
-                    solicitar decisão ao usuário e registrar fatos e escolha
+        descartar candidatos comprovadamente inaplicáveis
+        se faltarem fatos que possam mudar a classificação:
+            sinalizar pendência e aguardar confirmação para reavaliar candidatos
+            interromper a seleção
+        se não houver candidato aplicável:
+            resultado = (operacao.CST, operacao.cClassTrib)
+        senão:
+            selecionar o candidato aplicável pela precedência legal quando houver mais de um
+            se a seleção continuar indefinida:
+                solicitar revisão fiscal e aguardar para reavaliar candidatos
+                interromper a seleção
+            resultado = (candidato_selecionado.CST, candidato_selecionado.cClassTrib)
+            registrar escolha, fatos e origem da decisão
 
 validar que (resultado.CST, resultado.cClassTrib) exista na tabela CST/cClassTrib;
 validar vigência, DF-e e indicadores de grupos do leiaute;
@@ -157,10 +156,15 @@ O arquivo possui um cabeçalho e o vetor `Nomenclaturas`. Há registros hierárq
 | `Tipo_Ato` | Tipo do ato que instituiu/alterou a nomenclatura. | Metadado de rastreabilidade da NCM. |
 | `Numero_Ato` | Número do ato normativo da NCM. | Usado com `Tipo_Ato` e `Ano_Ato` para auditoria. |
 | `Ano_Ato` | Ano do ato normativo da NCM. | Complementa a identificação do ato. |
-| `CST` | CST IBS/CBS atribuído diretamente ao NCM, quando existente. | Se a operação não for prioritária e o NCM também possuir `cClassTrib`, esta é a classificação direta do NCM. |
-| `cClassTrib` | cClassTrib atribuído diretamente ao NCM, quando existente. | Deve ser usado sempre com o `CST` direto. Exemplo atual: determinados combustíveis têm classificação monofásica direta. |
-| `Anexos` | Lista de anexos ordinários da LC 214 associados ao NCM. | Use somente se não houver regra direta nem exceção aplicável. Pode conter mais de um anexo; escolha pela finalidade legal. |
-| `Anexos_excecao_prioritaria` | Lista de hipóteses legais específicas que prevalecem sobre anexos ordinários quando suas condições forem atendidas. | Não usar apenas porque existe no NCM: confirmar a hipótese material do artigo. Havendo aderência, usar o `CST`/`cClassTrib` da exceção. |
+| `CST` | CST IBS/CBS atribuído diretamente ao NCM, quando existente. | Forma um candidato com o `cClassTrib` direto na etapa de seleção por NCM. |
+| `cClassTrib` | cClassTrib atribuído diretamente ao NCM, quando existente. | Avalie junto com o `CST` direto. Confirme a hipótese, a vigência do par e a compatibilidade na tabela CST/cClassTrib. |
+| `cClassTrib_Aplicabilidade` | Objeto opcional de aplicabilidade do par direto de `Nomenclaturas[]`. | Confira a condição, a exceção e a vigência da regra do par direto. Se o objeto estiver ausente, confira a hipótese, a vigência e a compatibilidade na tabela CST/cClassTrib. |
+| `Anexos` | Lista de anexos ordinários da LC 214 associados ao NCM. | Avalie cada candidato pela finalidade legal e pela aplicabilidade da própria entrada. |
+| `Anexos_excecao_prioritaria` | Lista de hipóteses legais específicas que prevalecem sobre os anexos ordinários que excepcionam, quando aplicáveis. | Confirme a hipótese do artigo e resolva a precedência entre candidatos aplicáveis conforme a legislação. |
+
+`Nomenclaturas[].cClassTrib_Aplicabilidade` descreve a regra do par direto. Já `Anexos[].Aplicabilidade` e `Anexos_excecao_prioritaria[].Aplicabilidade` descrevem, cada um, a regra do item da respectiva lista. Os três objetos compartilham os campos `Fundamentacao`, `Condicao`, `Excecao`, `Observacao`, `Vigencia_Inicio`, `Vigencia_Fim`, `Fonte_IDs` e `Status`. O mesmo tipo de leitura pode atender aos três objetos, desde que cada propriedade seja lida pelo seu próprio nome e caminho, com os dados vinculados exclusivamente à regra de origem.
+
+`Vigencia_Inicio` e `Vigencia_Fim` delimitam a vigência da regra. A vigência da nomenclatura é verificada separadamente em `Data_Inicio` e `Data_Fim`. `Status = Validado` registra a validação da regra na tabela. A aplicabilidade ao item da nota depende da verificação dos fatos da operação.
 
 ### 5.3 Objeto de anexo ordinário — `Anexos[]`
 
@@ -170,7 +174,7 @@ O arquivo possui um cabeçalho e o vetor `Nomenclaturas`. Há registros hierárq
 | `Anexo` | Número romano do Anexo da LC 214. | Chave de ligação com `tabela_anexos_lc214.json.Anexo`. É também a referência para verificar a finalidade descrita. |
 | `CST` | CST aplicável àquele NCM quando enquadrado no anexo. | Use com o `cClassTrib` da mesma entrada do vetor. |
 | `cClassTrib` | Classificação tributária aplicável ao anexo. | É o resultado da seleção do anexo compatível com a finalidade. |
-| `Aplicabilidade` | Condições, exceções, fundamento, vigência e origem da regra. | Avaliar os campos internos antes de considerar o anexo aplicável ao item concreto. |
+| `Aplicabilidade` | Aplicabilidade do próprio anexo ordinário. | Confronte a condição e a exceção com os fatos da operação e verifique a vigência da regra. |
 
 ### 5.4 Objeto de exceção — `Anexos_excecao_prioritaria[]`
 
@@ -179,10 +183,10 @@ O arquivo possui um cabeçalho e o vetor `Nomenclaturas`. Há registros hierárq
 | `Legislacao` | Legislação da hipótese excepcional. | Confirma a origem legal, atualmente `LC 214/2025`. |
 | `Artigo` | Artigo da LC 214 que descreve a situação específica. | Chave jurídica da exceção; deve ser confrontado com as condições reais da operação. |
 | `CST` | CST da exceção. | Use somente se a hipótese do artigo for satisfeita. |
-| `cClassTrib` | cClassTrib da exceção. | Substitui o resultado de anexos ordinários quando a exceção for aplicável. |
+| `cClassTrib` | cClassTrib da exceção. | Prevalece sobre o resultado do anexo ordinário que a regra excepciona, quando aplicável. |
 | `Tipo_Aplicacao` | Código da condição de negócio usada pela exceção. | Relacionar com `Tipos[].Codigo` no JSON de tipos de aplicação. |
 | `Numero_Anexo` | Anexo relacionado à hipótese excepcional, quando informado. | Usar como apoio de rastreabilidade e conferência da regra. |
-| `Aplicabilidade` | Fundamentação, condição, exceção, observação, vigência, fontes e status da regra. | Exibir a condição ao usuário e validar a data antes de aplicar a exceção. |
+| `Aplicabilidade` | Aplicabilidade da própria exceção prioritária. | Confronte a condição e a exceção com os fatos da operação e verifique a vigência da regra. |
 
 ### 5.5 Por que a exceção existe
 
@@ -324,9 +328,9 @@ Consulte esta tabela quando a operação indicar `CodCredPresumido` ou quando a 
 
 ## 11. Automação segura e intervenção do usuário
 
-Automatize quando os fatos cadastrados levarem a uma única resposta vigente. Exemplos: operação prioritária explicitamente configurada, NCM com classificação direta ou uma única regra de anexo cuja condição esteja comprovada por dados objetivos.
+Automatize quando os fatos cadastrados levarem a uma única resposta vigente. Exemplos incluem operação prioritária explicitamente configurada e seleção por NCM com hipótese comprovada, vigência e compatibilidade verificadas e precedência legal resolvida.
 
-Quando duas ou mais hipóteses continuarem possíveis, apresente ao usuário as opções com descrição, fundamento, condição e vigência. A escolha deve ser feita sobre a **condição de negócio** — por exemplo, finalidade do produto, natureza da doação ou atendimento de requisito legal — e não por uma lista isolada de códigos tributários.
+Quando faltarem fatos que possam mudar a classificação por NCM, sinalize a pendência e apresente ao usuário as hipóteses com descrição, fundamento, condição e vigência. Solicite a confirmação da **condição de negócio**, como a finalidade do produto ou o atendimento de um requisito legal. Se mais de uma hipótese comprovada continuar aplicável, use a precedência legal e solicite revisão fiscal se a seleção permanecer indefinida.
 
 Depois da decisão, grave no item do documento a fotografia tributária usada na emissão:
 
@@ -357,7 +361,7 @@ A reimportação do mesmo arquivo deve ser idempotente. Propriedades desconhecid
 
 - A operação selecionada deve existir na Tabela de Operações.
 - O NCM deve ser válido na data do documento, quando a operação não for prioritária.
-- Uma exceção ou anexo só pode ser aplicado quando suas condições e sua vigência forem atendidas; múltiplos candidatos não resolvidos devem bloquear a emissão e solicitar decisão.
+- Na seleção por NCM, o par direto, a exceção ou o anexo só pode ser aplicado quando sua hipótese e vigência forem confirmadas. Se faltarem fatos que possam mudar a classificação ou a seleção continuar indefinida, aguarde a resolução antes de gerar o XML.
 - O par `CST` + `cClassTrib` deve existir na tabela de classificação; o CST deve corresponder ao prefixo do `cClassTrib`.
 - A classificação deve estar vigente entre `dIniVig` e `dFimVig`.
 - `indNFe` deve permitir o uso na NF-e e `indNFCe` na NFC-e; não reutilize automaticamente a permissão de um modelo no outro.
@@ -374,6 +378,8 @@ A reimportação do mesmo arquivo deve ser idempotente. Propriedades desconhecid
 3. Se o item é um dos produtos do art. 147 — tampão, absorvente interno/externo, calcinha absorvente ou coletor menstrual — usar `CST 200` + `cClassTrib 200013`.
 4. Se não atende à hipótese específica do art. 147, avaliar o Anexo VIII e a sua finalidade, usando `CST 200` + `cClassTrib 200035` quando aplicável.
 5. Validar `200013` ou `200035` na tabela de classificação, a vigência e a permissão para o DF-e emitido.
+
+**Combustível** (NCM `2207.10.90` ou `2710.12.59`, na etapa de seleção por NCM). O par direto `620`/`620006` é candidato para a hipótese de tributação monofásica do IBS e da CBS cobrada anteriormente. Aplique o par quando a cobrança anterior estiver comprovada, a regra estiver vigente, o par for compatível com o documento e a seleção respeitar a precedência legal. Se faltar comprovação e ela puder mudar a classificação, sinalize a pendência e aguarde a confirmação.
 
 ## 15. Referências oficiais e fontes das tabelas
 
