@@ -1,11 +1,11 @@
 ---
 name: gerar-commit-unimake
-description: Analisa somente alterações Git pendentes produzidas pela sessão atual do Codex e gera mensagens em português do Brasil integralmente compatíveis com Conventional Commits 1.0.0, usando obrigatoriamente o ticket informado pelo usuário como footer. Usar quando o usuário pedir mensagens, textos ou sugestões de commit para o trabalho realizado neste chat. Apenas inspeciona e devolve textos prontos para copiar; nunca executa commit nem modifica o repositório.
+description: Gera mensagens Conventional Commits em português do Brasil com o rodapé ID do ticket e cria commits locais, em sequência, somente com alterações pendentes feitas pelo Codex no chat atual. Use ao pedir commits da sessão. Se o usuário pedir apenas os textos ou sugestões, devolva as mensagens.
 ---
 
-# Gerar mensagens Conventional Commits da sessão
+# Gerar mensagens e criar commits da sessão
 
-Gerar mensagens para as alterações ainda pendentes que foram realizadas pelo Codex no chat atual. Seguir integralmente a especificação [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) e as regras locais compatíveis descritas abaixo.
+Gere as mensagens para as alterações ainda pendentes feitas pelo Codex no chat atual e, em seguida, crie os commits locais com esses mesmos textos, na ordem dos grupos. Siga [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) e as regras locais abaixo.
 
 ## Exigir o ticket antes de gerar a mensagem
 
@@ -23,22 +23,11 @@ Quando faltar o ticket, responder somente:
 Informe o número do ticket no formato ID #99999 para que eu possa gerar o texto do commit.
 ```
 
-## Limites obrigatórios
+## Modo de execução
 
-- Atuar somente em modo de leitura.
-- Analisar somente as alterações elegíveis da sessão atual e devolver apenas as mensagens propostas.
-- Nunca alterar, criar, excluir, corrigir ou formatar arquivos.
-- Nunca executar comandos que modifiquem repositório, staging, working tree, branches, remotos ou histórico, incluindo `git add`, `git commit`, `git push`, `git reset`, `git checkout`, `git restore`, `git clean`, `git rebase`, `git merge`, `git cherry-pick` e `git stash`.
-- Nunca criar branch, Pull Request ou qualquer artefato no repositório.
-- Não executar o commit, mesmo quando o pedido usar expressões como "gerar commit" ou "gerar os commits"; interpretar esses pedidos como geração das mensagens.
-
-Usar, quando necessário, somente comandos Git de leitura, como:
-
-- `git status` e `git status --short`;
-- `git diff`, `git diff --cached`, `git diff --stat` e `git diff HEAD`;
-- `git log` e `git show`.
-
-Abrir arquivos alterados, novos ou relacionados somente quando isso for necessário para compreender a mudança.
+- A invocação explícita da skill ou um pedido para gerar ou criar os commits autoriza criar os commits locais na branch atual após gerar os textos, sem pedir aprovação adicional das mensagens. Se o usuário pedir somente mensagens, sugestões, revisão do texto ou disser para não commitar, mantenha o Git em modo de leitura.
+- Limite as mutações a preparar no índice as alterações elegíveis e criar os commits correspondentes. Preserve o conteúdo dos arquivos, o staging de terceiros e o histórico existente. Push, criação de branch, Pull Request e edição do `.gitignore` exigem pedido próprio.
+- Use `git status --short`, `git diff`, `git diff --cached`, `git diff HEAD`, `git log` e `git show` para inspecionar o estado. Abra apenas os arquivos necessários para compreender e delimitar as mudanças.
 
 ## Delimitar as alterações da sessão atual
 
@@ -189,11 +178,19 @@ Manter alterações juntas quando pertencerem ao mesmo objetivo, forem necessár
 
 Não misturar responsabilidades independentes para reduzir o número de commits. Não fragmentar artificialmente pequenas alterações inseparáveis. Tratar testes ou documentação como commit próprio quando constituírem responsabilidade clara; manter ajustes mínimos junto do trabalho principal quando a separação não trouxer clareza.
 
-Não misturar mudanças externas à sessão para completar um grupo. Se um arquivo tiver hunks de origens diferentes, a mensagem deve descrever apenas os hunks desta sessão; a seleção correta desses hunks para staging permanece responsabilidade do usuário.
+Mantenha cada grupo limitado a mudanças da sessão. Se um arquivo tiver trechos de origens diferentes, inclua apenas os trechos da sessão que puder atribuir e isolar com segurança.
+
+## Criar e verificar os commits
+
+1. Associe cada mensagem validada aos arquivos ou trechos do grupo e apresente os textos na ordem de execução. Na solicitação de commits, publique-os como atualização de progresso e prossiga com o Git. Confira a branch atual e o estado do índice e dos caminhos do grupo antes de cada commit.
+2. Quando a versão do working tree de cada caminho do grupo contiver exatamente as alterações a commitar e esses caminhos não tiverem staging externo, use `git commit --only -F <mensagem> -- <caminhos>` com caminhos explícitos. Inclua ambos os caminhos de um rename e use `git add -- <caminhos-novos>` apenas para arquivos novos comprovadamente elegíveis que o Git ainda não conhece. Grave a mensagem em arquivo temporário fora do repositório, em UTF-8 sem BOM, para preservar acentos e quebras de linha. Use o texto exibido integralmente.
+3. Para commits parciais de um arquivo ou para usar uma versão staged diferente da versão de trabalho, verifique `git diff --cached` e só faça um commit pelo índice quando ele contiver exclusivamente o grupo. Quando necessário, aplique ao índice apenas um patch dos trechos elegíveis e confirme o resultado com `git diff --cached`. Se houver staging externo que impeça isolar o grupo com segurança, deixe o grupo pendente e continue os grupos independentes. Nunca use `git add .`, `git add -A` ou `git commit -a`.
+4. Após cada commit, confira com `git show` o hash, a mensagem gravada e os caminhos ou trechos incluídos. Se houver erro, verifique `HEAD` e o índice antes de tentar novamente. Preserve os commits já criados e prossiga com grupos independentes que continuem seguros. Respeite os hooks do Git.
+5. Ao terminar, confira `git status --short` e informe os hashes na ordem das mensagens. Identifique os grupos que ficaram pendentes e o motivo. Remova os arquivos temporários da operação.
 
 ## Produzir a saída
 
-Quando houver uma única responsabilidade lógica, retornar somente uma mensagem pronta para copiar, em bloco `text`. Não acrescentar introdução, explicação, justificativa, rótulos como `Sugestão:` ou `Commit:`, numeração, bullet ou conclusão.
+Mostre cada mensagem em um bloco `text` próprio, na ordem planejada. Quando o pedido for apenas pelos textos, devolva somente esses blocos. Quando o pedido incluir commits, apresente os textos antes da execução e informe o resultado verificado ao final.
 
 ```text
 fix(sped): corrige a geração do registro 1010 que produzia XML inválido
@@ -201,7 +198,7 @@ fix(sped): corrige a geração do registro 1010 que produzia XML inválido
 ID #99999
 ```
 
-Quando houver várias responsabilidades, retornar uma mensagem por bloco `text`, separando visualmente os blocos. Não inserir números ou bullets dentro das mensagens.
+Quando houver várias responsabilidades, mantenha uma mensagem por bloco e a mesma ordem dos commits. Não inserir números ou bullets dentro das mensagens.
 
 ```text
 feat(nfe): adiciona suporte ao novo serviço de consulta
@@ -221,7 +218,7 @@ docs(nfe): documenta os parâmetros do novo serviço de consulta
 ID #99999
 ```
 
-Antes de responder, confirmar que cada mensagem:
+Antes de apresentar os textos e executar os commits, confirme que cada mensagem:
 
 1. contém somente trabalho pendente comprovadamente realizado nesta sessão;
 2. segue a gramática `<tipo>[escopo opcional][! opcional]: <descrição>`;
