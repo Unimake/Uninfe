@@ -6,6 +6,7 @@ using System.Linq;
 using System.Xml;
 using Unimake.Business.DFe.Servicos;
 using Unimake.Business.DFe.Xml.NFe;
+using Unimake.Business.DFe.Xml.NFe.Txt;
 
 namespace NFe.Service
 {
@@ -29,6 +30,7 @@ namespace NFe.Service
 
         private readonly DadosenvEvento dadosEnvEvento;
         private bool novaNomenclatura = false;
+        private bool evento110300ConvertidoPelaDll;
 
         #endregion Classe com os dados do XML do registro de eventos
 
@@ -102,6 +104,10 @@ namespace NFe.Service
 
                     case ConvertTxt.tpEventos.tpEvCancelamentoConciliacaoFinanceiraNFe:
                         Servico = Servicos.EventoCancelamentoConciliacaoFinanceiraNFe;
+                        break;
+
+                    case ConvertTxt.tpEventos.tpEvVinculacaoPagamento:
+                        Servico = Servicos.EventoRecepcao;
                         break;
 
                     default:
@@ -245,7 +251,15 @@ namespace NFe.Service
                         f = Path.Combine(Empresas.Configuracoes[emp].PastaValidar, f);
                     }
 
-                    oGerarXML.EnvioEvento(f, dadosEnvEvento);
+                    if (evento110300ConvertidoPelaDll)
+                    {
+                        // Reutiliza a gravação UTF-8 que encaminha o XML para Validar ou Envio.
+                        oGerarXML.RecepcaoDFe(f, ConteudoXML.OuterXml);
+                    }
+                    else
+                    {
+                        oGerarXML.EnvioEvento(f, dadosEnvEvento);
+                    }
                 }
             }
             catch (Exception ex)
@@ -351,6 +365,29 @@ namespace NFe.Service
             ///
             if (Path.GetExtension(NomeArquivoXML).ToLower() == ".txt")
             {
+                var tiposEvento = Functions.LerArquivo(NomeArquivoXML)
+                    .Select(linha => linha.Split(new[] { '|' }, 2))
+                    .Where(campos => campos.Length == 2 && campos[0].Trim().Equals("tpEvento", StringComparison.OrdinalIgnoreCase))
+                    // O leitor legado considera apenas a coluna após o primeiro pipe.
+                    .Select(campos => campos[1].Split('|')[0].Trim())
+                    .ToArray();
+                if (tiposEvento.Contains("110300"))
+                {
+                    if (tiposEvento.Any(tipo => tipo != "110300"))
+                    {
+                        throw new InvalidOperationException("Não é possível misturar o evento 110300 com outros tipos no mesmo TXT.");
+                    }
+
+                    var resultado = new EventoTxtConverter().Converter(NomeArquivoXML, new TxtConversaoContexto
+                    {
+                        TipoAmbiente = (Unimake.Business.DFe.Servicos.TipoAmbiente)Empresas.Configuracoes[emp].AmbienteCodigo
+                    });
+                    ConteudoXML.LoadXml(resultado.Xml);
+                    evento110300ConvertidoPelaDll = true;
+                    base.EnvEvento(emp, dadosEnvEvento);
+                    return;
+                }
+
                 #region --txt
 
                 ///<<<<EVENTO DE CARTA DE CORRECAO>>>>

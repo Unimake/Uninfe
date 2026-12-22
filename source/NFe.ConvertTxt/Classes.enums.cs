@@ -356,7 +356,9 @@ namespace NFe.ConvertTxt
         [Description("Conciliação Financeira da NFe/NFCe")]
         tpEvConciliacaoFinanceiraNFe = 110750,
         [Description("Cancelamento do evento de Conciliação Financeira da NFe/NFCe")]
-        tpEvCancelamentoConciliacaoFinanceiraNFe = 110751
+        tpEvCancelamentoConciliacaoFinanceiraNFe = 110751,
+        [Description("Vinculação Pagamento")]
+        tpEvVinculacaoPagamento = 110300
     }
 
     public enum TpcnTipoAutor
