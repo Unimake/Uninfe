@@ -2,9 +2,9 @@
 
 ICMS, IPI, II, PIS, COFINS, ISSQN, tributos devolvidos e IBS/CBS. Cada segmento pertence ao item aberto por H.
 
-A ordem dos campos é a ordem dos pipes. Um pipe final encerra o último campo. Uma linha vazia entre dois pipes significa campo não informado; `0` ou `0.00` é valor informado e pode produzir tag zero. A presença de um campo no catálogo não dispensa as regras de obrigatoriedade, exclusividade, precisão e validação do XML.
+A ordem dos campos é a ordem dos pipes. Um pipe final encerra o último campo. Uma posição vazia entre dois pipes indica um campo não informado; `0` ou `0.00` é valor informado e pode produzir tag zero. A presença de um campo no catálogo não dispensa as regras de obrigatoriedade, exclusividade, precisão e validação do XML.
 
-As descrições dos campos acompanham o XSD incorporado à DLL; em nomes repetidos, interprete-as no contexto do grupo XML indicado. Alguns campos do TXT são auxiliares ou variantes históricas e não correspondem literalmente a uma tag: confirme o XML resultante ao integrar.
+As descrições dos campos acompanham o XSD incorporado à DLL; quando a coluna Tag/campo XML inclui um subgrupo, leia o caminho a partir do grupo da seção. Alguns campos do TXT são auxiliares ou variantes históricas e não correspondem literalmente a uma tag: confirme o XML resultante ao integrar.
 
 Consulte também o [guia de uso](../conversao-txt-para-xml.md), o [índice dos blocos](./README.md) e o [leiaute oficial da NF-e/NFC-e](https://moc.sped.fazenda.pr.gov.br/NFe_NFCe/Leiaute.html).
 
@@ -31,7 +31,7 @@ Segmento no arquivo: `N02`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS/
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `Orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`00`). |
 | 3 | `modBC` | `modBC` | Modalidade de determinação da BC do ICMS: 0 - Margem Valor Agregado (%); 1 - Pauta (valor); 2 - Preço Tabelado Máximo (valor); 3 - Valor da Operação. |
 | 4 | `vBC` | `vBC` | Valor da BC do ICMS |
 | 5 | `pICMS` | `pICMS` | Alíquota do ICMS |
@@ -50,7 +50,7 @@ Segmento no arquivo: `N02A`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `Orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`02`). |
 | 3 | `qBCMono` | `qBCMono` | Quantidade tributada. |
 | 4 | `adRemICMS` | `adRemICMS` | Alíquota ad rem do imposto. |
 | 5 | `vICMSMono` | `vICMSMono` | Valor do ICMS própri |
@@ -66,7 +66,7 @@ Segmento no arquivo: `N03`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS/
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `Orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`10`). |
 | 3 | `modBC` | `modBC` | Modalidade de determinação da BC do ICMS: 0 - Margem Valor Agregado (%); 1 - Pauta (valor); 2 - Preço Tabelado Máximo (valor); 3 - Valor da Operação. |
 | 4 | `vBC` | `vBC` | Valor da BC do ICMS |
 | 5 | `pICMS` | `pICMS` | Alíquota do ICMS |
@@ -95,7 +95,7 @@ Segmento no arquivo: `N03`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS/
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `Orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`10`). |
 | 3 | `modBC` | `modBC` | Modalidade de determinação da BC do ICMS: 0 - Margem Valor Agregado (%); 1 - Pauta (valor); 2 - Preço Tabelado Máximo (valor); 3 - Valor da Operação. |
 | 4 | `vBC` | `vBC` | Valor da BC do ICMS |
 | 5 | `pICMS` | `pICMS` | Alíquota do ICMS |
@@ -126,7 +126,7 @@ Segmento no arquivo: `N03A`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `Orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`15`). |
 | 3 | `qBCMono` | `qBCMono` | Quantidade tributada. |
 | 4 | `adRemICMS` | `adRemICMS` | Alíquota ad rem do imposto. |
 | 5 | `vICMSMono` | `vICMSMono` | Valor do ICMS própri |
@@ -147,7 +147,7 @@ Segmento no arquivo: `N04`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS/
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`20`). |
 | 3 | `modBC` | `modBC` | Modalidade de determinação da BC do ICMS: 0 - Margem Valor Agregado (%); 1 - Pauta (valor); 2 - Preço Tabelado Máximo (valor); 3 - Valor da Operação. |
 | 4 | `pRedBC` | `pRedBC` | Percentual de redução da BC |
 | 5 | `vBC` | `vBC` | Valor da BC do ICMS |
@@ -170,7 +170,7 @@ Segmento no arquivo: `N04`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS/
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`20`). |
 | 3 | `modBC` | `modBC` | Modalidade de determinação da BC do ICMS: 0 - Margem Valor Agregado (%); 1 - Pauta (valor); 2 - Preço Tabelado Máximo (valor); 3 - Valor da Operação. |
 | 4 | `pRedBC` | `pRedBC` | Percentual de redução da BC |
 | 5 | `vBC` | `vBC` | Valor da BC do ICMS |
@@ -194,7 +194,7 @@ Segmento no arquivo: `N05`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS/
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`30`). |
 | 3 | `modBCST` | `modBCST` | Modalidade de determinação da BC do ICMS ST: 0 – Preço tabelado ou máximo sugerido; 1 - Lista Negativa (valor); 2 - Lista Positiva (valor); 3 - Lista Neutra (valor); 4 - Margem Valor Agregado (%); 5 - Pauta (valor) 6-Valor da Operação; |
 | 4 | `pMVAST` | `pMVAST` | Percentual da Margem de Valor Adicionado ICMS ST |
 | 5 | `pRedBCST` | `pRedBCST` | Percentual de redução da BC ICMS ST |
@@ -218,7 +218,7 @@ Segmento no arquivo: `N05`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS/
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`30`). |
 | 3 | `modBCST` | `modBCST` | Modalidade de determinação da BC do ICMS ST: 0 – Preço tabelado ou máximo sugerido; 1 - Lista Negativa (valor); 2 - Lista Positiva (valor); 3 - Lista Neutra (valor); 4 - Margem Valor Agregado (%); 5 - Pauta (valor) 6-Valor da Operação; |
 | 4 | `pMVAST` | `pMVAST` | Percentual da Margem de Valor Adicionado ICMS ST |
 | 5 | `pRedBCST` | `pRedBCST` | Percentual de redução da BC ICMS ST |
@@ -243,7 +243,7 @@ Segmento no arquivo: `N06`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS/
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`40`, `41` ou `50`). |
 
 ## N06_400_5 — NFe/infNFe/det/imposto/ICMS/ICMS40
 
@@ -256,7 +256,7 @@ Segmento no arquivo: `N06`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS/
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`40`, `41` ou `50`). |
 | 3 | `vICMSDeson` | `vICMSDeson` | Valor do ICMS de desoneração |
 | 4 | `motDesICMS` | `motDesICMS` | Motivo da desoneração do ICMS:3-Uso na agropecuária;9-Outros; 10=Deficiente Condutor (Convênio ICMS 38/12); 11=Deficiente Não Condutor (Convênio ICMS 38/12); 12-Fomento agropecuário |
 
@@ -271,7 +271,7 @@ Segmento no arquivo: `N06`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS/
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`40`, `41` ou `50`). |
 | 3 | `vICMSDeson` | `vICMSDeson` | Valor do ICMS de desoneração |
 | 4 | `motDesICMS` | `motDesICMS` | Motivo da desoneração do ICMS:3-Uso na agropecuária;9-Outros; 10=Deficiente Condutor (Convênio ICMS 38/12); 11=Deficiente Não Condutor (Convênio ICMS 38/12); 12-Fomento agropecuário |
 | 5 | `indDeduzDeson` | `indDeduzDeson` | Indica se o valor do ICMS desonerado (vICMSDeson) deduz do valor do item (vProd): 0=Valor do ICMS desonerado (vICMSDeson) não deduz do valor do item (vProd) / total da NF-e; 1=Valor do ICMS desonerado (vICMSDeson) deduz do valor do item… |
@@ -287,7 +287,7 @@ Segmento no arquivo: `N07`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS/
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`51`). |
 | 3 | `modBC` | `modBC` | Modalidade de determinação da BC do ICMS: 0 - Margem Valor Agregado (%); 1 - Pauta (valor); 2 - Preço Tabelado Máximo (valor); 3 - Valor da Operação. |
 | 4 | `pRedBC` | `pRedBC` | Percentual de redução da BC |
 | 5 | `vBC` | `vBC` | Valor da BC do ICMS |
@@ -311,7 +311,7 @@ Segmento no arquivo: `N07`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS/
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`51`). |
 | 3 | `modBC` | `modBC` | Modalidade de determinação da BC do ICMS: 0 - Margem Valor Agregado (%); 1 - Pauta (valor); 2 - Preço Tabelado Máximo (valor); 3 - Valor da Operação. |
 | 4 | `pRedBC` | `pRedBC` | Percentual de redução da BC |
 | 5 | `vBC` | `vBC` | Valor da BC do ICMS |
@@ -338,7 +338,7 @@ Segmento no arquivo: `N07`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS/
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`51`). |
 | 3 | `modBC` | `modBC` | Modalidade de determinação da BC do ICMS: 0 - Margem Valor Agregado (%); 1 - Pauta (valor); 2 - Preço Tabelado Máximo (valor); 3 - Valor da Operação. |
 | 4 | `pRedBC` | `pRedBC` | Percentual de redução da BC |
 | 5 | `cBenefRBC` | `cBenefRBC` | Código de Benefício Fiscal na UF aplicado ao item quando houver RBC. |
@@ -366,7 +366,7 @@ Segmento no arquivo: `N07A`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`53`). |
 | 3 | `qBCMono` | `qBCMono` | Quantidade tributada. |
 | 4 | `adRemICMS` | `adRemICMS` | Alíquota ad rem do imposto. |
 | 5 | `vICMSMonoOp` | `vICMSMonoOp` | Valor do ICMS da operação |
@@ -385,7 +385,7 @@ Segmento no arquivo: `N08`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS/
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `Orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`60`). |
 | 3 | `vBCSTRet` | `vBCSTRet` | Valor da BC do ICMS ST retido anteriormente |
 | 4 | `pST` | `pST` | Aliquota suportada pelo consumidor final. |
 | 5 | `vICMSSTRet` | `vICMSSTRet` | Valor do ICMS ST retido anteriormente |
@@ -404,7 +404,7 @@ Segmento no arquivo: `N08`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS/
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `Orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`60`). |
 | 3 | `vBCSTRet` | `vBCSTRet` | Valor da BC do ICMS ST retido anteriormente |
 | 4 | `pST` | `pST` | Aliquota suportada pelo consumidor final. |
 | 5 | `vICMSSubstituto` | `vICMSSubstituto` | Valor do ICMS Próprio do Substituto cobrado em operação anterior |
@@ -424,7 +424,7 @@ Segmento no arquivo: `N08`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS/
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `Orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`60`). |
 | 3 | `vBCSTRet` | `vBCSTRet` | Valor da BC do ICMS ST retido anteriormente |
 | 4 | `pST` | `pST` | Aliquota suportada pelo consumidor final. |
 | 5 | `vICMSSTRet` | `vICMSSTRet` | Valor do ICMS ST retido anteriormente |
@@ -447,7 +447,7 @@ Segmento no arquivo: `N08`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS/
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `Orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`60`). |
 | 3 | `vBCSTRet` | `vBCSTRet` | Valor da BC do ICMS ST retido anteriormente |
 | 4 | `pST` | `pST` | Aliquota suportada pelo consumidor final. |
 | 5 | `vICMSSubstituto` | `vICMSSubstituto` | Valor do ICMS Próprio do Substituto cobrado em operação anterior |
@@ -471,7 +471,7 @@ Segmento no arquivo: `N08A`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `Orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`61`). |
 | 3 | `qBCMonoRet` | `qBCMonoRet` | Quantidade tributada retida anteriormente |
 | 4 | `adRemICMSRet` | `adRemICMSRet` | Alíquota ad rem do imposto retido anteriormente |
 | 5 | `vICMSMonoRet` | `vICMSMonoRet` | Valor do ICMS retido anteriormente |
@@ -487,7 +487,7 @@ Segmento no arquivo: `N09`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS/
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`70`). |
 | 3 | `modBC` | `modBC` | Modalidade de determinação da BC do ICMS: 0 - Margem Valor Agregado (%); 1 - Pauta (valor); 2 - Preço Tabelado Máximo (valor); 3 - Valor da Operação. |
 | 4 | `pRedBC` | `pRedBC` | Percentual de redução da BC |
 | 5 | `vBC` | `vBC` | Valor da BC do ICMS |
@@ -519,7 +519,7 @@ Segmento no arquivo: `N09`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS/
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`70`). |
 | 3 | `modBC` | `modBC` | Modalidade de determinação da BC do ICMS: 0 - Margem Valor Agregado (%); 1 - Pauta (valor); 2 - Preço Tabelado Máximo (valor); 3 - Valor da Operação. |
 | 4 | `pRedBC` | `pRedBC` | Percentual de redução da BC |
 | 5 | `vBC` | `vBC` | Valor da BC do ICMS |
@@ -553,7 +553,7 @@ Segmento no arquivo: `N09`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS/
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`70`). |
 | 3 | `modBC` | `modBC` | Modalidade de determinação da BC do ICMS: 0 - Margem Valor Agregado (%); 1 - Pauta (valor); 2 - Preço Tabelado Máximo (valor); 3 - Valor da Operação. |
 | 4 | `pRedBC` | `pRedBC` | Percentual de redução da BC |
 | 5 | `vBC` | `vBC` | Valor da BC do ICMS |
@@ -588,7 +588,7 @@ Segmento no arquivo: `N10`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS/
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`90`). |
 | 3 | `modBC` | `modBC` | Modalidade de determinação da BC do ICMS: 0 - Margem Valor Agregado (%); 1 - Pauta (valor); 2 - Preço Tabelado Máximo (valor); 3 - Valor da Operação. |
 | 4 | `vBC` | `vBC` | Valor da BC do ICMS |
 | 5 | `pRedBC` | `pRedBC` | Percentual de redução da BC |
@@ -620,7 +620,7 @@ Segmento no arquivo: `N10`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS/
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`90`). |
 | 3 | `modBC` | `modBC` | Modalidade de determinação da BC do ICMS: 0 - Margem Valor Agregado (%); 1 - Pauta (valor); 2 - Preço Tabelado Máximo (valor); 3 - Valor da Operação. |
 | 4 | `vBC` | `vBC` | Valor da BC do ICMS |
 | 5 | `pRedBC` | `pRedBC` | Percentual de redução da BC |
@@ -654,7 +654,7 @@ Segmento no arquivo: `N10`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS/
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`90`). |
 | 3 | `modBC` | `modBC` | Modalidade de determinação da BC do ICMS: 0 - Margem Valor Agregado (%); 1 - Pauta (valor); 2 - Preço Tabelado Máximo (valor); 3 - Valor da Operação. |
 | 4 | `vBC` | `vBC` | Valor da BC do ICMS |
 | 5 | `pRedBC` | `pRedBC` | Percentual de redução da BC |
@@ -689,7 +689,7 @@ Segmento no arquivo: `N10`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS/
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS deste grupo (`90`). |
 | 3 | `modBC` | `modBC` | Modalidade de determinação da BC do ICMS: 0 - Margem Valor Agregado (%); 1 - Pauta (valor); 2 - Preço Tabelado Máximo (valor); 3 - Valor da Operação. |
 | 4 | `vBC` | `vBC` | Valor da BC do ICMS |
 | 5 | `pRedBC` | `pRedBC` | Percentual de redução da BC |
@@ -731,7 +731,7 @@ Segmento no arquivo: `N10a`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS. |
 | 3 | `modBC` | `modBC` | Modalidade de determinação da BC do ICMS: 0 - Margem Valor Agregado (%); 1 - Pauta (valor); 2 - Preço Tabelado Máximo (valor); 3 - Valor da Operação. |
 | 4 | `vBC` | `vBC` | Valor da BC do ICMS |
 | 5 | `pRedBC` | `pRedBC` | Percentual de redução da BC |
@@ -757,7 +757,7 @@ Segmento no arquivo: `N10a`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS. |
 | 3 | `modBC` | `modBC` | Modalidade de determinação da BC do ICMS: 0 - Margem Valor Agregado (%); 1 - Pauta (valor); 2 - Preço Tabelado Máximo (valor); 3 - Valor da Operação. |
 | 4 | `vBC` | `vBC` | Valor da BC do ICMS |
 | 5 | `pRedBC` | `pRedBC` | Percentual de redução da BC |
@@ -786,7 +786,7 @@ Segmento no arquivo: `N10b`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS. |
 | 3 | `vBCSTRet` | `vBCSTRet` | Valor da BC do ICMS ST retido anteriormente |
 | 4 | `vICMSSTRet` | `vICMSSTRet` | Valor do ICMS ST retido anteriormente |
 | 5 | `vBCSTDest` | `vBCSTDest` | Informar o valor da BC do ICMS ST da UF destino |
@@ -803,7 +803,7 @@ Segmento no arquivo: `N10b`. Grupo XML relacionado: `NFe/infNFe/det/imposto/ICMS
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `orig` | `orig` | origem da mercadoria: 0 - Nacional 1 - Estrangeira - Importação direta 2 - Estrangeira - Adquirida no mercado interno |
-| 2 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 2 | `CST` | `CST` | Código de situação tributária do ICMS. |
 | 3 | `vBCSTRet` | `vBCSTRet` | Valor da BC do ICMS ST retido anteriormente |
 | 4 | `pST` | `pST` | Aliquota suportada pelo consumidor final. |
 | 5 | `vICMSSubstituto` | `vICMSSubstituto` | Valor do ICMS Próprio do Substituto cobrado em operação anterior |
@@ -1079,7 +1079,7 @@ Segmento no arquivo: `O07`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IPI`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 1 | `CST` | `CST` | Código de situação tributária do IPI. |
 | 2 | `vIPI` | `vIPI` | Valor Total do IPI |
 
 ## O08 — NFe/infNFe/det/imposto/IPI
@@ -1092,7 +1092,7 @@ Segmento no arquivo: `O08`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IPI`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 1 | `CST` | `CST` | Código de situação tributária do IPI. |
 
 ## O10 — NFe/infNFe/det/imposto/IPI
 
@@ -1146,7 +1146,7 @@ Segmento no arquivo: `Q02`. Grupo XML relacionado: `NFe/infNFe/det/imposto/PIS`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 1 | `CST` | `CST` | Código de situação tributária do PIS. |
 | 2 | `VBC` | `vBC` | Valor da BC do ICMS |
 | 3 | `PPIS` | `pPIS` | Alíquota do PIS (em percentual) |
 | 4 | `VPIS` | `vPIS` | Valor do PIS |
@@ -1161,7 +1161,7 @@ Segmento no arquivo: `Q03`. Grupo XML relacionado: `NFe/infNFe/det/imposto/PIS`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 1 | `CST` | `CST` | Código de situação tributária do PIS. |
 | 2 | `QBCProd` | `qBCProd` | BC do CIDE ( Quantidade comercializada) |
 | 3 | `VAliqProd` | `vAliqProd` | Alíquota do CIDE (em reais) |
 | 4 | `VPIS` | `vPIS` | Valor do PIS |
@@ -1176,7 +1176,7 @@ Segmento no arquivo: `Q04`. Grupo XML relacionado: `NFe/infNFe/det/imposto/PIS`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 1 | `CST` | `CST` | Código de situação tributária do PIS. |
 
 ## Q05 — NFe/infNFe/det/imposto/PIS
 
@@ -1188,7 +1188,7 @@ Segmento no arquivo: `Q05`. Grupo XML relacionado: `NFe/infNFe/det/imposto/PIS`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 1 | `CST` | `CST` | Código de situação tributária do PIS. |
 | 2 | `vPIS` | `vPIS` | Valor do PIS |
 
 ## Q07_400 — NFe/infNFe/det/imposto/PIS
@@ -1282,7 +1282,7 @@ Segmento no arquivo: `S02`. Grupo XML relacionado: `NFe/infNFe/det/imposto/COFIN
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 1 | `CST` | `CST` | Código de situação tributária do COFINS. |
 | 2 | `vBC` | `vBC` | Valor da BC do ICMS |
 | 3 | `pCOFINS` | `pCOFINS` | Alíquota do COFINS (em percentual) |
 | 4 | `vCOFINS` | `vCOFINS` | Valor do COFINS |
@@ -1297,7 +1297,7 @@ Segmento no arquivo: `S03`. Grupo XML relacionado: `NFe/infNFe/det/imposto/COFIN
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 1 | `CST` | `CST` | Código de situação tributária do COFINS. |
 | 2 | `QBCProd` | `qBCProd` | BC do CIDE ( Quantidade comercializada) |
 | 3 | `VAliqProd` | `vAliqProd` | Alíquota do CIDE (em reais) |
 | 4 | `VCOFINS` | `vCOFINS` | Valor do COFINS |
@@ -1312,7 +1312,7 @@ Segmento no arquivo: `S04`. Grupo XML relacionado: `NFe/infNFe/det/imposto/COFIN
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 1 | `CST` | `CST` | Código de situação tributária do COFINS. |
 
 ## S05 — NFe/infNFe/det/imposto/COFINS
 
@@ -1324,7 +1324,7 @@ Segmento no arquivo: `S05`. Grupo XML relacionado: `NFe/infNFe/det/imposto/COFIN
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 1 | `CST` | `CST` | Código de situação tributária do COFINS. |
 | 2 | `VCOFINS` | `vCOFINS` | Valor do COFINS |
 
 ## S07 — NFe/infNFe/det/imposto/COFINS
@@ -1447,13 +1447,15 @@ Segmento no arquivo: `UA`. Grupo XML relacionado: `NFe/infNFe/det/impostoDevol`.
 | 1 | `pDevol` | `pDevol` | Percentual de mercadoria devolvida |
 | 2 | `vIPIDevol` | `vIPIDevol` | Valor do IPI devolvido |
 
-## UB01 — NFe/infNFe/det/imposto/IBSCBS
+## UB01 — NFe/infNFe/det/imposto/IS
 
 ```text
 UB01|CSTIS|cClassTribIS|vBCIS|pIS|adRemIS|uTrib|qTrib|vIS|
 ```
 
-Segmento no arquivo: `UB01`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS`.
+Segmento no arquivo: `UB01`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IS`.
+
+Informe `CSTIS` e `cClassTribIS`. Se preencher qualquer campo de cálculo, informe também `vBCIS`, `pIS` e `vIS`. Preencha `uTrib` e `qTrib` juntos quando aplicáveis.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
@@ -1476,126 +1478,126 @@ Segmento no arquivo: `UB12`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSC
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CST` | `CST` | Tributação pelo ICMS 00 - Tributada integralmente |
+| 1 | `CST` | `CST` | Código de situação tributária do IBS e da CBS. |
 | 2 | `cClassTrib` | `cClassTrib` | Código de classificação tributária do IBS/CBS. |
 
-## UB15 — NFe/infNFe/det/imposto/IBSCBS
+## UB15 — NFe/infNFe/det/imposto/IBSCBS/gIBSCBS
 
 ```text
 UB15|vBC|vIBS|
 ```
 
-Segmento no arquivo: `UB15`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS`.
+Segmento no arquivo: `UB15`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS/gIBSCBS`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `vBC` | `vBC` | Valor da BC do ICMS |
 | 2 | `vIBS` | `vIBS` | Valor total do IBS |
 
-## UB15A — NFe/infNFe/det/imposto/IBSCBS
+## UB15A — NFe/infNFe/det/imposto/IBSCBS/gIBSCBS/gRedBC
 
 ```text
 UB15A|vRedBCIBS|vRedBCCBS|
 ```
 
-Segmento no arquivo: `UB15A`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS`.
+Segmento no arquivo: `UB15A`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS/gIBSCBS/gRedBC`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `vRedBCIBS` | `vRedBCIBS` | Valor da Redução da base de cálculo do IBS |
 | 2 | `vRedBCCBS` | `vRedBCCBS` | Valor da Redução da base de cálculo da CBS |
 
-## UB17 — NFe/infNFe/det/imposto/IBSCBS
+## UB17 — NFe/infNFe/det/imposto/IBSCBS/gIBSCBS/gIBSUF
 
 ```text
 UB17|pIBSUF|pDif|vDif|pDevTrib|vDevTrib|pRedAliq|pAliqEfet|vIBSUF|
 ```
 
-Segmento no arquivo: `UB17`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS`.
+Segmento no arquivo: `UB17`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS/gIBSCBS/gIBSUF`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `pIBSUF` | `pIBSUF` | Aliquota do IBS de competência das UF (em percentual) |
-| 2 | `pDif` | `pDif` | Percentual do diferemento |
-| 3 | `vDif` | `vDif` | Total do Diferimento |
-| 4 | `pDevTrib` | `pDevTrib` | Percentual de devolução do tributo, conforme LC 214/25 art. |
-| 5 | `vDevTrib` | `vDevTrib` | Total de devoluções de tributos |
-| 6 | `pRedAliq` | `pRedAliq` | Percentual de redução de aliquota do cClassTrib |
-| 7 | `pAliqEfet` | `pAliqEfet` | Aliquota Efetiva que será aplicada a Base de Calculo (em percentual) |
+| 2 | `pDif` | `gDif/pDif` | Percentual de diferimento do tributo no subgrupo indicado. |
+| 3 | `vDif` | `gDif/vDif` | Valor do diferimento do tributo no subgrupo indicado. |
+| 4 | `pDevTrib` | `gDevTrib/pDevTrib` | Percentual de devolução do tributo no subgrupo indicado. |
+| 5 | `vDevTrib` | `gDevTrib/vDevTrib` | Total de devoluções de tributos |
+| 6 | `pRedAliq` | `gRed/pRedAliq` | Percentual de redução de aliquota do cClassTrib |
+| 7 | `pAliqEfet` | `gRed/pAliqEfet` | Aliquota Efetiva que será aplicada a Base de Calculo (em percentual) |
 | 8 | `vIBSUF` | `vIBSUF` | Valor total do IBS Estadual |
 
-## UB17_8 — NFe/infNFe/det/imposto/IBSCBS
+## UB17_8 — NFe/infNFe/det/imposto/IBSCBS/gIBSCBS/gIBSUF
 
 ```text
 UB17|pIBSUF|pDif|vDif|vDevTrib|pRedAliq|pAliqEfet|vIBSUF|
 ```
 
-Segmento no arquivo: `UB17`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS`.
+Segmento no arquivo: `UB17`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS/gIBSCBS/gIBSUF`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `pIBSUF` | `pIBSUF` | Aliquota do IBS de competência das UF (em percentual) |
-| 2 | `pDif` | `pDif` | Percentual do diferemento |
-| 3 | `vDif` | `vDif` | Total do Diferimento |
-| 4 | `vDevTrib` | `vDevTrib` | Total de devoluções de tributos |
-| 5 | `pRedAliq` | `pRedAliq` | Percentual de redução de aliquota do cClassTrib |
-| 6 | `pAliqEfet` | `pAliqEfet` | Aliquota Efetiva que será aplicada a Base de Calculo (em percentual) |
+| 2 | `pDif` | `gDif/pDif` | Percentual de diferimento do tributo no subgrupo indicado. |
+| 3 | `vDif` | `gDif/vDif` | Valor do diferimento do tributo no subgrupo indicado. |
+| 4 | `vDevTrib` | `gDevTrib/vDevTrib` | Total de devoluções de tributos |
+| 5 | `pRedAliq` | `gRed/pRedAliq` | Percentual de redução de aliquota do cClassTrib |
+| 6 | `pAliqEfet` | `gRed/pAliqEfet` | Aliquota Efetiva que será aplicada a Base de Calculo (em percentual) |
 | 7 | `vIBSUF` | `vIBSUF` | Valor total do IBS Estadual |
 
-## UB36 — NFe/infNFe/det/imposto/IBSCBS
+## UB36 — NFe/infNFe/det/imposto/IBSCBS/gIBSCBS/gIBSMun
 
 ```text
 UB36|pIBSMun|pDif|vDif|pDevTrib|vDevTrib|pRedAliq|pAliqEfet|vIBSMun|
 ```
 
-Segmento no arquivo: `UB36`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS`.
+Segmento no arquivo: `UB36`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS/gIBSCBS/gIBSMun`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `pIBSMun` | `pIBSMun` | Aliquota do IBS Municipal (em percentual) |
-| 2 | `pDif` | `pDif` | Percentual do diferemento |
-| 3 | `vDif` | `vDif` | Total do Diferimento |
-| 4 | `pDevTrib` | `pDevTrib` | Percentual de devolução do tributo, conforme LC 214/25 art. |
-| 5 | `vDevTrib` | `vDevTrib` | Total de devoluções de tributos |
-| 6 | `pRedAliq` | `pRedAliq` | Percentual de redução de aliquota do cClassTrib |
-| 7 | `pAliqEfet` | `pAliqEfet` | Aliquota Efetiva que será aplicada a Base de Calculo (em percentual) |
+| 2 | `pDif` | `gDif/pDif` | Percentual de diferimento do tributo no subgrupo indicado. |
+| 3 | `vDif` | `gDif/vDif` | Valor do diferimento do tributo no subgrupo indicado. |
+| 4 | `pDevTrib` | `gDevTrib/pDevTrib` | Percentual de devolução do tributo no subgrupo indicado. |
+| 5 | `vDevTrib` | `gDevTrib/vDevTrib` | Total de devoluções de tributos |
+| 6 | `pRedAliq` | `gRed/pRedAliq` | Percentual de redução de aliquota do cClassTrib |
+| 7 | `pAliqEfet` | `gRed/pAliqEfet` | Aliquota Efetiva que será aplicada a Base de Calculo (em percentual) |
 | 8 | `vIBSMun` | `vIBSMun` | Valor total do IBS Municipal |
 
-## UB36_8 — NFe/infNFe/det/imposto/IBSCBS
+## UB36_8 — NFe/infNFe/det/imposto/IBSCBS/gIBSCBS/gIBSMun
 
 ```text
 UB36|pIBSMun|pDif|vDif|vDevTrib|pRedAliq|pAliqEfet|vIBSMun|
 ```
 
-Segmento no arquivo: `UB36`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS`.
+Segmento no arquivo: `UB36`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS/gIBSCBS/gIBSMun`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `pIBSMun` | `pIBSMun` | Aliquota do IBS Municipal (em percentual) |
-| 2 | `pDif` | `pDif` | Percentual do diferemento |
-| 3 | `vDif` | `vDif` | Total do Diferimento |
-| 4 | `vDevTrib` | `vDevTrib` | Total de devoluções de tributos |
-| 5 | `pRedAliq` | `pRedAliq` | Percentual de redução de aliquota do cClassTrib |
-| 6 | `pAliqEfet` | `pAliqEfet` | Aliquota Efetiva que será aplicada a Base de Calculo (em percentual) |
+| 2 | `pDif` | `gDif/pDif` | Percentual de diferimento do tributo no subgrupo indicado. |
+| 3 | `vDif` | `gDif/vDif` | Valor do diferimento do tributo no subgrupo indicado. |
+| 4 | `vDevTrib` | `gDevTrib/vDevTrib` | Total de devoluções de tributos |
+| 5 | `pRedAliq` | `gRed/pRedAliq` | Percentual de redução de aliquota do cClassTrib |
+| 6 | `pAliqEfet` | `gRed/pAliqEfet` | Aliquota Efetiva que será aplicada a Base de Calculo (em percentual) |
 | 7 | `vIBSMun` | `vIBSMun` | Valor total do IBS Municipal |
 
-## UB55 — NFe/infNFe/det/imposto/IBSCBS
+## UB55 — NFe/infNFe/det/imposto/IBSCBS/gIBSCBS/gCBS
 
 ```text
 UB55|pCBS|pDif|vDif|pDevTrib|vDevTrib|pRedAliq|pAliqEfet|vCBS|
 ```
 
-Segmento no arquivo: `UB55`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS`.
+Segmento no arquivo: `UB55`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS/gIBSCBS/gCBS`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `pCBS` | `pCBS` | Aliquota da CBS (em percentual) |
-| 2 | `pDif` | `pDif` | Percentual do diferemento |
-| 3 | `vDif` | `vDif` | Total do Diferimento |
-| 4 | `pDevTrib` | `pDevTrib` | Percentual de devolução do tributo, conforme LC 214/25 art. |
-| 5 | `vDevTrib` | `vDevTrib` | Total de devoluções de tributos |
-| 6 | `pRedAliq` | `pRedAliq` | Percentual de redução de aliquota do cClassTrib |
-| 7 | `pAliqEfet` | `pAliqEfet` | Aliquota Efetiva que será aplicada a Base de Calculo (em percentual) |
+| 2 | `pDif` | `gDif/pDif` | Percentual de diferimento do tributo no subgrupo indicado. |
+| 3 | `vDif` | `gDif/vDif` | Valor do diferimento do tributo no subgrupo indicado. |
+| 4 | `pDevTrib` | `gDevTrib/pDevTrib` | Percentual de devolução do tributo no subgrupo indicado. |
+| 5 | `vDevTrib` | `gDevTrib/vDevTrib` | Total de devoluções de tributos |
+| 6 | `pRedAliq` | `gRed/pRedAliq` | Percentual de redução de aliquota do cClassTrib |
+| 7 | `pAliqEfet` | `gRed/pAliqEfet` | Aliquota Efetiva que será aplicada a Base de Calculo (em percentual) |
 | 8 | `vCBS` | `vCBS` | Valor total da CBS |
 
 ## UB55A — NFe/infNFe/det/imposto/IBSCBS
@@ -1610,22 +1612,22 @@ Segmento no arquivo: `UB55A`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBS
 |---:|---|---|---|
 | 1 | `indTransicao408` | `indTransicao408` | Indicador de que o fornecimento se enquadra na situação do Artigo 408 da LC 214/25 (fornecimento tributado pelo PIS e COFINS) |
 
-## UB55_8 — NFe/infNFe/det/imposto/IBSCBS
+## UB55_8 — NFe/infNFe/det/imposto/IBSCBS/gIBSCBS/gCBS
 
 ```text
 UB55|pCBS|pDif|vDif|vDevTrib|pRedAliq|pAliqEfet|vCBS|
 ```
 
-Segmento no arquivo: `UB55`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS`.
+Segmento no arquivo: `UB55`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS/gIBSCBS/gCBS`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `pCBS` | `pCBS` | Aliquota da CBS (em percentual) |
-| 2 | `pDif` | `pDif` | Percentual do diferemento |
-| 3 | `vDif` | `vDif` | Total do Diferimento |
-| 4 | `vDevTrib` | `vDevTrib` | Total de devoluções de tributos |
-| 5 | `pRedAliq` | `pRedAliq` | Percentual de redução de aliquota do cClassTrib |
-| 6 | `pAliqEfet` | `pAliqEfet` | Aliquota Efetiva que será aplicada a Base de Calculo (em percentual) |
+| 2 | `pDif` | `gDif/pDif` | Percentual de diferimento do tributo no subgrupo indicado. |
+| 3 | `vDif` | `gDif/vDif` | Valor do diferimento do tributo no subgrupo indicado. |
+| 4 | `vDevTrib` | `gDevTrib/vDevTrib` | Total de devoluções de tributos |
+| 5 | `pRedAliq` | `gRed/pRedAliq` | Percentual de redução de aliquota do cClassTrib |
+| 6 | `pAliqEfet` | `gRed/pAliqEfet` | Aliquota Efetiva que será aplicada a Base de Calculo (em percentual) |
 | 7 | `vCBS` | `vCBS` | Valor total da CBS |
 
 ## UB66A — NFe/infNFe/det/imposto/IBSCBS
@@ -1643,13 +1645,13 @@ Segmento no arquivo: `UB66a`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBS
 | 3 | `pAliqEfetRegCBS` | `pAliqEfetRegCBS` | Alíquota da CBS |
 | 4 | `vTribRegCBS` | `vTribRegCBS` | Valor da CBS |
 
-## UB68 — NFe/infNFe/det/imposto/IBSCBS
+## UB68 — NFe/infNFe/det/imposto/IBSCBS/gIBSCBS/gTribRegular
 
 ```text
 UB68|CSTReg|cClassTribReg|pAliqEfetRegIBSUF|vTribRegIBSUF|pAliqEfetRegIBSMun|vTribRegIBSMun|pAliqEfetRegCBS|vTribRegCBS|
 ```
 
-Segmento no arquivo: `UB68`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS`.
+Segmento no arquivo: `UB68`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS/gIBSCBS/gTribRegular`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
@@ -1662,13 +1664,13 @@ Segmento no arquivo: `UB68`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSC
 | 7 | `pAliqEfetRegCBS` | `pAliqEfetRegCBS` | Alíquota da CBS |
 | 8 | `vTribRegCBS` | `vTribRegCBS` | Valor da CBS |
 
-## UB82 — NFe/infNFe/det/imposto/IBSCBS
+## UB82 — NFe/infNFe/det/imposto/IBSCBS/gIBSCBS/gTribCompraGov
 
 ```text
 UB82|pAliqIBSUF|vTribIBSUF|pAliqIBSMun|vTribIBSMun|pAliqCBS|vTribCBS|
 ```
 
-Segmento no arquivo: `UB82`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS`.
+Segmento no arquivo: `UB82`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS/gIBSCBS/gTribCompraGov`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
@@ -1679,26 +1681,26 @@ Segmento no arquivo: `UB82`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSC
 | 5 | `pAliqCBS` | `pAliqCBS` | Alíquota da CBS. |
 | 6 | `vTribCBS` | `vTribCBS` | Valor que seria devido a CBS, sem aplicação do Art. |
 
-## UB84 — NFe/infNFe/det/imposto/IBSCBS
+## UB84 — NFe/infNFe/det/imposto/IBSCBS/gIBSCBSMono
 
 ```text
 UB84|vTotIBSMonoItem|vTotCBSMonoItem|
 ```
 
-Segmento no arquivo: `UB84`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS`.
+Segmento no arquivo: `UB84`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS/gIBSCBSMono`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `vTotIBSMonoItem` | `vTotIBSMonoItem` | Total de IBS Monofásico. |
 | 2 | `vTotCBSMonoItem` | `vTotCBSMonoItem` | Total da CBS Monofásica. |
 
-## UB85 — NFe/infNFe/det/imposto/IBSCBS
+## UB85 — NFe/infNFe/det/imposto/IBSCBS/gIBSCBSMono/gMonoPadrao
 
 ```text
 UB85|qBCMono|adRemIBS|adRemCBS|vIBSMono|vCBSMono|
 ```
 
-Segmento no arquivo: `UB85`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS`.
+Segmento no arquivo: `UB85`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS/gIBSCBSMono/gMonoPadrao`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
@@ -1708,13 +1710,13 @@ Segmento no arquivo: `UB85`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSC
 | 4 | `vIBSMono` | `vIBSMono` | Valor total do IBS monofásico |
 | 5 | `vCBSMono` | `vCBSMono` | Valor total da CBS monofásica |
 
-## UB91 — NFe/infNFe/det/imposto/IBSCBS
+## UB91 — NFe/infNFe/det/imposto/IBSCBS/gIBSCBSMono/gMonoReten
 
 ```text
 UB91|qBCMonoReten|adRemIBSReten|vIBSMonoReten|adRemCBSReten|vCBSMonoReten|
 ```
 
-Segmento no arquivo: `UB91`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS`.
+Segmento no arquivo: `UB91`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS/gIBSCBSMono/gMonoReten`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
@@ -1724,13 +1726,13 @@ Segmento no arquivo: `UB91`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSC
 | 4 | `adRemCBSReten` | `adRemCBSReten` | Alíquota ad rem da CBS sujeita à retenção |
 | 5 | `vCBSMonoReten` | `vCBSMonoReten` | Valor total da CBS monofásica sujeita a retenção |
 
-## UB95 — NFe/infNFe/det/imposto/IBSCBS
+## UB95 — NFe/infNFe/det/imposto/IBSCBS/gIBSCBSMono/gMonoRet
 
 ```text
 UB95|qBCMonoRet|adRemIBSRet|vIBSMonoRet|adRemCBSRet|vCBSMonoRet|
 ```
 
-Segmento no arquivo: `UB95`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS`.
+Segmento no arquivo: `UB95`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS/gIBSCBSMono/gMonoRet`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
@@ -1740,13 +1742,13 @@ Segmento no arquivo: `UB95`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSC
 | 4 | `adRemCBSRet` | `adRemCBSRet` | Alíquota ad rem da CBS retida anteriormente. |
 | 5 | `vCBSMonoRet` | `vCBSMonoRet` | Valor da CBS monofásica retida anteriormente |
 
-## UB100 — NFe/infNFe/det/imposto/IBSCBS
+## UB100 — NFe/infNFe/det/imposto/IBSCBS/gIBSCBSMono/gMonoDif
 
 ```text
 UB100|pDifIBS|vIBSMonoDif|pDifCBS|vCBSMonoDif|
 ```
 
-Segmento no arquivo: `UB100`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS`.
+Segmento no arquivo: `UB100`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS/gIBSCBSMono/gMonoDif`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
@@ -1970,13 +1972,13 @@ Segmento no arquivo: `UB100CAV`. Grupo XML relacionado: `NFe/infNFe/det/imposto/
 | 1 | `qBCBioComb` | `qBCBioComb` | Quantidade de Biocombustível (EAC) a recolher ou a ressarcir |
 | 2 | `vCBSDiferenca` | `vCBSDiferenca` | Valor da CBS correspondente a diferença em relação ao pBioObrigatorio |
 
-## UB106 — NFe/infNFe/det/imposto/IBSCBS
+## UB106 — NFe/infNFe/det/imposto/IBSCBS/gTransfCred
 
 ```text
 UB106|vIBS|vCBS|competApur|
 ```
 
-Segmento no arquivo: `UB106`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS`.
+Segmento no arquivo: `UB106`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS/gTransfCred`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
@@ -2035,38 +2037,38 @@ Segmento no arquivo: `UB116A`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IB
 |---:|---|---|---|
 | 1 | `dPerda` | `dPerda` | Data (atual ou retroativa) da ocorrência do perecimento, perda, roubo ou furto (AAAA-MM-DD) |
 
-## UB120 — NFe/infNFe/det/imposto/IBSCBS
+## UB120 — NFe/infNFe/det/imposto/IBSCBS/gCredPresOper
 
 ```text
 UB120|vBCCredPres|cCredPres|
 ```
 
-Segmento no arquivo: `UB120`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS`.
+Segmento no arquivo: `UB120`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS/gCredPresOper`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `vBCCredPres` | `vBCCredPres` | Valor da Base de Cálculo do Crédito Presumido da Operação |
 | 2 | `cCredPres` | `cCredPres` | Código de Classificação do Crédito Presumido do IBS e da CBS |
 
-## UB120A — NFe/infNFe/det/imposto/IBSCBS
+## UB120A — NFe/infNFe/det/imposto/IBSCBS/gCredPresOper
 
 ```text
 UB120A|xDecPag|
 ```
 
-Segmento no arquivo: `UB120A`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS`.
+Segmento no arquivo: `UB120A`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS/gCredPresOper`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `xDecPag` | `xDecPag` | Declaração de Pagamento ao Fornecedor |
+| 1 | `xDecPag` | `xDecPag` | Seletor TXT para o texto da declaração de pagamento ao fornecedor. Após `UB120`, use `0` para o texto com acentuação ou `1` para a versão sem acentuação. A tag recebe o texto da declaração. |
 
-## UB123 — NFe/infNFe/det/imposto/IBSCBS
+## UB123 — NFe/infNFe/det/imposto/IBSCBS/gCredPresOper/gIBSCredPres
 
 ```text
 UB123|pCredPres|vCredPres|vCredPresCondSus|
 ```
 
-Segmento no arquivo: `UB123`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS`.
+Segmento no arquivo: `UB123`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS/gCredPresOper/gIBSCredPres`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
@@ -2074,13 +2076,13 @@ Segmento no arquivo: `UB123`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBS
 | 2 | `vCredPres` | `vCredPres` | Total do Crédito Presumido |
 | 3 | `vCredPresCondSus` | `vCredPresCondSus` | Total do Crédito Presumido Condição Suspensiva |
 
-## UB127 — NFe/infNFe/det/imposto/IBSCBS
+## UB127 — NFe/infNFe/det/imposto/IBSCBS/gCredPresOper/gCBSCredPres
 
 ```text
 UB127|pCredPres|vCredPres|vCredPresCondSus|
 ```
 
-Segmento no arquivo: `UB127`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS`.
+Segmento no arquivo: `UB127`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS/gCredPresOper/gCBSCredPres`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
@@ -2110,12 +2112,14 @@ UB132|pIBSSN|vIBSSN|pCBSSN|vCBSSN|
 
 Segmento no arquivo: `UB132`. Grupo XML relacionado: `NFe/infNFe/det/imposto/IBSCBS/gTribSN`.
 
+Informe `UB12` no mesmo item para gerar `gTribSN`. Os dois campos de cada tributo devem ser preenchidos juntos ou ficar ambos vazios.
+
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `pIBSSN` | `pIBSSN` | Alíquota efetiva do IBS do item para optante do Simples Nacional. |
-| 2 | `vIBSSN` | `vIBSSN` | Valor do IBS do item para optante do Simples Nacional. |
-| 3 | `pCBSSN` | `pCBSSN` | Alíquota efetiva da CBS do item para optante do Simples Nacional. |
-| 4 | `vCBSSN` | `vCBSSN` | Valor da CBS do item para optante do Simples Nacional. |
+| 1 | `pIBSSN` | `gIBSSN/pIBSSN` | Alíquota efetiva do IBS do item para optante do Simples Nacional. |
+| 2 | `vIBSSN` | `gIBSSN/vIBSSN` | Valor do IBS do item para optante do Simples Nacional. |
+| 3 | `pCBSSN` | `gCBSSN/pCBSSN` | Alíquota efetiva da CBS do item para optante do Simples Nacional. |
+| 4 | `vCBSSN` | `gCBSSN/vCBSSN` | Valor da CBS do item para optante do Simples Nacional. |
 
 ## VA02 — NFe/infNFe/det/obsItem
 
@@ -2153,7 +2157,7 @@ Segmento no arquivo: `VB01`. Grupo XML relacionado: `NFe/infNFe/det`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `vItem` | `vItem` | Valor total do Item, correspondente à sua participação no total da nota. |
+| 1 | `vItem` | `vItem` | Valor total do item. Um campo vazio omite a tag. O zero explícito gera `0.00`. |
 
 ## VC01 — NFe/infNFe/det/DFeReferenciado
 
@@ -2180,14 +2184,16 @@ Segmento no arquivo: `VC02`. Grupo XML relacionado: `NFe/infNFe/det/DFeReferenci
 |---:|---|---|---|
 | 1 | `indRefPerda` | `indRefPerda` | Indicador do tributo a ser estornado do DF-e referenciado: 1=IBS/CBS; 2=ICMS; 3=IBS/CBS e ICMS |
 
-## VC03 — NFe/infNFe/det/DFeReferenciado
+## VC03 — NFe/infNFe/det/gPagAntecipado/gRefNFe
 
 ```text
 VC03|refNFe|
 ```
 
-Segmento no arquivo: `VC03`. Grupo XML relacionado: `NFe/infNFe/det/DFeReferenciado`.
+Segmento no arquivo: `VC03`. Grupo XML relacionado: `NFe/infNFe/det/gPagAntecipado/gRefNFe`.
+
+Cada linha acrescenta uma referência ao pagamento antecipado do item corrente, até 99 por item. Para referências no grupo de identificação da nota, use `BC01`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `refNFe` | `refNFe` | Chave de acesso das NF-e referenciadas. |
+| 1 | `refNFe` | `refNFe` | Chave de acesso da NF-e de pagamento antecipado, com 44 dígitos. |

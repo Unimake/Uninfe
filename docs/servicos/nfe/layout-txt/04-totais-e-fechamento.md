@@ -2,9 +2,9 @@
 
 Totais da nota, transporte, cobrança/pagamento e informações complementares.
 
-A ordem dos campos é a ordem dos pipes. Um pipe final encerra o último campo. Uma linha vazia entre dois pipes significa campo não informado; `0` ou `0.00` é valor informado e pode produzir tag zero. A presença de um campo no catálogo não dispensa as regras de obrigatoriedade, exclusividade, precisão e validação do XML.
+A ordem dos campos é a ordem dos pipes. Um pipe final encerra o último campo. Uma posição vazia entre dois pipes indica um campo não informado; `0` ou `0.00` é valor informado e pode produzir tag zero. A presença de um campo no catálogo não dispensa as regras de obrigatoriedade, exclusividade, precisão e validação do XML.
 
-As descrições dos campos acompanham o XSD incorporado à DLL; em nomes repetidos, interprete-as no contexto do grupo XML indicado. Alguns campos do TXT são auxiliares ou variantes históricas e não correspondem literalmente a uma tag: confirme o XML resultante ao integrar.
+As descrições dos campos acompanham o XSD incorporado à DLL; quando a coluna Tag/campo XML inclui um subgrupo, leia o caminho a partir do grupo da seção. Alguns campos do TXT são auxiliares ou variantes históricas e não correspondem literalmente a uma tag: confirme o XML resultante ao integrar.
 
 Consulte também o [guia de uso](../conversao-txt-para-xml.md), o [índice dos blocos](./README.md) e o [leiaute oficial da NF-e/NFC-e](https://moc.sped.fazenda.pr.gov.br/NFe_NFCe/Leiaute.html).
 
@@ -237,37 +237,39 @@ Segmento no arquivo: `W23`. Grupo XML relacionado: `NFe/infNFe/total`.
 | 6 | `VBCRetPrev` | `vBCRetPrev` | Base de Cálculo da Retenção da Previdêncica Social |
 | 7 | `VRetPrev` | `vRetPrev` | Valor da Retenção da Previdêncica Social |
 
-## W31 — NFe/infNFe/total
+## W31 — NFe/infNFe/total/ISTot
 
 ```text
 W31|vIS|
 ```
 
-Segmento no arquivo: `W31`. Grupo XML relacionado: `NFe/infNFe/total`.
+Segmento no arquivo: `W31`. Grupo XML relacionado: `NFe/infNFe/total/ISTot`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `vIS` | `vIS` | Valor do Imposto Seletivo calculado |
 
-## W34 — NFe/infNFe/total
+## W34 — NFe/infNFe/total/IBSCBSTot
 
 ```text
 W34|vBCIBSCBS|
 ```
 
-Segmento no arquivo: `W34`. Grupo XML relacionado: `NFe/infNFe/total`.
+Segmento no arquivo: `W34`. Grupo XML relacionado: `NFe/infNFe/total/IBSCBSTot`.
+
+No leiaute atual, omita `W34` ou use `W34||` para que o XML omita `vBCIBSCBS`. Use `W34|0.00|` para gravar uma base zerada. Quando o XML contém os totais de IBS/CBS e usa o leiaute legado de monofasia, a DLL grava `0.00` se a base estiver ausente.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `vBCIBSCBS` | `vBCIBSCBS` | Total Base de Calculo |
+| 1 | `vBCIBSCBS` | `vBCIBSCBS` | Valor total da base de cálculo do IBS e da CBS. |
 
-## W36 — NFe/infNFe/total
+## W36 — NFe/infNFe/total/IBSCBSTot/gIBS
 
 ```text
 W36|vIBS|vCredPres|vCredPresCondSus|
 ```
 
-Segmento no arquivo: `W36`. Grupo XML relacionado: `NFe/infNFe/total`.
+Segmento no arquivo: `W36`. Grupo XML relacionado: `NFe/infNFe/total/IBSCBSTot/gIBS`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
@@ -275,13 +277,13 @@ Segmento no arquivo: `W36`. Grupo XML relacionado: `NFe/infNFe/total`.
 | 2 | `vCredPres` | `vCredPres` | Total do Crédito Presumido |
 | 3 | `vCredPresCondSus` | `vCredPresCondSus` | Total do Crédito Presumido Condição Suspensiva |
 
-## W37 — NFe/infNFe/total
+## W37 — NFe/infNFe/total/IBSCBSTot/gIBS/gIBSUF
 
 ```text
 W37|vDif|vDevTrib|vIBSUF|
 ```
 
-Segmento no arquivo: `W37`. Grupo XML relacionado: `NFe/infNFe/total`.
+Segmento no arquivo: `W37`. Grupo XML relacionado: `NFe/infNFe/total/IBSCBSTot/gIBS/gIBSUF`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
@@ -289,13 +291,13 @@ Segmento no arquivo: `W37`. Grupo XML relacionado: `NFe/infNFe/total`.
 | 2 | `vDevTrib` | `vDevTrib` | Total de devoluções de tributos |
 | 3 | `vIBSUF` | `vIBSUF` | Valor total do IBS Estadual |
 
-## W42 — NFe/infNFe/total
+## W42 — NFe/infNFe/total/IBSCBSTot/gIBS/gIBSMun
 
 ```text
 W42|vDif|vDevTrib|vIBSMun|
 ```
 
-Segmento no arquivo: `W42`. Grupo XML relacionado: `NFe/infNFe/total`.
+Segmento no arquivo: `W42`. Grupo XML relacionado: `NFe/infNFe/total/IBSCBSTot/gIBS/gIBSMun`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
@@ -303,13 +305,13 @@ Segmento no arquivo: `W42`. Grupo XML relacionado: `NFe/infNFe/total`.
 | 2 | `vDevTrib` | `vDevTrib` | Total de devoluções de tributos |
 | 3 | `vIBSMun` | `vIBSMun` | Valor total do IBS Municipal |
 
-## W50 — NFe/infNFe/total
+## W50 — NFe/infNFe/total/IBSCBSTot/gCBS
 
 ```text
 W50|vDif|vDevTrib|vCBS|vCredPres|vCredPresCondSus|
 ```
 
-Segmento no arquivo: `W50`. Grupo XML relacionado: `NFe/infNFe/total`.
+Segmento no arquivo: `W50`. Grupo XML relacionado: `NFe/infNFe/total/IBSCBSTot/gCBS`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
@@ -319,13 +321,13 @@ Segmento no arquivo: `W50`. Grupo XML relacionado: `NFe/infNFe/total`.
 | 4 | `vCredPres` | `vCredPres` | Total do Crédito Presumido |
 | 5 | `vCredPresCondSus` | `vCredPresCondSus` | Total do Crédito Presumido Condição Suspensiva |
 
-## W57 — NFe/infNFe/total
+## W57 — NFe/infNFe/total/IBSCBSTot/gMono
 
 ```text
 W57|vIBSMono|vCBSMono|vIBSMonoReten|vCBSMonoReten|vIBSMonoRet|vCBSMonoRet|
 ```
 
-Segmento no arquivo: `W57`. Grupo XML relacionado: `NFe/infNFe/total`.
+Segmento no arquivo: `W57`. Grupo XML relacionado: `NFe/infNFe/total/IBSCBSTot/gMono`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
@@ -359,8 +361,8 @@ Segmento no arquivo: `W59F`. Grupo XML relacionado: `NFe/infNFe/total/IBSCBSTot/
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `vIBSSN` | `vIBSSN` | Valor Total do IBS para os Optantes do Simples Nacional |
-| 2 | `vCBSSN` | `vCBSSN` | Valor Total da CBS para os Optantes do Simples Nacional |
+| 1 | `vIBSSN` | `vIBSSN` | Valor total do IBS do Simples Nacional na nota. |
+| 2 | `vCBSSN` | `vCBSSN` | Valor total da CBS do Simples Nacional na nota. |
 
 ## W60 — NFe/infNFe/total
 
@@ -412,7 +414,7 @@ Segmento no arquivo: `X04`. Grupo XML relacionado: `NFe/infNFe/transp`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CNPJ` | `CNPJ` | CNPJ do emitente do documento fiscal referenciado |
+| 1 | `CNPJ` | `CNPJ` | CNPJ do transportador. |
 
 ## X05 — NFe/infNFe/transp
 
@@ -424,7 +426,7 @@ Segmento no arquivo: `X05`. Grupo XML relacionado: `NFe/infNFe/transp`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CPF` | `CPF` | CPF do emitente da NF de produtor |
+| 1 | `CPF` | `CPF` | CPF do transportador. |
 
 ## X11 — NFe/infNFe/transp
 
@@ -545,7 +547,7 @@ Segmento no arquivo: `YA`. Grupo XML relacionado: `NFe/infNFe/pag`.
 | 2 | `tPag` | `tPag` | Forma de Pagamento: |
 | 3 | `xPag` | `xPag` | Descrição do Meio de Pagamento |
 | 4 | `vPag` | `vPag` | Valor do Pagamento. |
-| 5 | `CNPJ` | `CNPJ` | CNPJ do emitente do documento fiscal referenciado |
+| 5 | `CNPJ` | `card/CNPJ` | CNPJ da credenciadora da operação de pagamento. |
 | 6 | `tBand` | `tBand` | Bandeira da operadora de cartão |
 | 7 | `cAut` | `cAut` | Número de autorização da operação com cartões, PIX, boletos e outros pagamentos eletrônicos |
 | 8 | `tpIntegra` | `tpIntegra` | Tipo de Integração do processo de pagamento com o sistema de automação da empresa: 1 - Pagamento integrado com o sistema de automação da empresa (Ex.: equipamento TEF, Comércio Eletrônico, POS Integrado); 2 - Pagamento não integrado com… |
@@ -567,7 +569,7 @@ Segmento no arquivo: `YA`. Grupo XML relacionado: `NFe/infNFe/pag`.
 | 5 | `dPag` | `dPag` | Data de pagamento do DAR (AAAA-MM-DD) |
 | 6 | `CNPJPag` | `CNPJPag` | CNPJ transacional do pagamento - Preencher informando o CNPJ do estabelecimento onde o pagamento foi processado/transacionado/recebido quando a emissão do documento fiscal ocorrer em estabelecimento distinto |
 | 7 | `UFPag` | `UFPag` | UF do CNPJ do estabelecimento onde o pagamento foi processado/transacionado/recebido. |
-| 8 | `CNPJ` | `CNPJ` | CNPJ do emitente do documento fiscal referenciado |
+| 8 | `CNPJ` | `card/CNPJ` | CNPJ da credenciadora da operação de pagamento. |
 | 9 | `tBand` | `tBand` | Bandeira da operadora de cartão |
 | 10 | `cAut` | `cAut` | Número de autorização da operação com cartões, PIX, boletos e outros pagamentos eletrônicos |
 | 11 | `tpIntegra` | `tpIntegra` | Tipo de Integração do processo de pagamento com o sistema de automação da empresa: 1 - Pagamento integrado com o sistema de automação da empresa (Ex.: equipamento TEF, Comércio Eletrônico, POS Integrado); 2 - Pagamento não integrado com… |
@@ -620,7 +622,7 @@ Segmento no arquivo: `YB`. Grupo XML relacionado: `NFe/infNFe/infIntermed`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CNPJ` | `CNPJ` | CNPJ do emitente do documento fiscal referenciado |
+| 1 | `CNPJ` | `CNPJ` | CNPJ do intermediador da transação. |
 | 2 | `idCadIntTran` | `idCadIntTran` | Identificador cadastrado no intermediador |
 
 ## YV01 — NFe/infNFe/gPgtoVinc/gPgto
@@ -821,33 +823,33 @@ Segmento no arquivo: `ZD`. Grupo XML relacionado: `NFe/infNFe/infRespTec`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CNPJ` | `CNPJ` | CNPJ do emitente do documento fiscal referenciado |
+| 1 | `CNPJ` | `CNPJ` | CNPJ do responsável técnico. |
 | 2 | `xContato` | `xContato` | Informar o nome da pessoa a ser contatada na empresa desenvolvedora do sistema utilizado na emissão do documento fiscal eletrônico. |
 | 3 | `email` | `email` | Informar o e-mail do destinatário. |
 | 4 | `fone` | `fone` | Telefone |
 | 5 | `idCSRT` | `idCSRT` | Identificador do CSRT utilizado para montar o hash do CSRT |
 | 6 | `hashCSRT` | `hashCSRT` | O hashCSRT é o resultado da função hash (SHA-1 – Base64) do CSRT fornecido pelo fisco mais a Chave de Acesso da NFe. |
 
-## ZF02 — NFe/infNFe/agropecuario
+## ZF02 — NFe/infNFe/agropecuario/defensivo
 
 ```text
 ZF02|nReceituario|CPFRespTec|
 ```
 
-Segmento no arquivo: `ZF02`. Grupo XML relacionado: `NFe/infNFe/agropecuario`.
+Segmento no arquivo: `ZF02`. Grupo XML relacionado: `NFe/infNFe/agropecuario/defensivo`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `nReceituario` | `nReceituario` | Número do Receituário ou Receita do Defensivo / Agrotóxico |
 | 2 | `CPFRespTec` | `CPFRespTec` | CPF do Responsável Técnico pelo receituário |
 
-## ZF04 — NFe/infNFe/agropecuario
+## ZF04 — NFe/infNFe/agropecuario/guiaTransito
 
 ```text
 ZF04|tpGuia|UFGuia|serieGuia|nGuia|
 ```
 
-Segmento no arquivo: `ZF04`. Grupo XML relacionado: `NFe/infNFe/agropecuario`.
+Segmento no arquivo: `ZF04`. Grupo XML relacionado: `NFe/infNFe/agropecuario/guiaTransito`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|

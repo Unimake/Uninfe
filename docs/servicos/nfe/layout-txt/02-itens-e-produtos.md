@@ -2,9 +2,9 @@
 
 Abertura do item, produto, importação, exportação, rastreabilidade, veículos, medicamentos, armas e combustíveis.
 
-A ordem dos campos é a ordem dos pipes. Um pipe final encerra o último campo. Uma linha vazia entre dois pipes significa campo não informado; `0` ou `0.00` é valor informado e pode produzir tag zero. A presença de um campo no catálogo não dispensa as regras de obrigatoriedade, exclusividade, precisão e validação do XML.
+A ordem dos campos é a ordem dos pipes. Um pipe final encerra o último campo. Uma posição vazia entre dois pipes indica um campo não informado; `0` ou `0.00` é valor informado e pode produzir tag zero. A presença de um campo no catálogo não dispensa as regras de obrigatoriedade, exclusividade, precisão e validação do XML.
 
-As descrições dos campos acompanham o XSD incorporado à DLL; em nomes repetidos, interprete-as no contexto do grupo XML indicado. Alguns campos do TXT são auxiliares ou variantes históricas e não correspondem literalmente a uma tag: confirme o XML resultante ao integrar.
+As descrições dos campos acompanham o XSD incorporado à DLL; quando a coluna Tag/campo XML inclui um subgrupo, leia o caminho a partir do grupo da seção. Alguns campos do TXT são auxiliares ou variantes históricas e não correspondem literalmente a uma tag: confirme o XML resultante ao integrar.
 
 Consulte também o [guia de uso](../conversao-txt-para-xml.md), o [índice dos blocos](./README.md) e o [leiaute oficial da NF-e/NFC-e](https://moc.sped.fazenda.pr.gov.br/NFe_NFCe/Leiaute.html).
 
@@ -238,27 +238,29 @@ Segmento no arquivo: `I17A`. Grupo XML relacionado: `NFe/infNFe/det/prod`.
 |---:|---|---|---|
 | 1 | `cAtivSN` | `cAtivSN` | Código de atividade do Simples Nacional: 01 - Revenda de mercadorias, venda de mercadorias industrializadas pelo contribuinte - Anexo I. |
 
-## I17B — NFe/infNFe/det/prod
+## I17B — NFe/infNFe/det/prod/identProd
 
 ```text
 I17B|tpIdentProd|cIdentProd|indAutomotor|
 ```
 
-Segmento no arquivo: `I17B`. Grupo XML relacionado: `NFe/infNFe/det/prod`.
+Segmento no arquivo: `I17B`. Grupo XML relacionado: `NFe/infNFe/det/prod/identProd`.
+
+Informe ao menos um campo por linha. Para enviar vários códigos, repita `I17B` com um `cIdentProd` por linha, até 500 por item. A ordem das linhas é a ordem dos códigos em `identProd`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `tpIdentProd` | `tpIdentProd` | Tipo da Identificação do Produto: 01=RENAVAM; 02=TIE / PRPM (Embarcações); 03=RAB (Aeronaves); 04=IMEI (Celulares / Dispositivos móveis); 05=Número de Série / NS (Máquinas, equipamentos, eletrônicos); 90=Numeração ou sistema de rastreame… |
-| 2 | `cIdentProd` | `cIdentProd` | Código de Identificação do Produto |
-| 3 | `indAutomotor` | `indAutomotor` | Identificador de Veículo Automotor: 0=Não é veículo automotor; 1=Veículo automotor; |
+| 1 | `tpIdentProd` | `tpIdentProd` | Tipo de identificação. Aceita `01` a `05`, `90`, `91` ou `99`. Quando repetido no mesmo item, deve manter o mesmo valor. |
+| 2 | `cIdentProd` | `cIdentProd` | Código de identificação do produto, com 2 a 50 caracteres quando informado. Cada linha acrescenta um código. |
+| 3 | `indAutomotor` | `indAutomotor` | Indicador de veículo automotor (`0` ou `1`). Quando repetido no mesmo item, deve manter o mesmo valor. |
 
-## I18_400_12 — NFe/infNFe/det/prod
+## I18_400_12 — NFe/infNFe/det/prod/DI
 
 ```text
 I18|nDI|dDI|xLocDesemb|UFDesemb|dDesemb|tpViaTransp|vAFRMM|tpIntermedio|CNPJ|UFTerceiro|cExportador|
 ```
 
-Segmento no arquivo: `I18`. Grupo XML relacionado: `NFe/infNFe/det/prod`.
+Segmento no arquivo: `I18`. Grupo XML relacionado: `NFe/infNFe/det/prod/DI`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
@@ -270,17 +272,17 @@ Segmento no arquivo: `I18`. Grupo XML relacionado: `NFe/infNFe/det/prod`.
 | 6 | `tpViaTransp` | `tpViaTransp` | Via de transporte internacional informada na DI ou na Declaração Única de Importação (DUImp): 1-Maritima;2-Fluvial;3-Lacustre;4-Aerea;5-Postal;6-Ferroviaria;7-Rodoviaria;8-Conduto;9-Meios Proprios;10-Entrada/Saida Ficta; 11-Courier;12-Em… |
 | 7 | `vAFRMM` | `vAFRMM` | Valor Adicional ao frete para renovação de marinha mercante |
 | 8 | `tpIntermedio` | `tpIntermedio` | Forma de Importação quanto a intermediação 1-por conta propria;2-por conta e ordem;3-encomenda |
-| 9 | `CNPJ` | `CNPJ` | CNPJ do emitente do documento fiscal referenciado |
+| 9 | `CNPJ` | `CNPJ` | CNPJ do adquirente ou encomendante da importação. |
 | 10 | `UFTerceiro` | `UFTerceiro` | Sigla da UF do adquirente ou do encomendante |
 | 11 | `cExportador` | `cExportador` | Código do exportador (usado nos sistemas internos de informação do emitente da NF-e) |
 
-## I18_400_13 — NFe/infNFe/det/prod
+## I18_400_13 — NFe/infNFe/det/prod/DI
 
 ```text
 I18|nDI|dDI|xLocDesemb|UFDesemb|dDesemb|tpViaTransp|vAFRMM|tpIntermedio|CNPJ|CPF|UFTerceiro|cExportador|
 ```
 
-Segmento no arquivo: `I18`. Grupo XML relacionado: `NFe/infNFe/det/prod`.
+Segmento no arquivo: `I18`. Grupo XML relacionado: `NFe/infNFe/det/prod/DI`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
@@ -292,46 +294,48 @@ Segmento no arquivo: `I18`. Grupo XML relacionado: `NFe/infNFe/det/prod`.
 | 6 | `tpViaTransp` | `tpViaTransp` | Via de transporte internacional informada na DI ou na Declaração Única de Importação (DUImp): 1-Maritima;2-Fluvial;3-Lacustre;4-Aerea;5-Postal;6-Ferroviaria;7-Rodoviaria;8-Conduto;9-Meios Proprios;10-Entrada/Saida Ficta; 11-Courier;12-Em… |
 | 7 | `vAFRMM` | `vAFRMM` | Valor Adicional ao frete para renovação de marinha mercante |
 | 8 | `tpIntermedio` | `tpIntermedio` | Forma de Importação quanto a intermediação 1-por conta propria;2-por conta e ordem;3-encomenda |
-| 9 | `CNPJ` | `CNPJ` | CNPJ do emitente do documento fiscal referenciado |
-| 10 | `CPF` | `CPF` | CPF do emitente da NF de produtor |
+| 9 | `CNPJ` | `CNPJ` | CNPJ do adquirente ou encomendante da importação. |
+| 10 | `CPF` | `CPF` | CPF do adquirente ou encomendante da importação. |
 | 11 | `UFTerceiro` | `UFTerceiro` | Sigla da UF do adquirente ou do encomendante |
 | 12 | `cExportador` | `cExportador` | Código do exportador (usado nos sistemas internos de informação do emitente da NF-e) |
 
-## I25_400 — NFe/infNFe/det/prod
+## I25_400 — NFe/infNFe/det/prod/DI/adi
 
 ```text
 I25|NAdicao|NSeqAdic|CFabricante|VDescDI|nDraw|
 ```
 
-Segmento no arquivo: `I25`. Grupo XML relacionado: `NFe/infNFe/det/prod`.
+Segmento no arquivo: `I25`. Grupo XML relacionado: `NFe/infNFe/det/prod/DI/adi`.
+
+Informe `I25` após o `I18` da declaração correspondente. Em uma DUImp, mantenha a primeira posição vazia, como em `I25||12345|FAB-TESTE|||`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `NAdicao` | `nAdicao` | Número da Adição |
-| 2 | `NSeqAdic` | `nSeqAdic` | Número seqüencial do item |
+| 1 | `NAdicao` | `nAdicao` | Número da adição, de 1 a 999 quando preenchido. Para DUImp, deixe vazio para omitir a tag. |
+| 2 | `NSeqAdic` | `nSeqAdic` | Número sequencial do item, de 1 a 99999. |
 | 3 | `CFabricante` | `cFabricante` | Código do fabricante estrangeiro (usado nos sistemas internos de informação do emitente da NF-e) |
 | 4 | `VDescDI` | `vDescDI` | Valor do desconto do item |
-| 5 | `nDraw` | `nDraw` | Número do ato concessório de Drawback |
+| 5 | `nDraw` | `nDraw` | Número do ato concessório de drawback. O campo aceita até 20 caracteres. |
 
-## I50 — NFe/infNFe/det/prod
+## I50 — NFe/infNFe/det/prod/detExport
 
 ```text
 I50|nDraw|
 ```
 
-Segmento no arquivo: `I50`. Grupo XML relacionado: `NFe/infNFe/det/prod`.
+Segmento no arquivo: `I50`. Grupo XML relacionado: `NFe/infNFe/det/prod/detExport`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `nDraw` | `nDraw` | Número do ato concessório de Drawback |
 
-## I52 — NFe/infNFe/det/prod
+## I52 — NFe/infNFe/det/prod/detExport/exportInd
 
 ```text
 I52|nRE|chNFe|qExport|
 ```
 
-Segmento no arquivo: `I52`. Grupo XML relacionado: `NFe/infNFe/det/prod`.
+Segmento no arquivo: `I52`. Grupo XML relacionado: `NFe/infNFe/det/prod/detExport/exportInd`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
@@ -339,13 +343,13 @@ Segmento no arquivo: `I52`. Grupo XML relacionado: `NFe/infNFe/det/prod`.
 | 2 | `chNFe` | `chNFe` | Chave de acesso da NF-e recebida para exportação |
 | 3 | `qExport` | `qExport` | Quantidade do item efetivamente exportado |
 
-## I80 — NFe/infNFe/det/prod
+## I80 — NFe/infNFe/det/prod/rastro
 
 ```text
 I80|nLote|qLote|dFab|dVal|cAgreg|
 ```
 
-Segmento no arquivo: `I80`. Grupo XML relacionado: `NFe/infNFe/det/prod`.
+Segmento no arquivo: `I80`. Grupo XML relacionado: `NFe/infNFe/det/prod/rastro`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
@@ -355,17 +359,17 @@ Segmento no arquivo: `I80`. Grupo XML relacionado: `NFe/infNFe/det/prod`.
 | 4 | `dVal` | `dVal` | Data de validade. |
 | 5 | `cAgreg` | `cAgreg` | Código de agregação para rastreabilidade do produto. |
 
-## IRT — NFe/infNFe/det/prod
+## IRT — NFe/infNFe/infRespTec
 
 ```text
 IRT|CNPJ|xContato|email|fone|idCSRT|hashCSRT|
 ```
 
-Segmento no arquivo: `IRT`. Grupo XML relacionado: `NFe/infNFe/det/prod`.
+Segmento no arquivo: `IRT`. Grupo XML relacionado: `NFe/infNFe/infRespTec`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CNPJ` | `CNPJ` | CNPJ do emitente do documento fiscal referenciado |
+| 1 | `CNPJ` | `CNPJ` | CNPJ do responsável técnico. |
 | 2 | `xContato` | `xContato` | Informar o nome da pessoa a ser contatada na empresa desenvolvedora do sistema utilizado na emissão do documento fiscal eletrônico. |
 | 3 | `email` | `email` | Informar o e-mail do destinatário. |
 | 4 | `fone` | `fone` | Telefone |

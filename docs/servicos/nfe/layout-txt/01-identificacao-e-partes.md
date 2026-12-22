@@ -2,9 +2,9 @@
 
 Identificação da nota, documentos referenciados, emitente, destinatário, retirada e entrega.
 
-A ordem dos campos é a ordem dos pipes. Um pipe final encerra o último campo. Uma linha vazia entre dois pipes significa campo não informado; `0` ou `0.00` é valor informado e pode produzir tag zero. A presença de um campo no catálogo não dispensa as regras de obrigatoriedade, exclusividade, precisão e validação do XML.
+A ordem dos campos é a ordem dos pipes. Um pipe final encerra o último campo. Uma posição vazia entre dois pipes indica um campo não informado; `0` ou `0.00` é valor informado e pode produzir tag zero. A presença de um campo no catálogo não dispensa as regras de obrigatoriedade, exclusividade, precisão e validação do XML.
 
-As descrições dos campos acompanham o XSD incorporado à DLL; em nomes repetidos, interprete-as no contexto do grupo XML indicado. Alguns campos do TXT são auxiliares ou variantes históricas e não correspondem literalmente a uma tag: confirme o XML resultante ao integrar.
+As descrições dos campos acompanham o XSD incorporado à DLL; quando a coluna Tag/campo XML inclui um subgrupo, leia o caminho a partir do grupo da seção. Alguns campos do TXT são auxiliares ou variantes históricas e não correspondem literalmente a uma tag: confirme o XML resultante ao integrar.
 
 Consulte também o [guia de uso](../conversao-txt-para-xml.md), o [índice dos blocos](./README.md) e o [leiaute oficial da NF-e/NFC-e](https://moc.sped.fazenda.pr.gov.br/NFe_NFCe/Leiaute.html).
 
@@ -18,8 +18,8 @@ Segmento no arquivo: `A`. Grupo XML relacionado: `NFe/infNFe (atributos)`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `versao` | `versao` | Versão do leiaute XML, normalmente 4.00. |
-| 2 | `Id` | `Id` | Identificador da NF-e: chave de acesso precedida por NFe. |
+| 1 | `versao` | `@versao` | Versão do leiaute XML, normalmente 4.00. |
+| 2 | `Id` | `@Id` | Identificador da NF-e: chave de acesso precedida por NFe. |
 
 ## B_23 — NFe/infNFe/ide
 
@@ -387,13 +387,13 @@ Segmento no arquivo: `BA20`. Grupo XML relacionado: `NFe/infNFe/ide`.
 | 2 | `nECF` | `nECF` | Informar o número de ordem seqüencial do ECF que emitiu o Cupom Fiscal vinculado à NF-e |
 | 3 | `nCOO` | `nCOO` | Informar o Número do Contador de Ordem de Operação - COO vinculado à NF-e |
 
-## BB01 — NFe/infNFe/ide
+## BB01 — NFe/infNFe/ide/gCompraGov
 
 ```text
 BB01|tpEnteGov|pRedutor|tpOperGov|refDFeAnt|
 ```
 
-Segmento no arquivo: `BB01`. Grupo XML relacionado: `NFe/infNFe/ide`.
+Segmento no arquivo: `BB01`. Grupo XML relacionado: `NFe/infNFe/ide/gCompraGov`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
@@ -402,25 +402,25 @@ Segmento no arquivo: `BB01`. Grupo XML relacionado: `NFe/infNFe/ide`.
 | 3 | `tpOperGov` | `tpOperGov` | Tipo da operação com ente governamental: 1 – Fornecimento com pagamento posterior; 2 - Recebimento do pagamento com fornecimento já realizado; 3 – Fornecimento com pagamento já realizado; 4 – Recebimento do pagamento com fornecimento pos… |
 | 4 | `refDFeAnt` | `refDFeAnt` | Chave de acesso do documento fiscal anterior. |
 
-## BB05 — NFe/infNFe/ide
+## BB05 — NFe/infNFe/ide/gCompraGov
 
 ```text
 BB05|refDFeAnt|
 ```
 
-Segmento no arquivo: `BB05`. Grupo XML relacionado: `NFe/infNFe/ide`.
+Segmento no arquivo: `BB05`. Grupo XML relacionado: `NFe/infNFe/ide/gCompraGov`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
 | 1 | `refDFeAnt` | `refDFeAnt` | Chave de acesso do documento fiscal anterior. |
 
-## BC01 — NFe/infNFe/ide
+## BC01 — NFe/infNFe/ide/gPagAntecipado
 
 ```text
 BC01|refNFe|
 ```
 
-Segmento no arquivo: `BC01`. Grupo XML relacionado: `NFe/infNFe/ide`.
+Segmento no arquivo: `BC01`. Grupo XML relacionado: `NFe/infNFe/ide/gPagAntecipado`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
@@ -455,7 +455,7 @@ Segmento no arquivo: `C02`. Grupo XML relacionado: `NFe/infNFe/emit`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CNPJ` | `CNPJ` | CNPJ do emitente do documento fiscal referenciado |
+| 1 | `CNPJ` | `CNPJ` | CNPJ do emitente. |
 
 ## C02A — NFe/infNFe/emit
 
@@ -467,7 +467,7 @@ Segmento no arquivo: `C02a`. Grupo XML relacionado: `NFe/infNFe/emit`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CPF` | `CPF` | CPF do emitente da NF de produtor |
+| 1 | `CPF` | `CPF` | CPF do emitente. |
 
 ## C05 — NFe/infNFe/emit
 
@@ -538,7 +538,7 @@ Segmento no arquivo: `D`. Grupo XML relacionado: `NFe/infNFe/avulsa`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CNPJ` | `CNPJ` | CNPJ do emitente do documento fiscal referenciado |
+| 1 | `CNPJ` | `CNPJ` | CNPJ do órgão emissor da NF-e avulsa. |
 | 2 | `xOrgao` | `xOrgao` | Órgão emitente |
 | 3 | `matr` | `matr` | Matrícula do agente |
 | 4 | `xAgente` | `xAgente` | Nome do agente |
@@ -577,7 +577,7 @@ Segmento no arquivo: `E02`. Grupo XML relacionado: `NFe/infNFe/dest`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CNPJ` | `CNPJ` | CNPJ do emitente do documento fiscal referenciado |
+| 1 | `CNPJ` | `CNPJ` | CNPJ do destinatário. |
 
 ## E03 — NFe/infNFe/dest
 
@@ -589,7 +589,7 @@ Segmento no arquivo: `E03`. Grupo XML relacionado: `NFe/infNFe/dest`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CPF` | `CPF` | CPF do emitente da NF de produtor |
+| 1 | `CPF` | `CPF` | CPF do destinatário. |
 
 ## E03A — NFe/infNFe/dest
 
@@ -704,7 +704,7 @@ Segmento no arquivo: `F02`. Grupo XML relacionado: `NFe/infNFe/retirada`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CNPJ` | `CNPJ` | CNPJ do emitente do documento fiscal referenciado |
+| 1 | `CNPJ` | `CNPJ` | CNPJ do responsável pelo local de retirada. |
 
 ## F02A — NFe/infNFe/retirada
 
@@ -716,7 +716,7 @@ Segmento no arquivo: `F02a`. Grupo XML relacionado: `NFe/infNFe/retirada`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CPF` | `CPF` | CPF do emitente da NF de produtor |
+| 1 | `CPF` | `CPF` | CPF do responsável pelo local de retirada. |
 
 ## G — NFe/infNFe/entrega
 
@@ -772,7 +772,7 @@ Segmento no arquivo: `G02`. Grupo XML relacionado: `NFe/infNFe/entrega`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CNPJ` | `CNPJ` | CNPJ do emitente do documento fiscal referenciado |
+| 1 | `CNPJ` | `CNPJ` | CNPJ do responsável pelo local de entrega. |
 
 ## G02A — NFe/infNFe/entrega
 
@@ -784,7 +784,7 @@ Segmento no arquivo: `G02a`. Grupo XML relacionado: `NFe/infNFe/entrega`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CPF` | `CPF` | CPF do emitente da NF de produtor |
+| 1 | `CPF` | `CPF` | CPF do responsável pelo local de entrega. |
 
 ## G51 — NFe/infNFe/autXML
 
@@ -796,7 +796,7 @@ Segmento no arquivo: `G51`. Grupo XML relacionado: `NFe/infNFe/autXML`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CNPJ` | `CNPJ` | CNPJ do emitente do documento fiscal referenciado |
+| 1 | `CNPJ` | `CNPJ` | CNPJ do autorizado a acessar o XML. |
 
 ## GA02 — NFe/infNFe/autXML
 
@@ -808,7 +808,7 @@ Segmento no arquivo: `GA02`. Grupo XML relacionado: `NFe/infNFe/autXML`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CNPJ` | `CNPJ` | CNPJ do emitente do documento fiscal referenciado |
+| 1 | `CNPJ` | `CNPJ` | CNPJ do autorizado a acessar o XML. |
 
 ## G52 — NFe/infNFe/autXML
 
@@ -820,7 +820,7 @@ Segmento no arquivo: `G52`. Grupo XML relacionado: `NFe/infNFe/autXML`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CPF` | `CPF` | CPF do emitente da NF de produtor |
+| 1 | `CPF` | `CPF` | CPF do autorizado a acessar o XML. |
 
 ## GA03 — NFe/infNFe/autXML
 
@@ -832,4 +832,4 @@ Segmento no arquivo: `GA03`. Grupo XML relacionado: `NFe/infNFe/autXML`.
 
 | Posição | Campo do TXT | Tag/campo XML | Finalidade |
 |---:|---|---|---|
-| 1 | `CPF` | `CPF` | CPF do emitente da NF de produtor |
+| 1 | `CPF` | `CPF` | CPF do autorizado a acessar o XML. |
