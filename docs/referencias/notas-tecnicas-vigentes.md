@@ -2,7 +2,7 @@
 
 Consulte as notas, os informes e as demais publicações marcados como **SIM** na coluna **NT Vigente?** da [planilha Notas técnicas e prazos](https://docs.google.com/spreadsheets/d/1vW6Gu_joO2mvua4rGjnBQ5LccVUVljvEpUtYin30BFs/edit?gid=0#gid=0).
 
-**Conteúdo atualizado em 24/12/2026.** Esta edição reúne 45 registros da planilha em 37 fichas, consolidando duplicatas equivalentes e cronogramas por etapa.
+**Conteúdo atualizado em 24/12/2026.** Esta edição reúne 63 registros da planilha em 51 fichas, consolidando duplicatas equivalentes e cronogramas por etapa.
 
 A seleção indica vigência no acompanhamento da planilha. A presença de uma publicação nesta página não confirma sua implantação em produção nem o atendimento por uma versão específica do UniNFe.
 
@@ -16,21 +16,33 @@ Selecione uma publicação para abrir sua ficha. Os marcos da coluna Produção 
 
 | Documento | Nota ou publicação | Abrangência | Produção |
 |---|---|---|---|
+| Apuração / PGDAS-D | [Resolução CGSN nº 199/2026 — Apuração do Simples Nacional](#nt-pgdas-d-resolucao-cgsn-199-2026) | Todas as UFs | Conforme dispositivo |
 | BPe | [NT 2026.006 v1.00 — Confirmação do embarque](#nt-bpe-2026-006-v1-00) | Todas as UFs | Em 03/2027 |
 | BPe | [NT 2026.005 v1.01 — Simples Nacional](#nt-bpe-2026-005-v1-01) | Todas as UFs | Implementação futura |
+| BPe / BPeTA / BPeTM | [NT 2026.005 v1.02 — Regras do Simples Nacional no BP-e](#nt-bpe-bpeta-bpetm-2026-005-v1-02) | Todas as UFs | Em 01/03/2027; Implementação futura |
+| BPe / BPeTA / BPeTM | [NT 2027.001 v1.00 — Preço final do BP-e](#nt-bpe-bpeta-bpetm-2027-001-v1-00) | Todas as UFs | Em 01/03/2027 |
 | CTe | [Portaria Conjunta MF/CGIBS nº 16/2026 — Crédito presumido no frete TAC/MEI](#nt-cte-portaria-conjunta-mf-cgibs-16-2026) | Todas as UFs | Em 01/01/2027 (efeitos do ato; não é implantação técnica) |
 | CTe | [NT 2026.004 v1.02 — Valores, eventos e pagamento antecipado](#nt-cte-2026-004-v1-02) | Todas as UFs | Em 01/03/2027 |
 | CTe | [NT 2026.005 v1.01 — Simples Nacional](#nt-cte-2026-005-v1-01) | Todas as UFs | Implementação futura |
+| CTe / BPe / NF3e / NFCom / NFAg / NFGas | [NTs 2027.001 v1.00 — Transição da RTC em janeiro e fevereiro](#nt-dfe-2027-001-v1-00-transicao-rtc) | Todas as UFs | Em 01/01/2027 |
+| CTe / CTeOS / CTe Simplificado | [NT 2026.005 v1.02 — Regras do Simples Nacional no CT-e](#nt-cte-cteos-simplificado-2026-005-v1-02) | Todas as UFs | Em 01/03/2027; Implementação futura |
+| CTe / CTeOS / CTe Simplificado | [NT 2027.001 v1.00 — Preço final do CT-e](#nt-cte-cteos-simplificado-2027-001-v1-00) | Todas as UFs | Em 01/03/2027 |
 | DCe | [NT 2024.001 v1.40 — Leiaute e correções da DC-e](#nt-dce-2024-001-v1-40) | Todas as UFs | Em 27/01/2027 |
 | DeRE | [DeRE 1.4.0 — XSDs transacionais e mensais](#nt-dere-1-4-0-xsd-2026-12-15) | Todas as UFs | Transacionais: exigência a partir de 01/01/2027; mensais de janeiro/2027: primeira entrega Até 15/02/2027 |
 | DF-e | [Ato Técnico Conjunto nº 13/2026 — Aprovação da documentação técnica](#nt-dfe-ato-tecnico-conjunto-13-2026) | Todas as UFs | Em 14/12/2026 |
 | DF-e | [Portaria Conjunta MF/CGIBS nº 17/2026 — Crédito presumido do produtor rural](#nt-dfe-portaria-conjunta-mf-cgibs-17-2026) | Todas as UFs | Em 01/01/2027 (efeitos do ato; não é implantação técnica) |
+| DF-e | [IT 2025.002 v1.80 — Tabela CST/cClassTrib](#it-dfe-2025-002-v1-80) | Todas as UFs | Implantação Até 04/01/2027; vigência por código |
 | DF-e | [Ato Conjunto RFB/CGIBS nº 12/2026 — Prazos nacionais de cancelamento](#nt-dfe-ato-conjunto-rfb-cgibs-12-2026) | Todas as UFs | Em 01/01/2028 |
 | eSocial | [NT eSocial S-1.3 nº 07/2026 — Revisão de 20/10/2026](#nt-esocial-s-1-3-07-2026-rev-2026-10-20) | Todas as UFs | Em 18/01/2027 |
 | NF3e | [NT 2026.004 v1.02 — NF3e Normal com Ajuste no Paraná](#nt-nf3e-2026-004-v1-02-pr) | PR | Em 04/01/2027; Implementação futura |
+| NF3e | [NT 2027.001 v1.00 — Preço final e totalização da NF3e](#nt-nf3e-2027-001-v1-00) | Todas as UFs | Em 01/03/2027; Até 18/01/2027 |
 | NF3e | [NT 2026.004 v1.02 — Valores e etapas específicas da NF3e](#nt-nf3e-2026-004-v1-02) | Todas as UFs | Em 01/03/2027 |
+| NF3e / NFCom / NFAg / NFGas | [IT 2027.001 v1.00 — cClass de ajuste de total negativo](#it-nf3e-nfcom-nfag-nfgas-2027-001-v1-00) | Todas as UFs | Em 01/01/2027 |
+| NFAg | [NT 2027.001 v1.00 — Preço final e totalização da NFAg](#nt-nfag-2027-001-v1-00) | Todas as UFs | Em 01/03/2027; Até 18/01/2027 |
 | NFCom | [NT 2026.002 v1.01a — Rejeição 261](#nt-nfcom-2026-002-v1-01a) | Todas as UFs | Em 04/01/2027; Em 31/08/2026 |
+| NFCom | [NT 2027.001 v1.00 — Preço final e totalização da NFCom](#nt-nfcom-2027-001-v1-00) | Todas as UFs | Em 01/03/2027; Até 18/01/2027 |
 | NFCom | [NT 2026.004 v1.02 — Valores e ICMS previsto da NFCom](#nt-nfcom-2026-004-v1-02) | Todas as UFs | Em 01/03/2027 |
+| NFCom | [NT 2026.005 v1.02 — Regras do Simples Nacional na NFCom](#nt-nfcom-2026-005-v1-02) | Todas as UFs | Em 01/03/2027; Implementação futura |
 | NFCom | [NT 2026.005 v1.01 — Simples Nacional](#nt-nfcom-2026-005-v1-01) | Todas as UFs | Implementação futura |
 | NFe | [Ajuste SINIEF 41/2026 — Cancelamento por substituição da NF-e](#nt-nfe-ajuste-sinief-41-2026) | Todas as UFs | A partir de 05/05/2027 (efeitos do ato) |
 | NFe/NFCe | [NT 2025.002 v1.61 — Ajustes de regras de validação](#nt-nfe-nfce-2025-002-v1-61) | Todas as UFs | Imediato; Implementação futura |
@@ -49,14 +61,45 @@ Selecione uma publicação para abrir sua ficha. Os marcos da coluna Produção 
 | NFe/NFCe | [NT 2021.003 v1.50 — Validação de GTIN](#nt-nfe-nfce-2021-003-v1-50) | Todas as UFs | Em 01/09/2027 |
 | NFe/NFCe | [NT 2026.005 v1.01 — Simples Nacional](#nt-nfe-nfce-2026-005-v1-01) | Todas as UFs | Implementação futura |
 | NFe/NFCe | [Manual DANFE NFC-e e QR Code v6.1](#it-nfe-nfce-manual-danfe-nfce-qr-code-v6-1) | Todas as UFs | Sem data específica |
+| NFGas | [NT 2027.001 v1.00 — Preço final e totalização da NFGas](#nt-nfgas-2027-001-v1-00) | Todas as UFs | Em 01/03/2027; Até 18/01/2027 |
 | NFGas | [NT 2026.004 v1.02 — Valores e ICMS previsto da NFGas](#nt-nfgas-2026-004-v1-02) | Todas as UFs | Em 01/03/2027 |
-| NFSe | [NT SE/CGNFS-e nº 009 v1.02 — NFS-e Nacional](#nt-nfse-009-v1-02) | Todas as UFs | Release 3: Em 08/12/2026; Release 4: Em 24/12/2026; Emissor Web 99.02–99.05: previsão Até 11/12/2026; testes: ver ficha |
+| NFSe | [NT SE/CGNFS-e nº 009 v1.02 — NFS-e Nacional](#nt-nfse-009-v1-02) | Todas as UFs | Release 3: Em 08/12/2026; Emissor Web: Em 23/12/2026; Release 4: previsão Em 24/12/2026; chave/representantes: consultar cronograma |
 | NFSe | [NT SE/CGNFS-e nº 008 v1.03.01 — DANFSe](#nt-nfse-008-v1-03-01) | Todas as UFs | Sem data específica |
 | NFSe | [NT SE/CGNFS-e nº 011/2026 v1.00 — NFS-e Digi](#nt-nfse-011-2026-v1-00) | Todas as UFs | Não divulgado |
+| NFSe / DF-e do Simples | [Ato Conjunto RFB/CGIBS nº 27/2026 — Obrigatoriedade documental](#nt-nfse-dfe-simples-ato-conjunto-27-2026) | Todas as UFs | A partir de 01/03/2027 |
 
 ## Detalhes por documento fiscal
 
 Abra a ficha para consultar o cronograma completo, as orientações e os documentos relacionados.
+
+## Apuração / PGDAS-D
+
+<details id="nt-pgdas-d-resolucao-cgsn-199-2026">
+<summary><strong>Resolução CGSN nº 199/2026 — Apuração do Simples Nacional</strong></summary>
+
+**Documento fiscal na planilha:** Apuração / PGDAS-D.  
+**Abrangência:** Todas as UFs.  
+**Análise pela Unimake:** 24/12/2026.
+
+### Prazos
+
+| Etapa | Homologação | Produção |
+|---|---|---|
+| Apuração — conforme dispositivo | Não se aplica | Conforme dispositivo |
+
+### Principais alterações e orientações
+
+Publicada em **22/12/2026**, a resolução trata de **apuração do Simples Nacional**, sem criar um novo XSD.
+
+O art. **144-H** alcança a saída do Simei com permanência no Simples ou o deferimento retroativo. Enquanto faltarem dados para **RBT12/FS12**, prevê primeira faixa do anexo e **fator r de 0,28**, quando aplicável, com ajuste posterior.
+
+Mantenha esse tratamento separado dos parâmetros das tabelas de 2029 e do leiaute de emissão.
+
+### Documentos e links
+
+- [Resolução CGSN nº 199/2026 — Apuração do Simples Nacional](https://pesquisa.in.gov.br/imprensa/servlet/INPDFViewer?captchafield=firstAccess&data=22%2F12%2F2026&jornal=602&pagina=6#page=1)
+
+</details>
 
 ## BPe
 
@@ -109,6 +152,58 @@ v1.01: revisão do cronograma, sem novas regras de cálculo anunciadas. Campos d
 
 - [NT 2026.005 v1.01 — Simples Nacional](https://dfe-portal.svrs.rs.gov.br/BPE/DownloadArquivoEstatico/?sistema=BPE&tipoArquivo=3&nomeArquivo=BPe_Nota_Tecnica_2026_005_SN_v1.01.pdf)
 - [CGIBS — publicação oficial](https://cgibs.gov.br/upload/arquivos/202612/01174325-ato-tecnico-conjunto-13-2026-dfes-nfse-dere.pdf)
+
+</details>
+
+## BPe / BPeTA / BPeTM
+
+<details id="nt-bpe-bpeta-bpetm-2026-005-v1-02">
+<summary><strong>NT 2026.005 v1.02 — Regras do Simples Nacional no BP-e</strong></summary>
+
+**Documento fiscal na planilha:** BPe / BPeTA / BPeTM.  
+**Abrangência:** Todas as UFs.  
+**Análise pela Unimake:** 24/12/2026.
+
+### Prazos
+
+| Etapa | Homologação | Produção |
+|---|---|---|
+| Regras de validação do Simples | Implantada | Em 01/03/2027 |
+| Evento tributário do Fisco | Implementação futura | Implementação futura |
+
+### Principais alterações e orientações
+
+Reprograma para 01/03/2027 as regras de validação do Simples em produção; homologação indicada como implantada. Campos já implantados na etapa v1.01; evento tributário do Fisco permanece futuro.
+
+### Documentos e links
+
+- [NT 2026.005 v1.02 — Regras do Simples Nacional no BP-e](https://dfe-portal.svrs.rs.gov.br/BPE/DownloadArquivoEstatico/?sistema=BPE&tipoArquivo=3&nomeArquivo=BPe_Nota_Tecnica_2026_005_SN_v1.02.pdf)
+
+</details>
+
+<details id="nt-bpe-bpeta-bpetm-2027-001-v1-00">
+<summary><strong>NT 2027.001 v1.00 — Preço final do BP-e</strong></summary>
+
+**Documento fiscal na planilha:** BPe / BPeTA / BPeTM.  
+**Abrangência:** Todas as UFs.  
+**Publicação:** 23/12/2026.  
+**Análise pela Unimake:** 24/12/2026.
+
+### Prazos
+
+| Etapa | Homologação | Produção |
+|---|---|---|
+| Campos de preço final | Em 08/02/2027 | Em 01/03/2027 |
+
+### Principais alterações e orientações
+
+A NT cria o **valor final do bilhete** e os valores líquido/final dos componentes.
+
+Também ajusta o prazo de emissão do **BP-e TM**. O XSD oficial está listado na SVRS. A nova estrutura de preço final não se confunde com a totalização de janeiro.
+
+### Documentos e links
+
+- [NT 2027.001 v1.00 — Preço final do BP-e](https://dfe-portal.svrs.rs.gov.br/BPE/DownloadArquivoEstatico/?sistema=BPE&tipoArquivo=3&nomeArquivo=BPe_Nota_Tecnica_2027_Pre%C3%A7o%20Final_001_v1.00.pdf)
 
 </details>
 
@@ -184,6 +279,90 @@ v1.01: revisão do cronograma, sem novas regras de cálculo anunciadas. Campos d
 
 - [NT 2026.005 v1.01 — Simples Nacional](https://dfe-portal.svrs.rs.gov.br/Cte/Documentos)
 - [CGIBS — publicação oficial](https://cgibs.gov.br/upload/arquivos/202612/01174325-ato-tecnico-conjunto-13-2026-dfes-nfse-dere.pdf)
+
+</details>
+
+## CTe / BPe / NF3e / NFCom / NFAg / NFGas
+
+<details id="nt-dfe-2027-001-v1-00-transicao-rtc">
+<summary><strong>NTs 2027.001 v1.00 — Transição da RTC em janeiro e fevereiro</strong></summary>
+
+**Documento fiscal na planilha:** CTe / BPe / NF3e / NFCom / NFAg / NFGas.  
+**Abrangência:** Todas as UFs.  
+**Análise pela Unimake:** 24/12/2026.
+
+### Prazos
+
+| Etapa | Homologação | Produção |
+|---|---|---|
+| Transição para testes — sem cobrança | Já aceito | Em 01/01/2027 |
+
+### Principais alterações e orientações
+
+Até **28/02/2027 às 23h59**, as validações de produção aceitam alíquotas de 2026 ou 2027 **para testes**, conforme a página 3 dos cronogramas das NTs.
+
+- Essa aceitação não autoriza cobrança.
+- `vTotDFe` continua sem somar IBS/CBS de teste.
+- Observe a orientação oficial para as alíquotas de 2027 quando aplicáveis.
+- Essa transição não implanta o novo leiaute de preço final.
+
+### Documentos e links
+
+- [NTs 2027.001 v1.00 — Transição da RTC em janeiro e fevereiro](https://dfe-portal.svrs.rs.gov.br/CTE/DownloadArquivoEstatico/?sistema=CTE&tipoArquivo=3&nomeArquivo=CTe_Nota_Tecnica_2027_Pre%C3%A7o%20Final_001_v1.00.pdf)
+
+</details>
+
+## CTe / CTeOS / CTe Simplificado
+
+<details id="nt-cte-cteos-simplificado-2026-005-v1-02">
+<summary><strong>NT 2026.005 v1.02 — Regras do Simples Nacional no CT-e</strong></summary>
+
+**Documento fiscal na planilha:** CTe / CTeOS / CTe Simplificado.  
+**Abrangência:** Todas as UFs.  
+**Análise pela Unimake:** 24/12/2026.
+
+### Prazos
+
+| Etapa | Homologação | Produção |
+|---|---|---|
+| Regras de validação do Simples | Implantada | Em 01/03/2027 |
+| Evento tributário do Fisco | Implementação futura | Implementação futura |
+
+### Principais alterações e orientações
+
+Reprograma para 01/03/2027 as regras de validação do Simples em produção; homologação indicada como implantada. Campos já implantados na etapa v1.01; evento tributário do Fisco permanece futuro.
+
+### Documentos e links
+
+- [NT 2026.005 v1.02 — Regras do Simples Nacional no CT-e](https://dfe-portal.svrs.rs.gov.br/CTE/DownloadArquivoEstatico/?sistema=CTE&tipoArquivo=3&nomeArquivo=CTe_Nota_Tecnica_2026_005_SN_v1.02.pdf)
+
+</details>
+
+<details id="nt-cte-cteos-simplificado-2027-001-v1-00">
+<summary><strong>NT 2027.001 v1.00 — Preço final do CT-e</strong></summary>
+
+**Documento fiscal na planilha:** CTe / CTeOS / CTe Simplificado.  
+**Abrangência:** Todas as UFs.  
+**Publicação:** 23/12/2026.  
+**Análise pela Unimake:** 24/12/2026.
+
+### Prazos
+
+| Etapa | Homologação | Produção |
+|---|---|---|
+| Campos de preço final | Em 08/02/2027 | Em 01/03/2027 |
+
+### Principais alterações e orientações
+
+A NT cria o **valor final da prestação** e os valores líquido/final dos componentes do CT-e.
+
+- Prevê limitação ao CT-e complementar de **um documento por vez**, conforme as regras aplicáveis.
+- O XSD oficial está listado na SVRS.
+- A implantação dessa estrutura de preço final tem cronograma próprio; não se confunde com as etapas de totalização de janeiro.
+
+### Documentos e links
+
+- [NT 2027.001 v1.00 — Preço final do CT-e](https://dfe-portal.svrs.rs.gov.br/CTE/DownloadArquivoEstatico/?sistema=CTE&tipoArquivo=3&nomeArquivo=CTe_Nota_Tecnica_2027_Pre%C3%A7o%20Final_001_v1.00.pdf)
 
 </details>
 
@@ -322,6 +501,40 @@ O art. 3º trata de aquisições com fato gerador em 2027. **01/01/2027 é o mar
 
 </details>
 
+<details id="it-dfe-2025-002-v1-80">
+<summary><strong>IT 2025.002 v1.80 — Tabela CST/cClassTrib</strong></summary>
+
+**Documento fiscal na planilha:** DF-e.  
+**Abrangência:** Todas as UFs.  
+**Análise pela Unimake:** 24/12/2026.
+
+### Prazos
+
+| Etapa | Homologação | Produção |
+|---|---|---|
+| Publicação e vigência por código | Publicado | Vigência por código |
+| Implantação da tabela — sem alterar vigência por código | Até 04/01/2027 | Até 04/01/2027 |
+
+### Principais alterações e orientações
+
+A tabela oficial contém **182 códigos cClassTrib**. O informe prevê implantação **até 04/01/2027 em homologação e produção**; a vigência continua sendo definida por código. O prazo de implantação da tabela não é uma data de cobrança.
+
+Confira no XLSX oficial as descrições, referências, indicadores de documento e vigências. A revisão do IT também informa atualização de textos.
+
+**Cuidados com a compatibilidade**
+
+- O código **200015** deixa de ser habilitado para NFC-e. A **UB14-25, rejeição 1025**, depende da ativação da nova tabela; não remapeie o código automaticamente.
+- Confira a cobertura dos códigos **200057–200059, 410038–410039, 510002, 550030–550031 e 820010**.
+- Revise os indicadores de documento de **200015, 200032, 410029, 515001, 550024 e 550025**.
+
+As diferenças registradas no acompanhamento foram encontradas em uma comparação com implementação local; não constituem uma lista de alterações em relação à revisão imediatamente anterior do IT. Não altere tabela de NCM por inferência.
+
+### Documentos e links
+
+- [IT 2025.002 v1.80 — Tabela CST/cClassTrib](https://dfe-portal.svrs.rs.gov.br/DFE/DownloadArquivoEstatico/?sistema=DFE&tipoArquivo=16&nomeArquivo=IT%202025.002%20v.1.80%20-%20Tabelas%20de%20Classifica%C3%A7%C3%A3o%20do%20IBS%20e%20da%20CBS.pdf)
+
+</details>
+
 <details id="nt-dfe-ato-conjunto-rfb-cgibs-12-2026">
 <summary><strong>Ato Conjunto RFB/CGIBS nº 12/2026 — Prazos nacionais de cancelamento</strong></summary>
 
@@ -399,6 +612,39 @@ MOC online NF3e §1.8 confirma cronograma próprio exclusivamente para distribui
 
 </details>
 
+<details id="nt-nf3e-2027-001-v1-00">
+<summary><strong>NT 2027.001 v1.00 — Preço final e totalização da NF3e</strong></summary>
+
+**Documento fiscal na planilha:** NF3e.  
+**Abrangência:** Todas as UFs.  
+**Publicação:** 23/12/2026.  
+**Análise pela Unimake:** 24/12/2026.
+
+### Prazos
+
+| Etapa | Homologação | Produção |
+|---|---|---|
+| Campos de preço final | Em 08/02/2027 | Em 01/03/2027 |
+| Totalização da nota-fatura | Até 11/01/2027 | Até 18/01/2027 |
+
+### Principais alterações e orientações
+
+**Campos de preço final**
+
+Inclui valor final unitário e do produto ou serviço. Quando esses valores forem usados, confira os totalizadores próprios.
+
+O XSD oficial está listado na SVRS. A nova estrutura de preço final tem cronograma distinto da totalização de janeiro.
+
+**Totalização da nota-fatura**
+
+Adequações de vProd e totalizadores conforme cClass, valores líquidos e indicador de devolução; tratamento de total negativo e item de ajuste conforme condições. O cronograma desta etapa é anterior ao dos campos de preço final. Consultar seções de transição, totalização e IT 2027.001; não confundir publicação de código, ativação de RV e cobrança.
+
+### Documentos e links
+
+- [NT 2027.001 v1.00 — Preço final e totalização da NF3e](https://dfe-portal.svrs.rs.gov.br/NF3E/DownloadArquivoEstatico/?sistema=NF3E&tipoArquivo=3&nomeArquivo=NF3e_Nota_Tecnica_2027_Pre%C3%A7o%20Final_001_v1.00.pdf)
+
+</details>
+
 <details id="nt-nf3e-2026-004-v1-02">
 <summary><strong>NT 2026.004 v1.02 — Valores e etapas específicas da NF3e</strong></summary>
 
@@ -420,6 +666,68 @@ Etapa específica de obrigatoriedade do ICMS previsto em pagamento antecipado: h
 ### Documentos e links
 
 - [NT 2026.004 v1.02 — Valores e etapas específicas da NF3e](https://dfe-portal.svrs.rs.gov.br/NF3E/DownloadArquivoEstatico?nomeArquivo=NF3e_Nota_Tecnica_2026_004_v1.02.pdf&sistema=NF3E&tipoArquivo=3)
+
+</details>
+
+## NF3e / NFCom / NFAg / NFGas
+
+<details id="it-nf3e-nfcom-nfag-nfgas-2027-001-v1-00">
+<summary><strong>IT 2027.001 v1.00 — cClass de ajuste de total negativo</strong></summary>
+
+**Documento fiscal na planilha:** NF3e / NFCom / NFAg / NFGas.  
+**Abrangência:** Todas as UFs.  
+**Análise pela Unimake:** 24/12/2026.
+
+### Prazos
+
+| Etapa | Homologação | Produção |
+|---|---|---|
+| Código de ajuste técnico | Até 28/12/2026 | Em 01/01/2027 |
+
+### Principais alterações e orientações
+
+O informe define o **cClass 9000101 — Ajuste de Valor Negativo**, destinado a um item técnico de ajuste positivo nos casos previstos na NT 2027.001.
+
+Esse código não é `cClassTrib` de IBS/CBS e não representa novo fornecimento, cobrança ou base tributária.
+
+### Documentos e links
+
+- [IT 2027.001 v1.00 — cClass de ajuste de total negativo](https://dfe-portal.svrs.rs.gov.br/NFAG/DownloadArquivoEstatico/?sistema=NFAG&tipoArquivo=16&nomeArquivo=IT%20DFe%202027.001%20v.1.00%20-%20cClass%20de%20Ajuste%20Tecnico.pdf)
+
+</details>
+
+## NFAg
+
+<details id="nt-nfag-2027-001-v1-00">
+<summary><strong>NT 2027.001 v1.00 — Preço final e totalização da NFAg</strong></summary>
+
+**Documento fiscal na planilha:** NFAg.  
+**Abrangência:** Todas as UFs.  
+**Publicação:** 23/12/2026.  
+**Análise pela Unimake:** 24/12/2026.
+
+### Prazos
+
+| Etapa | Homologação | Produção |
+|---|---|---|
+| Campos de preço final | Em 08/02/2027 | Em 01/03/2027 |
+| Totalização da nota-fatura | Até 11/01/2027 | Até 18/01/2027 |
+
+### Principais alterações e orientações
+
+**Campos de preço final**
+
+Inclui valor final unitário e do serviço. Observe o **fator de ajuste** previsto na validação.
+
+O XSD oficial está listado na SVRS. A estrutura de preço final tem cronograma distinto da totalização de janeiro.
+
+**Totalização da nota-fatura**
+
+Adequações de vProd e totalizadores conforme cClass, valores líquidos e indicador de devolução; tratamento de total negativo e item de ajuste conforme condições. O cronograma desta etapa é anterior ao dos campos de preço final. Consultar seções de transição, totalização e IT 2027.001; não confundir publicação de código, ativação de RV e cobrança.
+
+### Documentos e links
+
+- [NT 2027.001 v1.00 — Preço final e totalização da NFAg](https://dfe-portal.svrs.rs.gov.br/NFAG/DownloadArquivoEstatico/?sistema=NFAG&tipoArquivo=3&nomeArquivo=NFAg_Nota_Tecnica_2027_Pre%C3%A7o%20Final_001_v1.00.pdf)
 
 </details>
 
@@ -451,6 +759,39 @@ Quando o `cClass` de cobrança de terceiros começar por `110`, informe o CNPJ d
 
 </details>
 
+<details id="nt-nfcom-2027-001-v1-00">
+<summary><strong>NT 2027.001 v1.00 — Preço final e totalização da NFCom</strong></summary>
+
+**Documento fiscal na planilha:** NFCom.  
+**Abrangência:** Todas as UFs.  
+**Publicação:** 23/12/2026.  
+**Análise pela Unimake:** 24/12/2026.
+
+### Prazos
+
+| Etapa | Homologação | Produção |
+|---|---|---|
+| Campos de preço final | Em 08/02/2027 | Em 01/03/2027 |
+| Totalização da nota-fatura | Até 11/01/2027 | Até 18/01/2027 |
+
+### Principais alterações e orientações
+
+**Campos de preço final**
+
+Inclui valores finais unitário, do serviço, do desconto e das despesas. Também trata do município do terminal e do cashback do pré-pago.
+
+O XSD oficial está listado na SVRS. Esta estrutura tem implantação distinta da etapa de totalização de janeiro.
+
+**Totalização da nota-fatura**
+
+Adequações de vProd e totalizadores conforme cClass, valores líquidos e indicador de devolução; tratamento de total negativo e item de ajuste conforme condições. O cronograma desta etapa é anterior ao dos campos de preço final. Consultar seções de transição, totalização e IT 2027.001; não confundir publicação de código, ativação de RV e cobrança.
+
+### Documentos e links
+
+- [NT 2027.001 v1.00 — Preço final e totalização da NFCom](https://dfe-portal.svrs.rs.gov.br/NFCOM/DownloadArquivoEstatico/?sistema=NFCOM&tipoArquivo=3&nomeArquivo=NFCom_Nota_Tecnica_2027_Pre%C3%A7o%20Final_001_v1.00.pdf)
+
+</details>
+
 <details id="nt-nfcom-2026-004-v1-02">
 <summary><strong>NT 2026.004 v1.02 — Valores e ICMS previsto da NFCom</strong></summary>
 
@@ -473,6 +814,30 @@ Regra 1053 de obrigatoriedade do ICMS previsto em pagamento antecipado: homologa
 
 - [NT 2026.004 v1.02 — Valores e ICMS previsto da NFCom](https://dfe-portal.svrs.rs.gov.br/NFCOM/DownloadArquivoEstatico?nomeArquivo=NFCom_Nota_Tecnica_2026_004_v1.02.pdf&sistema=NFCOM&tipoArquivo=3)
 - [MOC — documentação oficial](https://moc.sped.fazenda.pr.gov.br/NFCom/HistoricoDeImplantacao.html)
+
+</details>
+
+<details id="nt-nfcom-2026-005-v1-02">
+<summary><strong>NT 2026.005 v1.02 — Regras do Simples Nacional na NFCom</strong></summary>
+
+**Documento fiscal na planilha:** NFCom.  
+**Abrangência:** Todas as UFs.  
+**Análise pela Unimake:** 24/12/2026.
+
+### Prazos
+
+| Etapa | Homologação | Produção |
+|---|---|---|
+| Regras de validação do Simples | Implantada | Em 01/03/2027 |
+| Evento tributário do Fisco | Implementação futura | Implementação futura |
+
+### Principais alterações e orientações
+
+Reprograma para 01/03/2027 as regras de validação do Simples em produção; homologação indicada como implantada. Campos já implantados na etapa v1.01; evento tributário do Fisco permanece futuro.
+
+### Documentos e links
+
+- [NT 2026.005 v1.02 — Regras do Simples Nacional na NFCom](https://dfe-portal.svrs.rs.gov.br/NFCOM/DownloadArquivoEstatico/?sistema=NFCOM&tipoArquivo=3&nomeArquivo=NFCom_Nota_Tecnica_2026_005_SN_v1.02.pdf)
 
 </details>
 
@@ -1027,6 +1392,39 @@ Manual v6.1, controle de versões e §§3.1.2–3.1.3: preço anunciado com IBS/
 
 ## NFGas
 
+<details id="nt-nfgas-2027-001-v1-00">
+<summary><strong>NT 2027.001 v1.00 — Preço final e totalização da NFGas</strong></summary>
+
+**Documento fiscal na planilha:** NFGas.  
+**Abrangência:** Todas as UFs.  
+**Publicação:** 23/12/2026.  
+**Análise pela Unimake:** 24/12/2026.
+
+### Prazos
+
+| Etapa | Homologação | Produção |
+|---|---|---|
+| Campos de preço final | Em 08/02/2027 | Em 01/03/2027 |
+| Totalização da nota-fatura | Até 11/01/2027 | Até 18/01/2027 |
+
+### Principais alterações e orientações
+
+**Campos de preço final**
+
+Inclui valor final unitário e do produto ou serviço. Confira o grupo normal e a totalização aplicável.
+
+O XSD oficial está listado na SVRS. A estrutura de preço final tem cronograma distinto da totalização de janeiro.
+
+**Totalização da nota-fatura**
+
+Adequações de vProd e totalizadores conforme cClass, valores líquidos e indicador de devolução; tratamento de total negativo e item de ajuste conforme condições. O cronograma desta etapa é anterior ao dos campos de preço final. Consultar seções de transição, totalização e IT 2027.001; não confundir publicação de código, ativação de RV e cobrança.
+
+### Documentos e links
+
+- [NT 2027.001 v1.00 — Preço final e totalização da NFGas](https://dfe-portal.svrs.rs.gov.br/NFGAS/DownloadArquivoEstatico/?sistema=NFGAS&tipoArquivo=3&nomeArquivo=NFGas_Nota_Tecnica_2027_Pre%C3%A7o%20Final_001_v1.00.pdf)
+
+</details>
+
 <details id="nt-nfgas-2026-004-v1-02">
 <summary><strong>NT 2026.004 v1.02 — Valores e ICMS previsto da NFGas</strong></summary>
 
@@ -1058,7 +1456,7 @@ Regra 1053 de ICMS previsto em antecipação de pagamento: cronograma específic
 
 **Documento fiscal na planilha:** NFSe.  
 **Abrangência:** Todas as UFs.  
-**Análise pela Unimake:** 11/12/2026; 03/12/2026.
+**Análise pela Unimake:** 24/12/2026.
 
 ### Prazos
 
@@ -1068,7 +1466,8 @@ Regra 1053 de ICMS previsto em antecipação de pagamento: cronograma específic
 | Release 4 — previsto | Em 24/12/2026 | Em 24/12/2026 |
 | Release 3 — tabela cIndOp (testes antecipados) | Em 27/11/2026 | Em 08/12/2026 |
 | Calculadora — antecipação da alíquota de CBS para testes | Em 27/11/2026 | Sem prazo informado |
-| Emissor Web — fatos geradores 99.02–99.05 (previsão informada) | Sem prazo informado | Até 11/12/2026 |
+| Emissor Web — fatos geradores 99.02–99.05 (implantado) | Em 23/12/2026 | Em 23/12/2026 |
+| Mudanças de chave e grupo de representantes — implantação | Consultar o cronograma oficial | Consultar o cronograma oficial |
 
 ### Principais alterações e orientações
 
@@ -1076,9 +1475,9 @@ A **NT 009 v1.02** e o **Anexo VI v1.04.02** detalham as evoluções da NFS-e Na
 
 **Release 3 e itens 2.17 a 2.20**
 
-Homologação implantada em **07/12/2026** e produção em **08/12/2026**, por volta das 20h.
+A planilha mantém os marcos gerais do release em **07/12/2026** para homologação e **08/12/2026** para produção. Esses marcos não confirmam a implantação de todas as funcionalidades descritas na NT.
 
-Inclui operações condominiais (2.15) e evoluções para fatos geradores 99.02 a 99.05. A fonte mantém a previsão do **Emissor Web específico desses fatos até 11/12/2026**, sem confirmação posterior de implantação. Esse marco é distinto da implantação geral do release.
+Inclui operações condominiais (2.15) e evoluções para fatos geradores 99.02 a 99.05. O **Emissor Web específico desses fatos foi disponibilizado em 23/12/2026 nos ambientes de Produção e Produção Restrita**, conforme o cronograma oficial atualizado. Essa implantação substitui a previsão inicial de 11/12/2026.
 
 O DANFSe Especial é tratado na **NT 008 v1.03**, já aprovada e disponível em [ficha própria](#nt-nfse-008-v1-03-01).
 
@@ -1089,7 +1488,7 @@ A versão 1.02 detalha:
 - **Desconto de condomínio:** ordem de `gDesconto` com `tpDesconto`, `xTpDesconto` e `vDesconto`.
 - **`tpOper`:** ajuste em serviços continuados; exclui cessão onerosa/arrendamento imobiliário do art. 254, III, preservando intermediação e administração do inciso IV.
 
-Os schemas v1.02 seguem datados de **08/12/2026**.
+Os schemas v1.02 seguem datados de **08/12/2026**. Para os itens **2.17 (chave)** e **2.18 (`emitRepres`)**, o cronograma ainda menciona nova versão da NT a publicar. A descrição do leiaute não confirma ativação: consulte o cronograma oficial antes de aplicar essas mudanças.
 
 **Anexo I v1.02 — atualização de 10/12/2026**
 
@@ -1116,7 +1515,9 @@ A Calculadora de Tributos também antecipou para testes a alíquota de CBS previ
 
 **Release 4**
 
-Mantido para **24/12/2026**, abrange adequações ao Simples Nacional (2.4) nos emissores nacionais, leiaute, regras de validação e DANFSe.
+Na consulta de **24/12/2026**, o acompanhamento mantém a previsão de **24/12/2026** para os dois ambientes, enquanto o cronograma oficial classifica o release como **em desenvolvimento**. Não há confirmação de implantação, adiamento ou novo XSD nessa atualização.
+
+Abrange adequações ao Simples Nacional (2.4) nos emissores nacionais, leiaute, regras de validação e DANFSe. O [Ato Conjunto RFB/CGIBS nº 27/2026](#nt-nfse-dfe-simples-ato-conjunto-27-2026) fixa **01/03/2027** para as hipóteses documentais que disciplina, inclusive Simples sem opção regular; esse marco legal não altera o cronograma técnico da Release 4.
 
 As datas de disponibilização técnica não definem obrigatoriedade fiscal. Para os prazos legais de emissão, consulte o Ato Conjunto RFB/CGIBS nº 7/2026.
 
@@ -1136,6 +1537,8 @@ As datas de disponibilização técnica não definem obrigatoriedade fiscal. Par
 - [NFS-e — documento oficial](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/anexo_i-sefin_adn-dps_nfse-snnfse-v1-02-20261210.xlsx)
 - [NFS-e — documento oficial](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/producao-restrita/anexo_i-sefin_adn-dps_nfse-snnfse_prodrest-v1-02-20261210.xlsx)
 - [NFS-e — documento oficial](https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-disponibilizado-no-ambiente-de-testes-o-release-2-das-evolucoes-da-nota-tecnica-009)
+
+- [Ato Conjunto RFB/CGIBS nº 27/2026](https://www.cgibs.gov.br/upload/arquivos/202612/23212123-ato-conjunto-rfb-cgibs-27pdf-261223-212048.pdf#page=1)
 
 </details>
 
@@ -1189,6 +1592,39 @@ Modelo separado da NFS-e convencional para plataformas e serviços digitais. Lei
 ### Documentos e links
 
 - [NT SE/CGNFS-e nº 011/2026 v1.00 — NFS-e Digi](https://www.gov.br/nfse/pt-br/noticias/nfs-e-nacional-publica-nota-tecnica-no-011-2026-com-o-novo-modelo-para-plataformas-e-servicos-digitais)
+
+</details>
+
+## NFSe / DF-e do Simples
+
+<details id="nt-nfse-dfe-simples-ato-conjunto-27-2026">
+<summary><strong>Ato Conjunto RFB/CGIBS nº 27/2026 — Obrigatoriedade documental</strong></summary>
+
+**Documento fiscal na planilha:** NFSe / DF-e do Simples.  
+**Abrangência:** Todas as UFs.  
+**Análise pela Unimake:** 24/12/2026.
+
+### Prazos
+
+| Etapa | Homologação | Produção |
+|---|---|---|
+| Efeitos do ato — obrigações documentais | Não se aplica | A partir de 01/03/2027 |
+
+### Principais alterações e orientações
+
+O ato altera o art. 1º, III, alíneas **e–g**, e o § 1º do Ato 4, fixando **01/03/2027** para as hipóteses indicadas:
+
+- Certos bens imateriais fora do ISS e do ICMS.
+- Receitas de condomínio edilício.
+- Locações de bens móveis.
+- Locação, cessão onerosa e arrendamento de imóveis, com a ressalva da alínea **d**.
+- Simples Nacional sem opção pelo regime regular.
+
+Essa mudança de obrigatoriedade documental não altera a implantação técnica da **Release 4** nem suspende obrigações de emissão preexistentes.
+
+### Documentos e links
+
+- [Ato Conjunto RFB/CGIBS nº 27/2026 — Obrigatoriedade documental](https://www.cgibs.gov.br/upload/arquivos/202612/23212123-ato-conjunto-rfb-cgibs-27pdf-261223-212048.pdf#page=1)
 
 </details>
 
