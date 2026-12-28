@@ -2,7 +2,7 @@
 
 Consulte as notas, os informes e as demais publicações marcados como **SIM** na coluna **NT Vigente?** da [planilha Notas técnicas e prazos](https://docs.google.com/spreadsheets/d/1vW6Gu_joO2mvua4rGjnBQ5LccVUVljvEpUtYin30BFs/edit?gid=0#gid=0).
 
-**Conteúdo atualizado em 24/12/2026.** Esta edição reúne 63 registros da planilha em 51 fichas, consolidando duplicatas equivalentes e cronogramas por etapa.
+**Conteúdo atualizado em 28/12/2026.** Esta edição reúne 67 registros da planilha em 55 fichas, consolidando duplicatas equivalentes e cronogramas por etapa.
 
 A seleção indica vigência no acompanhamento da planilha. A presença de uma publicação nesta página não confirma sua implantação em produção nem o atendimento por uma versão específica do UniNFe.
 
@@ -16,6 +16,7 @@ Selecione uma publicação para abrir sua ficha. Os marcos da coluna Produção 
 
 | Documento | Nota ou publicação | Abrangência | Produção |
 |---|---|---|---|
+| Apuração / AACBS | [Apuração Assistida da CBS — Reabertura do BETA](#nt-aacbs-comunicado-reabertura-beta-2026-12) | Todas as UFs | A partir de 01/03/2027 |
 | Apuração / PGDAS-D | [Resolução CGSN nº 199/2026 — Apuração do Simples Nacional](#nt-pgdas-d-resolucao-cgsn-199-2026) | Todas as UFs | Conforme dispositivo |
 | BPe | [NT 2026.006 v1.00 — Confirmação do embarque](#nt-bpe-2026-006-v1-00) | Todas as UFs | Em 03/2027 |
 | BPe | [NT 2026.005 v1.01 — Simples Nacional](#nt-bpe-2026-005-v1-01) | Todas as UFs | Implementação futura |
@@ -30,6 +31,8 @@ Selecione uma publicação para abrir sua ficha. Os marcos da coluna Produção 
 | DCe | [NT 2024.001 v1.40 — Leiaute e correções da DC-e](#nt-dce-2024-001-v1-40) | Todas as UFs | Em 27/01/2027 |
 | DeRE | [DeRE 1.4.0 — XSDs transacionais e mensais](#nt-dere-1-4-0-xsd-2026-12-15) | Todas as UFs | Transacionais: exigência a partir de 01/01/2027; mensais de janeiro/2027: primeira entrega Até 15/02/2027 |
 | DF-e | [Ato Técnico Conjunto nº 13/2026 — Aprovação da documentação técnica](#nt-dfe-ato-tecnico-conjunto-13-2026) | Todas as UFs | Em 14/12/2026 |
+| DF-e | [IT 2026.002 v2.00 — Tabela de alíquotas da CBS](#it-dfe-2026-002-v2-00) | Todas as UFs | Em 01/01/2027 |
+| DF-e | [IT 2026.005 v1.00 — Redutor da CBS em compras governamentais](#it-dfe-2026-005-v1-00) | Todas as UFs | Em 01/01/2027 |
 | DF-e | [Portaria Conjunta MF/CGIBS nº 17/2026 — Crédito presumido do produtor rural](#nt-dfe-portaria-conjunta-mf-cgibs-17-2026) | Todas as UFs | Em 01/01/2027 (efeitos do ato; não é implantação técnica) |
 | DF-e | [IT 2025.002 v1.80 — Tabela CST/cClassTrib](#it-dfe-2025-002-v1-80) | Todas as UFs | Implantação Até 04/01/2027; vigência por código |
 | DF-e | [Ato Conjunto RFB/CGIBS nº 12/2026 — Prazos nacionais de cancelamento](#nt-dfe-ato-conjunto-rfb-cgibs-12-2026) | Todas as UFs | Em 01/01/2028 |
@@ -52,7 +55,7 @@ Selecione uma publicação para abrir sua ficha. Os marcos da coluna Produção 
 | NFe/NFCe | [NT 2026.007 v1.12 — Contribuinte exclusivo IBS/CBS e LCC-RFB](#nt-nfe-nfce-2026-007-v1-12) | Todas as UFs | Em 18/01/2027 |
 | NFe/NFCe | [NT 2026.011 v1.00 — Eventos RTC](#nt-nfe-nfce-2026-011-v1-00) | Todas as UFs | Em 18/01/2027; Em 05/04/2027 |
 | NFe/NFCe | [IT 2026.004 v1.00 — Tabelas do Imposto Seletivo](#it-nfe-nfce-2026-004-v1-00) | Todas as UFs | Em 02/02/2027 |
-| NFe/NFCe | [NT 2026.013-RTC v1.00 — Imposto Seletivo](#nt-nfe-nfce-2026-013-rtc-v1-00) | Todas as UFs | Em 02/02/2027; Em 15/03/2027; Implementação futura |
+| NFe/NFCe | [NT 2026.013-RTC v1.00 — Imposto Seletivo](#nt-nfe-nfce-2026-013-rtc-v1-00) | Todas as UFs | Em 02/02/2027; Em 15/03/2027; Implementação futura; Em 01/03/2027 (marco do comunicado; não é implantação técnica) |
 | NFe/NFCe | [NT 2026.008 v1.02 — Valores líquidos e composição do item](#nt-nfe-nfce-2026-008-v1-02) | Todas as UFs | Em 01/03/2027; Implementação futura |
 | NFe/NFCe | [NT 2026.012 v1.00 — Preço de gôndola](#nt-nfe-nfce-2026-012-v1-00) | Todas as UFs | Em 15/03/2027; Em 05/04/2027 |
 | NFe/NFCe | [NT 2025.002 v1.60 — Schema, validações e totalização](#nt-nfe-nfce-2025-002-v1-60) | Todas as UFs | Em 22/03/2027; Em 26/04/2027; Implementação futura |
@@ -63,14 +66,44 @@ Selecione uma publicação para abrir sua ficha. Os marcos da coluna Produção 
 | NFe/NFCe | [Manual DANFE NFC-e e QR Code v6.1](#it-nfe-nfce-manual-danfe-nfce-qr-code-v6-1) | Todas as UFs | Sem data específica |
 | NFGas | [NT 2027.001 v1.00 — Preço final e totalização da NFGas](#nt-nfgas-2027-001-v1-00) | Todas as UFs | Em 01/03/2027; Até 18/01/2027 |
 | NFGas | [NT 2026.004 v1.02 — Valores e ICMS previsto da NFGas](#nt-nfgas-2026-004-v1-02) | Todas as UFs | Em 01/03/2027 |
-| NFSe | [NT SE/CGNFS-e nº 009 v1.02 — NFS-e Nacional](#nt-nfse-009-v1-02) | Todas as UFs | Release 3: Em 08/12/2026; Emissor Web: Em 23/12/2026; Release 4: previsão Em 24/12/2026; chave/representantes: consultar cronograma |
+| NFSe | [NT SE/CGNFS-e nº 009 v1.02 — NFS-e Nacional](#nt-nfse-009-v1-02) | Todas as UFs | Release 3: Em 08/12/2026; Emissor Web: Em 23/12/2026; Release 4 e chave/representantes: consultar cronograma |
 | NFSe | [NT SE/CGNFS-e nº 008 v1.03.01 — DANFSe](#nt-nfse-008-v1-03-01) | Todas as UFs | Sem data específica |
 | NFSe | [NT SE/CGNFS-e nº 011/2026 v1.00 — NFS-e Digi](#nt-nfse-011-2026-v1-00) | Todas as UFs | Não divulgado |
 | NFSe / DF-e do Simples | [Ato Conjunto RFB/CGIBS nº 27/2026 — Obrigatoriedade documental](#nt-nfse-dfe-simples-ato-conjunto-27-2026) | Todas as UFs | A partir de 01/03/2027 |
+| Split Payment | [Ato Técnico Conjunto nº 17/2026 — Plataforma Pública do Split Payment](#nt-split-payment-ato-tecnico-conjunto-17-2026) | Todas as UFs | Não informada |
 
 ## Detalhes por documento fiscal
 
 Abra a ficha para consultar o cronograma completo, as orientações e os documentos relacionados.
+
+## Apuração / AACBS
+
+<details id="nt-aacbs-comunicado-reabertura-beta-2026-12">
+<summary><strong>Apuração Assistida da CBS — Reabertura do BETA</strong></summary>
+
+**Documento fiscal na planilha:** Apuração / AACBS.  
+**Abrangência:** Todas as UFs.  
+**Análise pela Unimake:** 28/12/2026.
+
+### Prazos
+
+| Etapa | Homologação | Produção |
+|---|---|---|
+| BETA para testes e operação definitiva prevista | Em 04/01/2027 | A partir de 01/03/2027 |
+
+### Principais alterações e orientações
+
+A seção C do comunicado prevê a reabertura do **BETA em 04/01/2027**, para visualização e testes, e novo fechamento em **meados de fevereiro**. A operação definitiva está prevista **a partir de 01/03/2027**.
+
+As APIs do BETA são previstas para o início de 2027, sem dia definido.
+
+A **Produção Restrita (Piloto)** é outro ambiente: continua disponível para testes, com pausa temporária anunciada na virada do ano. O comunicado não implica mudança de rotas nem ativação de cobrança em janeiro.
+
+### Documentos e links
+
+- [Apuração Assistida da CBS — Reabertura do BETA](https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-conjunto-receita-federal-do-brasil-2013-rfb-e-comite-gestor-do-ibs-2013-cgibs/)
+
+</details>
 
 ## Apuração / PGDAS-D
 
@@ -79,7 +112,7 @@ Abra a ficha para consultar o cronograma completo, as orientações e os documen
 
 **Documento fiscal na planilha:** Apuração / PGDAS-D.  
 **Abrangência:** Todas as UFs.  
-**Análise pela Unimake:** 24/12/2026.
+**Análise pela Unimake:** 25/12/2026.
 
 ### Prazos
 
@@ -95,9 +128,17 @@ O art. **144-H** alcança a saída do Simei com permanência no Simples ou o def
 
 Mantenha esse tratamento separado dos parâmetros das tabelas de 2029 e do leiaute de emissão.
 
+**Parâmetros dos anexos**
+
+- **Art. 2º — Anexo I (Comércio):** a partir de 2029, a 6ª faixa tem alíquota nominal de **19,00%** e dedução de **R$ 378.000,00**.
+- **Art. 3º — Anexo V:** confira a repartição por período e o teto efetivo de **5% do ISS na 5ª faixa**. Evite aplicar a mesma partilha a todos os anos.
+
+Confirme os parâmetros utilizados pela implementação local; o acompanhamento não confirma sua atualização.
+
 ### Documentos e links
 
 - [Resolução CGSN nº 199/2026 — Apuração do Simples Nacional](https://pesquisa.in.gov.br/imprensa/servlet/INPDFViewer?captchafield=firstAccess&data=22%2F12%2F2026&jornal=602&pagina=6#page=1)
+- [Publicação complementar](https://www.in.gov.br/web/dou/-/resolucao-cgsn-n-199-de-18-de-dezembro-de-2026-752249777)
 
 </details>
 
@@ -126,7 +167,7 @@ NT oficial p. 3–5: eventos 110130 confirmação e 110131 cancelamento, para BP
 ### Documentos e links
 
 - [NT 2026.006 v1.00 — Confirmação do embarque](https://www.cte.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=41lDzlbw3co=)
-- [Portal SVRS — documento oficial](https://dfe-portal.svrs.rs.gov.br/Bpe/Documentos)
+- [Publicação complementar](https://dfe-portal.svrs.rs.gov.br/Bpe/Documentos)
 
 </details>
 
@@ -391,7 +432,7 @@ v1.40: alteração exclusiva da RV C02-30 (rejeição 812): a verificação de c
 - [NT 2024.001 v1.40 — Leiaute e correções da DC-e](https://dfe-portal.svrs.rs.gov.br/DCE/DownloadArquivoEstatico?nomeArquivo=NT2024.001_v1.40%20-%20Altera%C3%A7%C3%A3o%20de%20Leiaute%20e%20Corre%C3%A7%C3%B5es.pdf&sistema=DCE&tipoArquivo=3)
 - [MOC — documentação oficial](https://moc.sped.fazenda.pr.gov.br/DCe/HistoricoDeAlteracoes.html)
 - [MOC — documentação oficial](https://moc.sped.fazenda.pr.gov.br/DCe/RegrasDeValidacao.html)
-- [Portal SVRS — documento oficial](https://dfe-portal.svrs.rs.gov.br/Dce/Documentos)
+- [Publicação complementar](https://dfe-portal.svrs.rs.gov.br/Dce/Documentos)
 
 </details>
 
@@ -415,17 +456,20 @@ v1.40: alteração exclusiva da RV C02-30 (rejeição 812): a verificação de c
 
 **Eventos transacionais — exigência para operações aplicáveis**
 
-D-2251 (seguros, previdência complementar e capitalização) na Produção Restrita desde 15/12 com XSD 1.0.1. Os eventos transacionais, com retorno D-9209, estão disponíveis para testes conforme tabela 4. A exigência para operações aplicáveis começa em 01/01/2027; não equivale a confirmação da implantação em Produção antes dessa data. Pacote piloto: [CGIBS — publicação oficial](https://www.cgibs.gov.br/upload/arquivos/202612/15181216-06-arquivos-xsd-producao-restrita-empresas-piloto-15-12-2026.zip)
+D-2251 (seguros, previdência complementar e capitalização) na Produção Restrita desde 15/12 com XSD 1.0.1. Os eventos transacionais, com retorno D-9209, estão disponíveis para testes conforme tabela 4. A exigência para operações aplicáveis começa em 01/01/2027; não equivale a confirmação da implantação em Produção antes dessa data. Pacote piloto: [Pacote oficial de arquivos](https://www.cgibs.gov.br/upload/arquivos/202612/15181216-06-arquivos-xsd-producao-restrita-empresas-piloto-15-12-2026.zip)
+
+Matriz de 23/12: em Produção Restrita, D-2252 v1.0.1 sem infoPDV; D-3201 v1.0.1 com gParte, CPFTitular obrigatório e até 2.000 detBenef; retorno D-9209 v1.0.1 sem infoPlanoSaude. Para esses três, a tabela 4 prevê produção em 01/01/2027; não confirma implantação antecipada. Pacote piloto atualizado: [Pacote oficial de arquivos](https://www.cgibs.gov.br/upload/arquivos/202612/23222657-06-arquivos-xsd-producao-restrita-empresas-piloto-23-12-2026.zip)
 
 **Eventos mensais — primeira entrega da competência janeiro/2027**
 
-Novembro e dezembro de 2026 mantêm D-1106 e D-1199 no XSD 1.0.0 e D-9199 no 1.1.0. A partir da competência janeiro/2027, matriz prevê D-1106 e D-1199 no 1.0.1, D-9199 no 1.2.0 e exige D-1121 e D-2102 quando aplicáveis, com primeira entrega até 15/02/2027. D-1122 é facultativo e ainda depende de comunicado próprio. Conferir a versão disponível por ambiente antes de transmitir; não confundir competência e prazo de entrega com data técnica de ativação.
+Na matriz de 23/12, D-1106 e D-1199 permanecem no XSD 1.0.0 para novembro e dezembro de 2026. O retorno D-9199 passa de 1.1.0 para 1.1.1 (já em Produção Beta e Produção Restrita); para a entrega de dezembro, a tabela 3 indica 1.1.1. A partir da competência janeiro/2027, a matriz prevê D-1106 e D-1199 no 1.0.1 e D-9199 no 1.2.0. D-1121 e D-2102 são exigidos quando aplicáveis, com primeira entrega até 15/02/2027, segundo a matriz, mas ainda constam apenas na documentação. D-1122 é facultativo e depende de comunicado próprio. Conferir o XSD efetivamente disponível no ambiente na data da transmissão.
 
 ### Documentos e links
 
-- [DeRE 1.4.0 — XSDs transacionais e mensais](https://www.gov.br/sped/pt-br/assuntos/documentos-fiscais/dere/manuais-e-documentos-tecnicos/versao-atual-1/06-01-versoes-dos-esquemas-xsd-da-dere-15122026.pdf/%40%40display-file/file#page=5)
-- [CGIBS — publicação oficial](https://www.cgibs.gov.br/upload/arquivos/202612/15181216-06-arquivos-xsd-producao-restrita-empresas-piloto-15-12-2026.zip)
-- [Publicação complementar](https://www.gov.br/sped/pt-br/assuntos/documentos-fiscais/dere/manuais-e-documentos-tecnicos/versao-atual-1/06-01-versoes-dos-esquemas-xsd-da-dere-15122026.pdf/%40%40display-file/file#page=4)
+- [DeRE 1.4.0 — XSDs transacionais e mensais](https://cgibs.gov.br/upload/arquivos/202612/23225034-06-versoes-dos-esquemas-xsd-da-dere-23-12-2026-1-261223-224916.pdf#page=5)
+- [Pacote oficial de arquivos](https://www.cgibs.gov.br/upload/arquivos/202612/15181216-06-arquivos-xsd-producao-restrita-empresas-piloto-15-12-2026.zip)
+- [Pacote oficial de arquivos](https://www.cgibs.gov.br/upload/arquivos/202612/23222657-06-arquivos-xsd-producao-restrita-empresas-piloto-23-12-2026.zip)
+- [DeRE — matriz de versões XSD de 23/12/2026](https://cgibs.gov.br/upload/arquivos/202612/23225034-06-versoes-dos-esquemas-xsd-da-dere-23-12-2026-1-261223-224916.pdf#page=4)
 
 </details>
 
@@ -443,7 +487,7 @@ Novembro e dezembro de 2026 mantêm D-1106 e D-1199 no XSD 1.0.0 e D-9199 no 1.1
 
 | Etapa | Homologação | Produção |
 |---|---|---|
-| Cronograma geral, ressalvadas etapas específicas | Conforme a NT aplicável | Em 14/12/2026 |
+| Cronograma geral, ressalvadas etapas específicas | Conforme NT | Em 14/12/2026 |
 
 ### Principais alterações e orientações
 
@@ -454,12 +498,73 @@ Fontes: [CGIBS — publicação oficial](https://cgibs.gov.br/cgibs-e-receita-fe
 
 17/12/2026 — D-9199: desde 15/12, Produção (Beta) e Produção Restrita omitem temporariamente os totais por regime e retornam totalTributosGeral zerado com aviso MS1271. O D-1199 continua fechando o período. Não interpretar os zeros como valor apurado, nem reenviar por causa do aviso. Não houve mudança de leiaute/XSD por esse ajuste. Entrega de dezembro permanece até 15/01/2027. Fonte: [CGIBS — publicação oficial](https://www.gov.br/sped/pt-br/assuntos/comunicados/dere/receita-federal-e-cgibs-informam-ajuste-temporario-no-retorno-do-fechamento-mensal-da-dere)
 
+**Matriz XSD de 23/12/2026**
+
+O retorno **D-9199 v1.1.1** está em Produção (Beta) e Produção Restrita. O campo `codigo` das ocorrências passa a aceitar letras. Essa revisão não comprova o retorno dos totais por regime ou do valor apurado; permanece o cuidado com os zeros e o aviso **MS1271**.
+
 ### Documentos e links
 
 - [Ato Técnico Conjunto nº 13/2026 — Aprovação da documentação técnica](https://cgibs.gov.br/upload/arquivos/202612/01174325-ato-tecnico-conjunto-13-2026-dfes-nfse-dere.pdf)
 - [CGIBS — publicação oficial](https://cgibs.gov.br/cgibs-e-receita-federal-disponibilizam-nos-ambientes-da-dere-os-codigos-de-tributacao-da-versao-1-4-0)
 - [CGIBS — publicação oficial](https://cgibs.gov.br/upload/arquivos/202612/03190756-06-versoes-dos-esquemas-xsd-da-dere-04-12-2026.pdf)
 - [CGIBS — publicação oficial](https://www.gov.br/sped/pt-br/assuntos/comunicados/dere/receita-federal-e-cgibs-informam-ajuste-temporario-no-retorno-do-fechamento-mensal-da-dere)
+- [DeRE — matriz de versões XSD de 23/12/2026](https://cgibs.gov.br/upload/arquivos/202612/23225034-06-versoes-dos-esquemas-xsd-da-dere-23-12-2026-1-261223-224916.pdf#page=4)
+
+</details>
+
+<details id="it-dfe-2026-002-v2-00">
+<summary><strong>IT 2026.002 v2.00 — Tabela de alíquotas da CBS</strong></summary>
+
+**Documento fiscal na planilha:** DF-e.  
+**Abrangência:** Todas as UFs.  
+**Análise pela Unimake:** 25/12/2026.
+
+### Prazos
+
+| Etapa | Homologação | Produção |
+|---|---|---|
+| Tabela de alíquotas — sem antecipar cobrança | Não informada | Em 01/01/2027 |
+
+### Principais alterações e orientações
+
+A produção da tabela está prevista para **01/01/2027**. O informe não fornece data de homologação.
+
+Para 2027, a CBS geral é de **10,4%**, após a redução de **0,1 ponto percentual** sobre a referência de 10,5%, conforme o art. 347 da LC 214. Observe as ressalvas dos combustíveis sujeitos ao regime específico.
+
+A data da tabela não inicia cobrança: em janeiro e fevereiro, o destaque é de teste quando aplicável, sem aumentar o total a pagar. Confira a origem da alíquota na implementação utilizada.
+
+### Documentos e links
+
+- [IT 2026.002 v2.00 — Tabela de alíquotas da CBS](https://dfe-portal.svrs.rs.gov.br/DFe/Documentos)
+
+</details>
+
+<details id="it-dfe-2026-005-v1-00">
+<summary><strong>IT 2026.005 v1.00 — Redutor da CBS em compras governamentais</strong></summary>
+
+**Documento fiscal na planilha:** DF-e.  
+**Abrangência:** Todas as UFs.  
+**Análise pela Unimake:** 25/12/2026.
+
+### Prazos
+
+| Etapa | Homologação | Produção |
+|---|---|---|
+| Tabela de redutor — sem antecipar cobrança | Não informada | Em 01/01/2027 |
+
+### Principais alterações e orientações
+
+A produção da tabela está prevista para **01/01/2027**. O informe não fornece data de homologação.
+
+O art. 2º da **Resolução do Senado nº 61/2026** prevê redutor da CBS de **39,7%** para as compras abrangidas em 2027, observadas as exceções do art. 472 da LC 214. Trata-se de **redutor**, sem caracterizá-lo como alíquota nominal ou desconto comercial.
+
+Na NF-e, distinga `pRedutor` de `pRedAliq`: com `pCBS=10,4000%` e sem redução própria do item, `pAliqEfet` é **6,2712%**.
+
+A data da tabela não antecipa a cobrança nem a regra específica da União na **UB56-20**.
+
+### Documentos e links
+
+- [IT 2026.005 v1.00 — Redutor da CBS em compras governamentais](https://dfe-portal.svrs.rs.gov.br/DFe/Documentos)
 
 </details>
 
@@ -995,6 +1100,10 @@ A revisão altera duas regras do evento **211122**:
 
 Vincule o evento à NF-e de devolução ou recusa elegível e confira a venda referenciada. A revisão é imediata, **sem mudar a disponibilidade dos eventos**: etapa 1 em 11/01 → 18/01/2027 e etapa 2 em 08/03 → 05/04/2027, respectivamente homologação e produção. Consulte as páginas 4 e 27 da NT.
 
+**Cancelamento do evento de Vinculação de Pagamento**
+
+A regra **P23-10**, seção 2.32.3, inclui o evento **110300** entre os tipos canceláveis. No XML do cancelamento, informe `tpEvento=110001` e `detEvento/tpEventoAut=110300`, conforme as páginas 52–53 da NT.
+
 ### Documentos e links
 
 - [NT 2026.011 v1.01 — Evento 211122](https://dfe-portal.svrs.rs.gov.br/NFE/DownloadArquivoEstatico/?sistema=NFE&tipoArquivo=3&nomeArquivo=NT_2026.011_v1.01_Eventos_RTC_261223_1230.pdf)
@@ -1089,7 +1198,7 @@ A revisão v1.01 ajusta as regras do evento 211122 sem alterar estes prazos; con
 ### Documentos e links
 
 - [NT 2026.011 v1.00 — Eventos RTC](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=lCYgbVn2A/A=)
-- [Pacote de schemas PL 010i v1.02](https://dfe-portal.svrs.rs.gov.br/NFE/DownloadArquivoEstatico/?sistema=NFE&tipoArquivo=2&nomeArquivo=PL_010i_v1.02.zip)
+- [Pacote oficial de arquivos](https://dfe-portal.svrs.rs.gov.br/NFE/DownloadArquivoEstatico/?sistema=NFE&tipoArquivo=2&nomeArquivo=PL_010i_v1.02.zip)
 
 </details>
 
@@ -1124,7 +1233,7 @@ Publicação inicial das tabelas cClassTribIS (abas cClassIS e CSTIS) e NCMIS (N
 **Documento fiscal na planilha:** NFe/NFCe.  
 **Abrangência:** Todas as UFs.  
 **Publicação:** 18/12/2026.  
-**Análise pela Unimake:** 18/12/2026.
+**Análise pela Unimake:** 25/12/2026; 18/12/2026.
 
 ### Prazos
 
@@ -1133,6 +1242,7 @@ Publicação inicial das tabelas cClassTribIS (abas cClassIS e CSTIS) e NCMIS (N
 | Novos campos | Em 25/01/2027 | Em 02/02/2027 |
 | Regras de validação gerais | Em 25/01/2027 | Em 15/03/2027 |
 | W33-10 e UB11-10 e demais regras marcadas como futuras | Implementação futura | Implementação futura |
+| Incidência, cobrança e destaque obrigatório — comunicado RFB/CGIBS | Não se aplica | Em 01/03/2027 (marco do comunicado; não é implantação técnica) |
 
 ### Principais alterações e orientações
 
@@ -1144,10 +1254,15 @@ Imposto Seletivo (IS), modelos 55 e 65. Substitui a NT 2025.002 somente nos camp
 
 Cronograma p. 3: regras em 25/01/2027 (homologação) e 15/03/2027 (produção), exceto as marcadas como implementação futura, sem data própria. Conferir vigências dos códigos (NCMIS, CSTIS e cClassTribIS), compatibilidade dos códigos e exceções para notas referenciadas; RVs W31-10/W31-20 tratam da presença dos totais de IS. Soma de vIS dos itens (W33-10) e RV de cálculo vIS (UB11-10) seguem futuras. A versão ainda cita pISEspec em regras futuras, embora o leiaute traga adRemIS: aguardar XSD e esclarecimento oficial antes de fechar a serialização. Início dos campos em produção (02/02) não se confunde com a data geral das validações (15/03).
 
+**Incidência, cobrança e destaque obrigatório do IS**
+
+O comunicado conjunto RFB/CGIBS de **23/12/2026**, item 1 e perguntas e respostas da seção A, indica **01/03/2027**, conforme acordo homologado com eficácia imediata, sujeito a referendo. Esse marco não altera por si só o cronograma técnico da NT: a disponibilidade dos campos em 02/02 não antecipa cobrança.
+
 ### Documentos e links
 
 - [NT 2026.013-RTC v1.00 — Imposto Seletivo](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=BEIigWk%20JUg=)
 - [Publicação complementar](https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=BMPFMBoln3w=)
+- [CGIBS — publicação oficial](https://www.cgibs.gov.br/comite-gestor-do-ibs-e-receita-federal-emitem-comunicado-conjunto-sobre-adiamento-da-reforma-tributaria)
 
 </details>
 
@@ -1255,7 +1370,7 @@ Etapa complementar: novas RVs BC01-10 (veda grupo de antecipação antigo no cab
 ### Documentos e links
 
 - [NT 2025.002 v1.60 — Schema, validações e totalização](https://dfe-portal.svrs.rs.gov.br/NFE/DownloadArquivoEstatico/?sistema=NFE&tipoArquivo=3&nomeArquivo=NT_2025.002_v1.60_RTC_NF-e_IBS_CBS_IS.pdf)
-- [Portal SVRS — documento oficial](https://dfe-portal.svrs.rs.gov.br/NFe/Documentos)
+- [Publicação complementar](https://dfe-portal.svrs.rs.gov.br/NFe/Documentos)
 
 </details>
 
@@ -1456,14 +1571,14 @@ Regra 1053 de ICMS previsto em antecipação de pagamento: cronograma específic
 
 **Documento fiscal na planilha:** NFSe.  
 **Abrangência:** Todas as UFs.  
-**Análise pela Unimake:** 24/12/2026.
+**Análise pela Unimake:** 24/12/2026; 28/12/2026.
 
 ### Prazos
 
 | Etapa | Homologação | Produção |
 |---|---|---|
 | Release 3 — demais evoluções | Em 07/12/2026 | Em 08/12/2026 |
-| Release 4 — previsto | Em 24/12/2026 | Em 24/12/2026 |
+| Release 4 — em desenvolvimento | Consultar o cronograma oficial | Consultar o cronograma oficial |
 | Release 3 — tabela cIndOp (testes antecipados) | Em 27/11/2026 | Em 08/12/2026 |
 | Calculadora — antecipação da alíquota de CBS para testes | Em 27/11/2026 | Sem prazo informado |
 | Emissor Web — fatos geradores 99.02–99.05 (implantado) | Em 23/12/2026 | Em 23/12/2026 |
@@ -1515,7 +1630,7 @@ A Calculadora de Tributos também antecipou para testes a alíquota de CBS previ
 
 **Release 4**
 
-Na consulta de **24/12/2026**, o acompanhamento mantém a previsão de **24/12/2026** para os dois ambientes, enquanto o cronograma oficial classifica o release como **em desenvolvimento**. Não há confirmação de implantação, adiamento ou novo XSD nessa atualização.
+A **Release 4 permanece em desenvolvimento**. A data de implantação em Produção Restrita e Produção requer confirmação no cronograma oficial; a previsão anterior de 24/12/2026 não deve ser tratada como implantação realizada. A fonte não confirma novo XSD dessa release e mantém listado em Produção Restrita o pacote v1.02 de 08/12/2026.
 
 Abrange adequações ao Simples Nacional (2.4) nos emissores nacionais, leiaute, regras de validação e DANFSe. O [Ato Conjunto RFB/CGIBS nº 27/2026](#nt-nfse-dfe-simples-ato-conjunto-27-2026) fixa **01/03/2027** para as hipóteses documentais que disciplina, inclusive Simples sem opção regular; esse marco legal não altera o cronograma técnico da Release 4.
 
@@ -1525,8 +1640,8 @@ As datas de disponibilização técnica não definem obrigatoriedade fiscal. Par
 
 - [NT SE/CGNFS-e nº 009 v1.02 — NFS-e Nacional](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-009-se-cgnfse-v1-02.pdf)
 - [NFS-e — documento oficial](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nota-tecnica-009-se-cgnfs-e-v-1-01.pdf)
-- [NFS-e — documento oficial](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009)
-- [NFS-e — documento oficial](https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-ato-conjunto-rfb-cgibs-no-7-2026-atualiza-o-cronograma-de-obrigatoriedade-de-emissao-da-nfs-e-para-ibs-e-cbs)
+- [Cronograma oficial dos releases da NT 009](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009)
+- [CGIBS — publicação oficial](https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-ato-conjunto-rfb-cgibs-no-7-2026-atualiza-o-cronograma-de-obrigatoriedade-de-emissao-da-nfs-e-para-ibs-e-cbs)
 - [NFS-e — documento oficial](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/atualizacoes-e-implantacoes)
 - [NFS-e — documento oficial](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexovi-leiautesrn_rtc_ibscbs-v1-04-02-nt009.xlsx)
 - [Publicação complementar](https://sefin.nfse.gov.br/v2/docs/index)
@@ -1536,9 +1651,7 @@ As datas de disponibilização técnica não definem obrigatoriedade fiscal. Par
 - [NFS-e — documento oficial](https://www.gov.br/nfse/pt-br/noticias/releases-1-2-e-3-em-producao)
 - [NFS-e — documento oficial](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/anexo_i-sefin_adn-dps_nfse-snnfse-v1-02-20261210.xlsx)
 - [NFS-e — documento oficial](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/producao-restrita/anexo_i-sefin_adn-dps_nfse-snnfse_prodrest-v1-02-20261210.xlsx)
-- [NFS-e — documento oficial](https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-informa-disponibilizado-no-ambiente-de-testes-o-release-2-das-evolucoes-da-nota-tecnica-009)
-
-- [Ato Conjunto RFB/CGIBS nº 27/2026](https://www.cgibs.gov.br/upload/arquivos/202612/23212123-ato-conjunto-rfb-cgibs-27pdf-261223-212048.pdf#page=1)
+- [CGIBS — publicação oficial](https://www.cgibs.gov.br/upload/arquivos/202612/23212123-ato-conjunto-rfb-cgibs-27pdf-261223-212048.pdf#page=1)
 
 </details>
 
@@ -1625,6 +1738,39 @@ Essa mudança de obrigatoriedade documental não altera a implantação técnica
 ### Documentos e links
 
 - [Ato Conjunto RFB/CGIBS nº 27/2026 — Obrigatoriedade documental](https://www.cgibs.gov.br/upload/arquivos/202612/23212123-ato-conjunto-rfb-cgibs-27pdf-261223-212048.pdf#page=1)
+
+</details>
+
+## Split Payment
+
+<details id="nt-split-payment-ato-tecnico-conjunto-17-2026">
+<summary><strong>Ato Técnico Conjunto nº 17/2026 — Plataforma Pública do Split Payment</strong></summary>
+
+**Documento fiscal na planilha:** Split Payment.  
+**Abrangência:** Todas as UFs.  
+**Análise pela Unimake:** 28/12/2026.
+
+### Prazos
+
+| Etapa | Homologação | Produção |
+|---|---|---|
+| Documentação da plataforma | Não informada | Não informada |
+
+### Principais alterações e orientações
+
+Publicado no CGIBS em **21/12/2026**, o ato aprova os seguintes documentos da Plataforma Pública do Split Payment:
+
+| Documento | Versão |
+|---|---|
+| Guia Introdutório | 1.0.0 |
+| Manual de Integração e OpenAPI | 1.2.0 |
+| Manuais de Operações, Segurança e Tempos | 1.1.0 |
+
+O ato não altera o XML dos DF-e nem define data de implantação da plataforma.
+
+### Documentos e links
+
+- [Ato Técnico Conjunto nº 17/2026 — Plataforma Pública do Split Payment](https://www.cgibs.gov.br/upload/arquivos/202612/21073949-ato-tecnico-conjunto-atc-17-assinado-assinado-assinado-assinado.pdf)
 
 </details>
 

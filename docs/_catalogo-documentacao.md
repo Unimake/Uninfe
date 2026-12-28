@@ -4,7 +4,75 @@
 
 - [Roteamento de NFS-e Nacional e municipal por XML](servicos/nfse/roteamento-nacional-e-municipal.md) descreve emissão com o mesmo cadastro, consultas e eventos, e a indicação explícita do Ambiente Nacional para leiautes compartilhados. As consultas por NSU e de eventos por chave aceitam pedidos sem namespace ou com o namespace nacional. Evidências em `NFe.Service/NFSe/ResolucaoCentralizadaNFSe.cs`, nas tarefas de NFS-e, nos testes de roteamento, nos modelos Paulistana e Nacional e no catálogo embarcado na versão `20261207.1832.22` de `Unimake.DFe`. Acompanhar o suporte a 1.02 no pacote.
 
-## Notas técnicas vigentes — seleção corrente de 24/12/2026 (releitura)
+## Notas técnicas vigentes — seleção corrente de 28/12/2026
+
+- Fonte: planilha autorizada `1vW6Gu_joO2mvua4rGjnBQ5LccVUVljvEpUtYin30BFs`, aba `Unimake - NTs e Prazos`, gid 0. Metadados atuais: 990 linhas, 33 colunas, três linhas congeladas; modificação `2026-12-28T21:16:34.963Z`. Leitura integral `A1:K990`, cabeçalhos na linha 3 conferidos antes da seleção.
+- Filtro exclusivo `trim(valor).toUpperCase() === 'SIM'`: **67 registros em 55 fichas**. Reconstrução de seleção, resumo, metadados, cronogramas, observações e URLs com a fonte relida. Preservados os 51 IDs anteriores e criados quatro; nenhuma ficha anterior excluída porque todos os seus registros permanecem SIM. A página anterior serviu de referência editorial/IDs; os conteúdos mantidos foram conferidos contra as observações atuais, incluindo todas as condições e exceções. Nenhum filtro por prazo passado ou versão mais alta.
+- Mapeamento completo na ordem de apresentação:
+  - 116 → `nt-aacbs-comunicado-reabertura-beta-2026-12`.
+  - 112 → `nt-pgdas-d-resolucao-cgsn-199-2026`.
+  - 68 → `nt-bpe-2026-006-v1-00`.
+  - 74 → `nt-bpe-2026-005-v1-01`.
+  - 106 → `nt-bpe-bpeta-bpetm-2026-005-v1-02`.
+  - 96 → `nt-bpe-bpeta-bpetm-2027-001-v1-00`.
+  - 83 → `nt-cte-portaria-conjunta-mf-cgibs-16-2026`.
+  - 60 → `nt-cte-2026-004-v1-02`.
+  - 73 → `nt-cte-2026-005-v1-01`.
+  - 108 → `nt-dfe-2027-001-v1-00-transicao-rtc`.
+  - 105 → `nt-cte-cteos-simplificado-2026-005-v1-02`.
+  - 95 → `nt-cte-cteos-simplificado-2027-001-v1-00`.
+  - 54 → `nt-dce-2024-001-v1-40`.
+  - 49, 55 → `nt-dere-1-4-0-xsd-2026-12-15`.
+  - 44 → `nt-dfe-ato-tecnico-conjunto-13-2026`.
+  - 113 → `it-dfe-2026-002-v2-00`.
+  - 114 → `it-dfe-2026-005-v1-00`.
+  - 84 → `nt-dfe-portaria-conjunta-mf-cgibs-17-2026`.
+  - 110 → `it-dfe-2025-002-v1-80`.
+  - 67 → `nt-dfe-ato-conjunto-rfb-cgibs-12-2026`.
+  - 53 → `nt-esocial-s-1-3-07-2026-rev-2026-10-20`.
+  - 51 → `nt-nf3e-2026-004-v1-02-pr`.
+  - 98, 102 → `nt-nf3e-2027-001-v1-00`.
+  - 61 → `nt-nf3e-2026-004-v1-02`.
+  - 109 → `it-nf3e-nfcom-nfag-nfgas-2027-001-v1-00`.
+  - 99, 103 → `nt-nfag-2027-001-v1-00`.
+  - 50 → `nt-nfcom-2026-002-v1-01a`.
+  - 97, 101 → `nt-nfcom-2027-001-v1-00`.
+  - 58 → `nt-nfcom-2026-004-v1-02`.
+  - 107 → `nt-nfcom-2026-005-v1-02`.
+  - 75 → `nt-nfcom-2026-005-v1-01`.
+  - 86 → `nt-nfe-ajuste-sinief-41-2026`.
+  - 70 → `nt-nfe-nfce-2025-002-v1-61`.
+  - 89, 90 → `nt-nfe-nfce-2025-002-v1-62`.
+  - 91 → `nt-nfe-nfce-2026-011-v1-01`.
+  - 69 → `nt-nfe-nfce-2026-010-v1-10`.
+  - 92 → `nt-nfe-nfce-2026-007-v1-12`.
+  - 52, 64 → `nt-nfe-nfce-2026-011-v1-00`.
+  - 81 → `it-nfe-nfce-2026-004-v1-00`.
+  - 79, 80 → `nt-nfe-nfce-2026-013-rtc-v1-00`.
+  - 57, 72 → `nt-nfe-nfce-2026-008-v1-02`.
+  - 93, 94 → `nt-nfe-nfce-2026-012-v1-00`.
+  - 62, 65 → `nt-nfe-nfce-2025-002-v1-60`.
+  - 88 → `nt-nfe-nfce-ajuste-sinief-43-2026`.
+  - 63 → `nt-nfe-nfce-2023-002-v1-02`.
+  - 66 → `nt-nfe-nfce-2021-003-v1-50`.
+  - 76 → `nt-nfe-nfce-2026-005-v1-01`.
+  - 77 → `it-nfe-nfce-manual-danfe-nfce-qr-code-v6-1`.
+  - 100, 104 → `nt-nfgas-2027-001-v1-00`.
+  - 59 → `nt-nfgas-2026-004-v1-02`.
+  - 17, 48 → `nt-nfse-009-v1-02`.
+  - 78 → `nt-nfse-008-v1-03-01`.
+  - 82 → `nt-nfse-011-2026-v1-00`.
+  - 111 → `nt-nfse-dfe-simples-ato-conjunto-27-2026`.
+  - 115 → `nt-split-payment-ato-tecnico-conjunto-17-2026`.
+- Novos ITs 2026.002 v2.00 e 2026.005 v1.00: produção das tabelas em 01/01/2027, homologação não informada. Preservadas distinções entre CBS geral 10,4%, redutor 39,7%, alíquota efetiva 6,2712%, redução própria do item e desconto comercial. Não inferida cobrança pela data de tabela nem atualização de implementação local a partir de menção ao checkout do Único.
+- ATC 17/2026 documenta as versões dos manuais/OpenAPI da Plataforma Pública do Split Payment, sem data de plataforma ou mudança de XML inventada. AACBS: BETA reabre para testes em 04/01/2027, operação definitiva prevista a partir de 01/03/2027; preservados fechamento em meados de fevereiro, APIs sem dia definido e distinção em relação à Produção Restrita/Piloto.
+- DeRE reavaliada com matriz de 23/12 vinculada na planilha: D-9199 v1.1.1 em Beta/Restrita, campo codigo alfanumérico, sem inferir retorno dos totais/MS1271 resolvido; atualizada a antiga referência 1.1.0 para entrega de dezembro. D-1106/D-1199 seguem 1.0.0 para novembro/dezembro e 1.0.1 para janeiro; D-9199 1.2.0 para janeiro. D-1121/D-2102 exigidos quando aplicáveis com primeira entrega 15/02/2027, ainda somente documentados na matriz. Atualizações D-2252/D-3201/D-9209 e pacotes piloto preservadas sem antecipar produção de 01/01/2027.
+- NT 2026.011 v1.01 inclui cancelamento da Vinculação de Pagamento: tpEvento=110001 e detEvento/tpEventoAut=110300, conforme observações atuais. NT 2026.013 separa campos em 02/02, validações em 15/03 e marco de incidência/cobrança/destaque do comunicado de 23/12 em 01/03/2027; ressalva de eficácia imediata sujeita a referendo mantida. Nenhum desses marcos substitui outro por inferência.
+- Resolução CGSN 199: data de análise atualizada para 25/12 e incluídos parâmetros do Anexo I a partir de 2029 (19%, R$ 378.000,00) e tratamento temporal do Anexo V/teto ISS de 5% na 5ª faixa. Não confirmada parametrização de produto, nem publicada como fato a verificação de checkout indisponível.
+- **Linha 48 — conflito de prazo NFS-e Release 4:** coluna STATUS com 15/01/2027 (a confirmar); observação informa que o portal substituiu 24/12/2026 por 15/01/2026, ano incompatível com a sequência. Nova consulta ao [cronograma oficial](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009) em 28/12: revisão em 24/12 às 15h16, Release 4 continua em desenvolvimento e o texto extraído não confirma um ano corrigido. Não convertido 2026 em 2027 por suposição. Homologação/produção da etapa na página: **Consultar o cronograma oficial**. Data provável e divergência ficam somente neste controle interno. Retirada a antiga previsão corrente 24/12; sem afirmar implantação ou novo XSD. Preservados Emissor Web 23/12 e ressalva dos itens 2.17/2.18, sem confundir obrigação documental de 01/03/2027 do Ato 27 com implantação.
+- Mantida ordenação Documento pt-BR crescente → menor marco de Produção conhecido, com Imediato/status/datas mensais/etapas e desempate por título, abrangência e ID; fichas na mesma sequência do resumo. Índice, README e notícia mantêm links válidos. Catálogo, manifesto e busca atualizados; cobertura, IDs, âncoras, links e cronogramas conferidos. Prévia visual não executada. Planilha somente consultada; sem publicação ou commit.
+
+## Histórico — seleção de 24/12/2026 (releitura)
 
 - Fonte autorizada: planilha `1vW6Gu_joO2mvua4rGjnBQ5LccVUVljvEpUtYin30BFs`, aba `Unimake - NTs e Prazos`, gid 0. Metadados: 990 linhas, 33 colunas, três linhas congeladas; modificação `2026-12-24T12:55:35.212Z`. Nova leitura integral `A1:K990`, com cabeçalhos confirmados na linha 3.
 - Filtro exclusivo `trim(valor).toUpperCase() === 'SIM'`: **63 registros em 51 fichas**. Reconstruída a seleção atual. Comparação integral com a leitura anterior deste dia: 18 registros SIM novos, nenhum dos 45 anteriores deixou de ser SIM; linhas 17/48 tiveram observações/análise atualizadas. Linhas 39–42 alteradas continuam NÃO e não foram reintroduzidas. Nas outras 43 linhas selecionadas anteriores, todos os campos atuais A–K são idênticos; os textos editoriais correspondentes foram conferidos com essa releitura. Preservados os 37 IDs anteriores.
@@ -559,7 +627,7 @@ Este arquivo e um controle interno da documentacao Markdown do UniNFe. Atualize-
 
 | Titulo | Caminho do arquivo | Assunto/modulo | Publico-alvo | Status | Evidencias analisadas | Pendencias |
 |---|---|---|---|---|---|---|
-| Notas técnicas vigentes e prazos | `docs/referencias/notas-tecnicas-vigentes.md` | Consulta rápida e fichas expansíveis das publicações marcadas SIM na planilha; cronogramas por etapa e UF | Desenvolvedor integrador, suporte | Reconstruído em 24/12/2026 após releitura; ordenado por Documento e Produção | Planilha autorizada `1vW6Gu_joO2mvua4rGjnBQ5LccVUVljvEpUtYin30BFs`, aba `Unimake - NTs e Prazos`, A1:K990; 63 registros SIM em 51 fichas; cronograma oficial NFS-e e mapeamento acima | Acompanhar implantação de chave/representantes e Release 4 NFS-e, NTs 2027.001, RVs do Simples v1.02, vigências por código, eventos RTC e efeitos normativos; reconstruir a seleção a cada solicitação |
+| Notas técnicas vigentes e prazos | `docs/referencias/notas-tecnicas-vigentes.md` | Consulta rápida e fichas expansíveis das publicações marcadas SIM na planilha; cronogramas por etapa e UF | Desenvolvedor integrador, suporte | Reconstruído em 28/12/2026; ordenado por Documento e Produção | Planilha autorizada `1vW6Gu_joO2mvua4rGjnBQ5LccVUVljvEpUtYin30BFs`, aba `Unimake - NTs e Prazos`, A1:K990; 67 registros SIM em 55 fichas; cronograma oficial NFS-e e mapeamento acima | Confirmar ano/data da Release 4 na linha 48; acompanhar chave/representantes NFS-e, DeRE, AACBS, vigências por código e efeitos normativos; reconstruir a seleção a cada solicitação |
 | Visualizador da documentação | `docs/viewer/README.md` | Navegação, busca, links diretos e comportamento de acordeão do FAQ e de erros e soluções | Usuario, suporte, desenvolvedor integrador | Revisado | Solicitação do usuário; `docs/viewer/app.js`; `docs/viewer/index.html`; páginas com identificadores `faq-` e `erro-` | Nenhuma |
 | FAQ - Impressão de IBS e CBS no DANFE | `docs/referencias/perguntas-frequentes.md#faq-impressao-ibs-cbs-danfe` | Diferença entre os grupos tributários do XML e o leiaute de impressão do DANFE convencional ou Simplificado Tipo 2 | Usuario, suporte, desenvolvedor integrador | Revisado | Solicitação do usuário; Wiki UniNFe duv15; Portal Nacional da NF-e; Nota Técnica 2025.002; Nota Técnica 2026.003; `source/NFe.Service/UniDanfe.cs`; `docs/contingencia/off-line.md`; `docs/referencias/reforma-tributaria-nfe-nfce.md` | Acompanhar novas versões das notas técnicas e a publicação do leiaute oficial dos novos tributos no DANFE convencional |
 | FAQ - Documentação e modelos XML da NFS-e Nacional | `docs/referencias/perguntas-frequentes.md#faq-documentacao-modelos-xml-nfse-nacional` | Localização e uso da planilha oficial, XSD, regras de negócio e modelos XML da NFS-e Nacional 1.01 | Usuario, suporte, desenvolvedor integrador | Revisado | Solicitação do usuário; Wiki UniNFe duv17; Portal Nacional da NFS-e, páginas de documentação atual e produção restrita; modelos públicos da Unimake; `exemplos xml/NFSe/NACIONAL/1.01`; `source/NFe.Service/NFSe/TaskRecepcionarLoteRps.cs`; `source/NFe.Service/NFSe/TaskCancelarNfse.cs`; `source/NFe.Service/NFSe/TaskRecepcionarEventos.cs`; `source/NFe.Service/NFSe/TaskConsultarDistribuicaoNSUNFSe.cs`; `docs/referencias/reforma-tributaria-nfse.md` | Acompanhar revisões dos anexos, XSD, regras de negócio e modelos do Ambiente Nacional |
