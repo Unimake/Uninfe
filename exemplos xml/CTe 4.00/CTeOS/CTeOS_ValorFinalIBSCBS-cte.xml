@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CTeOS versao="4.00" xmlns="http://www.portalfiscal.inf.br/cte">
+	<infCte versao="4.00" Id="CTe35270300000000000000670010000270021000270020">
+		<ide>
+			<cUF>35</cUF>
+			<cCT>00027002</cCT>
+			<CFOP>5357</CFOP>
+			<natOp>TRANSPORTE DE PASSAGEIROS</natOp>
+			<mod>67</mod>
+			<serie>1</serie>
+			<nCT>27002</nCT>
+			<dhEmi>2027-03-15T10:00:00-03:00</dhEmi>
+			<tpImp>1</tpImp>
+			<tpEmis>1</tpEmis>
+			<cDV>0</cDV>
+			<tpAmb>2</tpAmb>
+			<tpCTe>0</tpCTe>
+			<procEmi>0</procEmi>
+			<verProc>EXEMPLO 2027.001</verProc>
+			<cMunEnv>3550308</cMunEnv>
+			<xMunEnv>SAO PAULO</xMunEnv>
+			<UFEnv>SP</UFEnv>
+			<modal>01</modal>
+			<tpServ>6</tpServ>
+			<indIEToma>9</indIEToma>
+			<cMunIni>3550308</cMunIni>
+			<xMunIni>SAO PAULO</xMunIni>
+			<UFIni>SP</UFIni>
+			<cMunFim>3502507</cMunFim>
+			<xMunFim>APARECIDA</xMunFim>
+			<UFFim>SP</UFFim>
+		</ide>
+		<emit>
+			<CNPJ>00000000000000</CNPJ>
+			<IE>111111111</IE>
+			<xNome>FRETAMENTO EXEMPLO</xNome>
+			<enderEmit>
+				<xLgr>RUA EXEMPLO</xLgr>
+				<nro>100</nro>
+				<xBairro>CENTRO</xBairro>
+				<cMun>3550308</cMun>
+				<xMun>SAO PAULO</xMun>
+				<CEP>00000000</CEP>
+				<UF>SP</UF>
+			</enderEmit>
+			<CRT>3</CRT>
+		</emit>
+		<toma>
+			<CNPJ>99999999999999</CNPJ>
+			<xNome>TOMADOR EXEMPLO</xNome>
+			<enderToma>
+				<xLgr>RUA EXEMPLO</xLgr>
+				<nro>100</nro>
+				<xBairro>CENTRO</xBairro>
+				<cMun>3502507</cMun>
+				<xMun>APARECIDA</xMun>
+				<CEP>00000000</CEP>
+				<UF>SP</UF>
+				<cPais>1058</cPais>
+				<xPais>BRASIL</xPais>
+			</enderToma>
+		</toma>
+		<vPrest>
+			<vTPrest>2500.00</vTPrest>
+			<vTPrestLiq>2050.00</vTPrestLiq>
+			<vTPrestFinal>2715.26</vTPrestFinal>
+			<vRec>2500.00</vRec>
+			<vRecLiq>2050.00</vRecLiq>
+			<vRecFinal>2715.26</vRecFinal>
+			<Comp>
+				<xNome>FRETAMENTO</xNome>
+				<vComp>2500.00</vComp>
+				<vCompLiq>2050.00</vCompLiq>
+				<vCompFinal>2715.26</vCompFinal>
+			</Comp>
+		</vPrest>
+		<imp>
+			<ICMS>
+				<ICMS00>
+					<CST>00</CST>
+					<vBC>2500.00</vBC>
+					<pICMS>18.00</pICMS>
+					<vICMS>450.00</vICMS>
+				</ICMS00>
+			</ICMS>
+			<infTribFed>
+				<vPIS>0.00</vPIS>
+				<vCOFINS>0.00</vCOFINS>
+				<vIR>0.00</vIR>
+				<vINSS>0.00</vINSS>
+				<vCSLL>0.00</vCSLL>
+			</infTribFed>
+			<IBSCBS>
+				<CST>000</CST>
+				<cClassTrib>000001</cClassTrib>
+				<gIBSCBS>
+					<vBC>2050.00</vBC>
+					<gIBSUF>
+						<pIBSUF>0.0500</pIBSUF>
+						<vIBSUF>1.03</vIBSUF>
+					</gIBSUF>
+					<gIBSMun>
+						<pIBSMun>0.0500</pIBSMun>
+						<vIBSMun>1.03</vIBSMun>
+					</gIBSMun>
+					<vIBS>2.06</vIBS>
+					<gCBS>
+						<pCBS>10.4000</pCBS>
+						<vCBS>213.20</vCBS>
+					</gCBS>
+				</gIBSCBS>
+			</IBSCBS>
+			<vTotDFe>2715.26</vTotDFe>
+		</imp>
+		<infCTeNorm>
+			<infServico>
+				<xDescServ>TRANSPORTE DE PASSAGEIROS</xDescServ>
+				<infQ>
+					<qCarga>45.0000</qCarga>
+				</infQ>
+			</infServico>
+			<seg>
+				<respSeg>4</respSeg>
+			</seg>
+			<infModal versaoModal="4.00">
+				<rodoOS>
+					<NroRegEstadual>9999999999999999999999999</NroRegEstadual>
+					<veic>
+						<placa>XXX9999</placa>
+						<RENAVAM>999999999</RENAVAM>
+						<UF>SP</UF>
+					</veic>
+				</rodoOS>
+			</infModal>
+		</infCTeNorm>
+	</infCte>
+</CTeOS>
