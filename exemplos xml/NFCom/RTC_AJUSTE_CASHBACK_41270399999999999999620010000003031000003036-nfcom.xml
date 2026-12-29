@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exemplo didático de homologação. NFCom de ajuste de cashback de pré-pago com referência à recarga anterior. Dados fictícios. -->
+<NFCom xmlns="http://www.portalfiscal.inf.br/nfcom">
+	<infNFCom versao="1.00" Id="NFCom41270399999999999999620010000003031000003036">
+		<ide>
+			<cUF>41</cUF>
+			<tpAmb>2</tpAmb>
+			<mod>62</mod>
+			<serie>1</serie>
+			<nNF>303</nNF>
+			<cNF>0000303</cNF>
+			<cDV>6</cDV>
+			<dhEmi>2027-03-03T10:00:00-03:00</dhEmi>
+			<tpEmis>1</tpEmis>
+			<nSiteAutoriz>0</nSiteAutoriz>
+			<cMunFG>4106902</cMunFG>
+			<finNFCom>4</finNFCom>
+			<tpFat>0</tpFat>
+			<verProc>TESTE</verProc>
+			<indPrePago>1</indPrePago>
+			<indCashBackPrePago>1</indCashBackPrePago>
+		</ide>
+		<emit>
+			<CNPJ>99999999999999</CNPJ>
+			<IE>1234567890</IE>
+			<CRT>3</CRT>
+			<xNome>EMPRESA TESTE</xNome>
+			<enderEmit>
+				<xLgr>RUA EXEMPLO</xLgr>
+				<nro>1</nro>
+				<xBairro>CENTRO</xBairro>
+				<cMun>4106902</cMun>
+				<xMun>CURITIBA</xMun>
+				<CEP>80000000</CEP>
+				<UF>PR</UF>
+			</enderEmit>
+		</emit>
+		<dest>
+			<xNome>CLIENTE TESTE</xNome>
+			<CPF>00000000000</CPF>
+			<indIEDest>9</indIEDest>
+			<enderDest>
+				<xLgr>RUA EXEMPLO</xLgr>
+				<nro>2</nro>
+				<xBairro>CENTRO</xBairro>
+				<cMun>4106902</cMun>
+				<xMun>CURITIBA</xMun>
+				<CEP>80000000</CEP>
+				<UF>PR</UF>
+			</enderDest>
+		</dest>
+		<assinante>
+			<iCodAssinante>TESTE</iCodAssinante>
+			<tpAssinante>1</tpAssinante>
+			<tpServUtil>1</tpServUtil>
+			<NroTermPrinc>41900000000</NroTermPrinc>
+			<cUFPrinc>41</cUFPrinc>
+			<cMunPrinc>4106902</cMunPrinc>
+		</assinante>
+		<det nItem="1" chNFComAnt="41270399999999999999620010000003021000003020" nItemAnt="1">
+			<prod>
+				<cProd>CASHBACK-01</cProd>
+				<xProd>AJUSTE DE CASHBACK DA RECARGA PRE-PAGA</xProd>
+				<cClass>0500201</cClass>
+				<uMed>1</uMed>
+				<qFaturada>1.0000</qFaturada>
+				<vItem>5.00</vItem>
+				<vProd>5.00</vProd>
+			</prod>
+			<imposto>
+				<indSemCST>1</indSemCST>
+			</imposto>
+		</det>
+		<total>
+			<vProd>5.00</vProd>
+			<ICMSTot>
+				<vBC>0.00</vBC>
+				<vICMS>0.00</vICMS>
+				<vICMSDeson>0.00</vICMSDeson>
+				<vFCP>0.00</vFCP>
+			</ICMSTot>
+			<vCOFINS>0.00</vCOFINS>
+			<vPIS>0.00</vPIS>
+			<vFUNTTEL>0.00</vFUNTTEL>
+			<vFUST>0.00</vFUST>
+			<vRetTribTot>
+				<vRetPIS>0.00</vRetPIS>
+				<vRetCofins>0.00</vRetCofins>
+				<vRetCSLL>0.00</vRetCSLL>
+				<vIRRF>0.00</vIRRF>
+			</vRetTribTot>
+			<vDesc>0.00</vDesc>
+			<vOutro>0.00</vOutro>
+			<vNF>5.00</vNF>
+			<vTotDFe>5.00</vTotDFe>
+		</total>
+	</infNFCom>
+</NFCom>
