@@ -1,5 +1,6 @@
 using NFe.Components;
 using NFe.Settings;
+using NFe.Threadings;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -728,23 +729,17 @@ namespace NFe.UI
                             }
                         }
 
-                        currentEmpresa.SalvarConfiguracao(true, true, oe);
-
-                        var app = new ConfiguracaoApp();
-                        ///
-                        /// salva o arquivo da lista de empresas
-                        ///
-                        app.GravarArqEmpresas();
-
-                        if (uc_geral.Modificado)
+                        ThreadService.RecarregarConfiguracaoDaTela(() =>
                         {
-                            ///
-                            /// salva as configuracoes gerais
-                            app.GravarConfigGeral();
-                        }
-                        ///
-                        /// reload a lista de empresas
-                        Empresas.CarregaConfiguracao();
+                            currentEmpresa.SalvarConfiguracao(true, true, oe);
+                            var app = new ConfiguracaoApp();
+                            app.GravarArqEmpresas();
+
+                            if (uc_geral.Modificado)
+                            {
+                                app.GravarConfigGeral();
+                            }
+                        });
                         ///
                         /// reload o ambiente p/ manutencao
                         CreateControles();

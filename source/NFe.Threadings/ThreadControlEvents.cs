@@ -39,15 +39,34 @@ namespace NFe.Threadings
         private static void Processar(ThreadItem item)
         {
             var pool = FileSystemWatcher._pool;
-            pool.WaitOne();
+            FileSystemWatcher monitorPausado = null;
+            var processar = new Processar
+            {
+                AntesDeReativarEmpresa = empresa =>
+                    monitorPausado = monitorPausado ?? MonitoraPasta.PausarMonitorDaEmpresa(empresa)
+            };
             try
             {
-                Interlocked.Add(ref FileSystemWatcher._padding, 100);
-                new Processar().ProcessaArquivo(item.Empresa, item.FileInfo.FullName, item.EhAACBS);
+                pool.WaitOne();
+                try
+                {
+                    Interlocked.Add(ref FileSystemWatcher._padding, 100);
+                    processar.ProcessaArquivo(item.Empresa, item.FileInfo.FullName, item.EhAACBS);
+                    item.ReiniciarMonitores = processar.ReiniciarMonitores;
+                }
+                finally
+                {
+                    item.VagasDisponiveisSemaforo = pool.Release() + 1;
+                }
+
+                if (processar.EmpresaRecarregada != null)
+                {
+                    ThreadService.AtualizarMonitorDaEmpresa(processar.EmpresaRecarregada, monitorPausado);
+                }
             }
             finally
             {
-                item.VagasDisponiveisSemaforo = pool.Release() + 1;
+                monitorPausado?.RetomarCaptura();
             }
         }
         #endregion
@@ -61,8 +80,7 @@ namespace NFe.Threadings
         {
             Auxiliar.WriteLog("O arquivo " + item.FileInfo.FullName + " foi descarregado da lista de processamento (Última alteração do arquivo: " + item.FileInfo.LastWriteTime + ")", false);
 
-            //Se estiver reconfigurando o UniNFe, tem que reiniciar as threads
-            if (!item.EhAACBS &&
+            if (item.ReiniciarMonitores && !item.EhAACBS &&
                 (item.FileInfo.FullName.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.AltCon).EnvioXML) >= 0 ||
                  item.FileInfo.FullName.IndexOf(Propriedade.Extensao(Propriedade.TipoEnvio.AltCon).EnvioTXT) >= 0))
             {

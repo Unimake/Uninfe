@@ -383,7 +383,7 @@ namespace UniNFe.Test.AACBS
                 var cadastrarEmpresa = typeof(ConfiguracaoApp).GetMethod("CadastrarEmpresa",
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 var falha = Assert.Throws<TargetInvocationException>(() =>
-                    cadastrarEmpresa.Invoke(new ConfiguracaoApp(), new object[] { arquivo, -1 }));
+                    cadastrarEmpresa.Invoke(new ConfiguracaoApp(), new object[] { arquivo, -1, false }));
                 var causa = Assert.IsType<InvalidOperationException>(falha.InnerException);
                 Assert.Contains("mesmo arquivo de configuração", causa.Message);
                 Assert.Same(empresa, Assert.Single(Empresas.Configuracoes));

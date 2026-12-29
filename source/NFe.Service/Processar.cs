@@ -32,6 +32,13 @@ namespace NFe.Service
 {
     public class Processar
     {
+        private bool reiniciarMonitores;
+        private Empresa empresaRecarregada;
+
+        internal bool ReiniciarMonitores => reiniciarMonitores;
+        internal Empresa EmpresaRecarregada => empresaRecarregada;
+        internal Action<Empresa> AntesDeReativarEmpresa { get; set; }
+
         #region ProcessaArquivo()
 
         public void ProcessaArquivo(int emp, string arquivo) =>
@@ -42,6 +49,8 @@ namespace NFe.Service
 
         private void ProcessaArquivoClassificado(int emp, string arquivo, bool? ehAACBS)
         {
+            reiniciarMonitores = true;
+            empresaRecarregada = null;
             try
             {
                 if (!ehAACBS.HasValue)
@@ -80,6 +89,14 @@ namespace NFe.Service
                         if (servico == Servicos.Nulo)
                         {
                             throw new Exception("Não pode identificar o tipo de serviço baseado no arquivo " + arquivo);
+                        }
+
+                        if (emp >= 0 && Empresas.Configuracoes[emp].ConfiguracaoAusente &&
+                            !PodeExecutarComConfiguracaoAusente(servico, arquivo))
+                        {
+                            GravaErroERP(arquivo, servico, new InvalidOperationException(Empresa.MensagemConfiguracaoAusente),
+                                ErroPadrao.ErroNaoDetectado);
+                            return;
                         }
 
                         var deveCarregarPin = DeveCarregarPin(emp, arquivo, servico);
@@ -901,6 +918,24 @@ namespace NFe.Service
             }
         }
 
+
+        private static bool PodeExecutarComConfiguracaoAusente(Servicos servico, string arquivo)
+        {
+            switch (servico)
+            {
+                case Servicos.UniNFeAlterarConfiguracoes:
+                case Servicos.UniNFeConsultaGeral:
+                case Servicos.UniNFeConsultaInformacoes:
+                case Servicos.UniNFeUpdate:
+                    return true;
+                case Servicos.DANFEImpressao:
+                case Servicos.DANFERelatorio:
+                    // Na Geral o índice pode ser apenas o necessário para o despacho do arquivo.
+                    return CaminhosIguais(Path.GetDirectoryName(arquivo), Propriedade.PastaGeralTemporaria);
+                default:
+                    return false;
+            }
+        }
 
         private static bool DeveCarregarPin(int emp, string arquivo, Servicos servico)
         {
@@ -1998,6 +2033,12 @@ namespace NFe.Service
                 for (var i = 0; i < Empresas.Configuracoes.Count; i++)
                 {
                     var empresa = Empresas.Configuracoes[i];
+                    if (empresa.ConfiguracaoAusente)
+                    {
+                        hasAll = true;
+                        continue;
+                    }
+
                     if (empresa.Servico == TipoAplicativo.Nfse)
                     {
                         NFSe.UniDanfeNfsePendente.Reprocessar(empresa);
@@ -2071,7 +2112,7 @@ namespace NFe.Service
                 {
                     var empresa = Empresas.Configuracoes[i];
 
-                    if (!string.IsNullOrEmpty(empresa.PastaEmpresa) && empresa.Servico != TipoAplicativo.Nfse)
+                    if (!empresa.ConfiguracaoAusente && !string.IsNullOrEmpty(empresa.PastaEmpresa) && empresa.Servico != TipoAplicativo.Nfse)
                     {
                         GerarXMLPedRec(i, oNFe);
                     }
@@ -2302,7 +2343,7 @@ namespace NFe.Service
                     Propriedade.ProcessoReconfigurarUniNFeEmAndamento = true;
 
                     var oConfig = new ConfiguracaoApp();
-                    oConfig.ReconfigurarUniNFe(cArquivo);
+                    oConfig.ReconfigurarUniNFe(cArquivo, out reiniciarMonitores, out empresaRecarregada, AntesDeReativarEmpresa);
                 }
             }
             catch
@@ -2389,11 +2430,17 @@ namespace NFe.Service
                 {
                     LimparRegra(-1, regra);
                 }
-                AACBSTentativa.LimparEntregasConcluidas(Empresas.Configuracoes.ToArray(), DateTime.UtcNow.AddDays(-10));
+                AACBSTentativa.LimparEntregasConcluidas(Empresas.Configuracoes.Where(empresa => !empresa.ConfiguracaoAusente).ToArray(),
+                    DateTime.UtcNow.AddDays(-10));
 
                 for (var i = 0; i < Empresas.Configuracoes.Count; i++)
                 {
                     var empresa = Empresas.Configuracoes[i];
+                    if (empresa.ConfiguracaoAusente)
+                    {
+                        continue;
+                    }
+
                     TFunctions.LimparTemporariosXmlRetorno(empresa.PastaXmlRetorno, DateTime.UtcNow.AddDays(-1));
                     foreach (var regra in ObterRegrasLimpezaEmpresa(empresa))
                     {
@@ -2975,17 +3022,19 @@ namespace NFe.Service
             {
                 for (var i = 0; i < Empresas.Configuracoes.Count; i++)
                 {
-                    if (Empresas.Configuracoes[i].Servico != TipoAplicativo.Nfe &&
-                        Empresas.Configuracoes[i].Servico != TipoAplicativo.Cte &&
-                        Empresas.Configuracoes[i].Servico != TipoAplicativo.Todos)
+                    var empresa = Empresas.Configuracoes[i];
+                    if (empresa.Servico != TipoAplicativo.Nfe && empresa.Servico != TipoAplicativo.Cte &&
+                        empresa.Servico != TipoAplicativo.Todos)
                     {
                         continue;
                     }
 
-                    var gerarXML = new GerarXML(i);
-                    gerarXML.XMLDistribuicaoDFe(Servicos.DFeEnviar, Empresas.Configuracoes[i].AmbienteCodigo, Empresas.Configuracoes[i].UnidadeFederativaCodigo, "1.01", Empresas.Configuracoes[i].CNPJ, "000000000000000");
-
                     hasAll = true;
+                    if (!empresa.ConfiguracaoAusente)
+                    {
+                        var gerarXML = new GerarXML(i);
+                        gerarXML.XMLDistribuicaoDFe(Servicos.DFeEnviar, empresa.AmbienteCodigo, empresa.UnidadeFederativaCodigo, "1.01", empresa.CNPJ, "000000000000000");
+                    }
                 }
                 if (hasAll)
                 {

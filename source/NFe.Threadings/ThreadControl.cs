@@ -63,6 +63,7 @@ namespace NFe.Threadings
         public int Empresa { get; private set; }
         internal bool EhAACBS { get; private set; }
         internal int VagasDisponiveisSemaforo { get; set; }
+        internal bool ReiniciarMonitores { get; set; } = true;
 
         /*<#8084>
          * Com a morte da classe ThreadControl, este método passou a ser responsável
@@ -340,7 +341,10 @@ namespace NFe.Threadings
                     ControleThreads.Aguardar();
                     lock (CicloDeVida)
                     {
-                        MonitoraPasta.fsw.Clear();
+                        lock (MonitoraPasta.BloqueioMonitores)
+                        {
+                            MonitoraPasta.fsw.Clear();
+                        }
                         Threads.Clear();
                         preparandoAtualizacao = false;
                     }
@@ -386,6 +390,77 @@ namespace NFe.Threadings
                 if (!preparandoAtualizacao && !MonitoraPasta.fsw.Exists(watcher => !watcher.StopWatch))
                 {
                     Iniciar();
+                }
+            }
+        }
+
+        internal static void AtualizarMonitorDaEmpresa(Empresa empresa, FileSystemWatcher monitorAnterior)
+        {
+            lock (CicloDeVida)
+            {
+                var cadastro = Empresas.FindConfEmpresa(empresa.CNPJ, empresa.Servico);
+                if (cadastro == null || preparandoAtualizacao || Propriedade.EncerrarApp)
+                {
+                    monitorAnterior?.Dispose();
+                    return;
+                }
+
+                MonitoraPasta.AtualizarMonitorDaEmpresa(cadastro);
+            }
+        }
+
+        public static void RecarregarConfiguracaoDaTela(Action salvarConfiguracao = null)
+        {
+            lock (CicloDeVida)
+            {
+                var monitoresSuspensos = new List<(int Indice, Empresa Empresa, FileSystemWatcher Monitor)>();
+                try
+                {
+                    for (var indice = 0; indice < Empresas.Configuracoes.Count && indice < MonitoraPasta.fsw.Count - 1; indice++)
+                    {
+                        var empresa = Empresas.Configuracoes[indice];
+                        var monitor = MonitoraPasta.fsw[indice];
+                        if (empresa.ConfiguracaoAusente && !monitor.StopWatch)
+                        {
+                            monitor.PausarCaptura();
+                            monitoresSuspensos.Add((indice, empresa, monitor));
+                        }
+                    }
+
+                    lock (Empresa.BloqueioGravacaoConfiguracao)
+                    {
+                        salvarConfiguracao?.Invoke();
+                        Empresas.CarregaConfiguracao();
+                    }
+                }
+                finally
+                {
+                    foreach (var suspenso in monitoresSuspensos)
+                    {
+                        try
+                        {
+                            var empresa = Empresas.FindConfEmpresa(suspenso.Empresa.CNPJ, suspenso.Empresa.Servico);
+                            if (empresa == null || Empresas.Configuracoes.IndexOf(empresa) != suspenso.Indice ||
+                                preparandoAtualizacao || Propriedade.EncerrarApp)
+                            {
+                                suspenso.Monitor.Dispose();
+                            }
+                            else if (!empresa.ConfiguracaoAusente)
+                            {
+                                MonitoraPasta.AtualizarMonitorDaEmpresa(empresa);
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            suspenso.Monitor.Dispose();
+                            Auxiliar.WriteLog("Não foi possível sincronizar o monitor da empresa " + suspenso.Empresa.CNPJ +
+                                " após a recarga da configuração. " + ex.Message, false, true);
+                        }
+                        finally
+                        {
+                            suspenso.Monitor.RetomarCaptura();
+                        }
+                    }
                 }
             }
         }

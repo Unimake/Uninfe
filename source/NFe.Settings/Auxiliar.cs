@@ -15,7 +15,9 @@ namespace NFe.Settings
         /// </summary>
         /// <param name="Arquivo"></param>
         /// <param name="Erro"></param>
-        public void GravarArqErroERP(string Arquivo, string Erro)
+        public void GravarArqErroERP(string Arquivo, string Erro) => GravarArqErroERP(Arquivo, Erro, null);
+
+        internal void GravarArqErroERP(string Arquivo, string Erro, Empresa empresaOrigem)
         {
             if (!string.IsNullOrEmpty(Arquivo) && !string.IsNullOrEmpty(Erro))
             {
@@ -28,8 +30,13 @@ namespace NFe.Settings
 
                     int emp = Empresas.FindEmpresaByThread();
                     if (emp >= 0)
-                        if (!string.IsNullOrEmpty(Empresas.Configuracoes[emp].PastaXmlRetorno))
-                            fFolder = Empresas.Configuracoes[emp].PastaXmlRetorno;
+                    {
+                        var pastaOrigem = (empresaOrigem ?? Empresas.Configuracoes[emp]).PastaXmlRetorno;
+                        if (!string.IsNullOrEmpty(pastaOrigem))
+                        {
+                            fFolder = pastaOrigem;
+                        }
+                    }
 
                     if (Directory.Exists(fFolder))
                     {

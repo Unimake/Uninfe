@@ -338,7 +338,7 @@ namespace NFe.UI
         {
             if (servicoInstaladoErodando)
             {
-                Empresas.CarregaConfiguracao();
+                ThreadService.RecarregarConfiguracaoDaTela();
 
                 switch (ServiceProcess.StatusService(srvName))
                 {

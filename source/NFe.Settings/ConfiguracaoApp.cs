@@ -176,6 +176,11 @@ namespace NFe.Settings
                 Auxiliar.WriteLog(ex.Message, false, true);
             }
 
+            CarregarConfiguracaoGeral();
+        }
+
+        private static void CarregarConfiguracaoGeral()
+        {
             var vArquivoConfig = Propriedade.PastaExecutavel + "\\" + Propriedade.NomeArqConfig;
             XmlDocument doc = null;
             if(File.Exists(vArquivoConfig))
@@ -370,27 +375,75 @@ namespace NFe.Settings
             }
         }
 
-        private Dictionary<string, int> _folders;
-
-        private string AddEmpresaNaLista(string folder)
+        private static IEnumerable<string> ObterPastasExclusivas(Empresa empresa)
         {
-            try
+            yield return empresa.PastaXmlEnvio;
+            yield return empresa.PastaXmlRetorno;
+            yield return empresa.PastaXmlErro;
+            yield return empresa.PastaValidar;
+            yield return empresa.PastaXmlEnviado;
+            if(empresa.Servico != TipoAplicativo.Nfse)
             {
-                if(!string.IsNullOrEmpty(folder))
-                {
-                    _folders.Add(folder.ToLower(), 0);
-                }
-
-                return "";
-            }
-            catch
-            {
-                return "Não é permitido a utilização de pastas idênticas na mesma ou entre empresas.\r\nPasta utilizada: \r\n" + folder;
+                yield return empresa.PastaXmlEmLote;
+                yield return empresa.PastaBackup;
+                yield return empresa.PastaDownloadNFeDest;
             }
         }
 
-        private static string ObterErroPastasAACBS(List<Empresa> empresas, Empresa empresaValidada)
+        private static void RegistrarPastasDasOutrasEmpresas(HashSet<string> pastas, List<Empresa> empresas, Empresa empresaValidada)
         {
+            foreach(var empresa in empresas)
+            {
+                if(empresa == empresaValidada)
+                {
+                    continue;
+                }
+
+                foreach(var pasta in ObterPastasExclusivas(empresa))
+                {
+                    var caminho = NormalizarPastaDaOutraEmpresa(pasta);
+                    if(!string.IsNullOrEmpty(caminho))
+                    {
+                        pastas.Add(caminho.ToLower());
+                    }
+                }
+            }
+        }
+
+        private static string NormalizarPastaDaOutraEmpresa(string pasta)
+        {
+            try
+            {
+                return FixAbsolutePath(RemoveEndSlash(pasta));
+            }
+            catch(Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is IOException)
+            {
+                // Só caminhos válidos de outros cadastros podem conflitar com a empresa alterada.
+                return string.Empty;
+            }
+        }
+
+        private static string ObterErroPastasAACBS(List<Empresa> empresas, Empresa empresaValidada, bool somenteEmpresaAlterada)
+        {
+            if(somenteEmpresaAlterada)
+            {
+                empresas = empresas.ConvertAll(empresa =>
+                {
+                    if(empresa == empresaValidada)
+                    {
+                        return empresa;
+                    }
+
+                    var referencia = empresa.CapturarConfiguracaoAACBS();
+                    referencia.PastaXmlEnvio = NormalizarPastaDaOutraEmpresa(referencia.PastaXmlEnvio);
+                    referencia.PastaValidar = NormalizarPastaDaOutraEmpresa(referencia.PastaValidar);
+                    referencia.PastaXmlEmLote = referencia.Servico == TipoAplicativo.Nfse
+                        ? string.Empty
+                        : NormalizarPastaDaOutraEmpresa(referencia.PastaXmlEmLote);
+                    return referencia;
+                });
+            }
+
             foreach(var envio in empresas)
             {
                 if(!envio.AACBSHabilitado)
@@ -437,7 +490,8 @@ namespace NFe.Settings
             ValidarConfig(validarCertificado, empresaValidada, anterior);
         }
 
-        internal void ValidarConfig(bool validarCertificado, Empresa empresaValidada, Empresa anterior)
+        internal void ValidarConfig(bool validarCertificado, Empresa empresaValidada, Empresa anterior,
+            bool somenteEmpresaAlterada = false)
         {
             var empresas = Empresas.Configuracoes;
             var indiceEmpresaValidada = -1;
@@ -459,9 +513,15 @@ namespace NFe.Settings
             var erro = string.Empty;
             var validou = true;
 
-            _folders = new Dictionary<string, int>();
+            var pastas = new HashSet<string>();
+            IEnumerable<Empresa> empresasParaValidarPastas = empresas;
+            if(somenteEmpresaAlterada)
+            {
+                RegistrarPastasDasOutrasEmpresas(pastas, empresas, empresaValidada);
+                empresasParaValidarPastas = new[] { empresaValidada };
+            }
 
-            foreach(var emp in empresas)
+            foreach(var emp in empresasParaValidarPastas)
             {
                 #region Remover End Slash e Corrigir caminho absoluto
 
@@ -472,29 +532,12 @@ namespace NFe.Settings
 
                 #region Verificar a duplicação de nome de pastas que não pode existir
 
-                if((erro = AddEmpresaNaLista(emp.PastaXmlEnvio)) == "")
+                foreach(var pasta in ObterPastasExclusivas(emp))
                 {
-                    if((erro = AddEmpresaNaLista(emp.PastaXmlRetorno)) == "")
+                    if(!string.IsNullOrEmpty(pasta) && !pastas.Add(pasta.ToLower()))
                     {
-                        if((erro = AddEmpresaNaLista(emp.PastaXmlErro)) == "")
-                        {
-                            if((erro = AddEmpresaNaLista(emp.PastaValidar)) == "")
-                            {
-                                if((erro = AddEmpresaNaLista(emp.PastaXmlEnviado)) == "")
-                                {
-                                    if(emp.Servico != TipoAplicativo.Nfse)
-                                    {
-                                        if((erro = AddEmpresaNaLista(emp.PastaXmlEmLote)) == "")
-                                        {
-                                            if((erro = AddEmpresaNaLista(emp.PastaBackup)) == "")
-                                            {
-                                                erro = AddEmpresaNaLista(emp.PastaDownloadNFeDest);
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        erro = "Não é permitido a utilização de pastas idênticas na mesma ou entre empresas.\r\nPasta utilizada: \r\n" + pasta;
+                        break;
                     }
                 }
 
@@ -525,7 +568,7 @@ namespace NFe.Settings
             // outra configuração fiscal pode ser salvo sem alterar a origem da integração.
             if(validou && AlterouOrigemAACBS(empresaValidada, anterior))
             {
-                erro = ObterErroPastasAACBS(empresas, empresaValidada);
+                erro = ObterErroPastasAACBS(empresas, empresaValidada, somenteEmpresaAlterada);
                 validou = erro == null;
             }
 
@@ -959,18 +1002,38 @@ namespace NFe.Settings
         /// sucedida a reconfiguração ou não.
         /// </summary>
         /// <param name="cArquivoXml">Nome e pasta do arquivo de configurações gerado pelo ERP para atualização das configurações do uninfe</param>
-        public void ReconfigurarUniNFe(string cArquivoXml)
+        public void ReconfigurarUniNFe(string cArquivoXml) => ReconfigurarUniNFe(cArquivoXml, out _, out _);
+
+        internal void ReconfigurarUniNFe(string cArquivoXml, out bool reiniciarMonitores, out Empresa empresaRecarregada,
+            Action<Empresa> antesDeReativarEmpresa = null)
         {
-            var emp = Empresas.FindEmpresaByThread();
+            reiniciarMonitores = true;
+            empresaRecarregada = null;
+            var empOrigem = Empresas.FindEmpresaByThread();
+            var emp = empOrigem;
 
             var cStat = "";
             var xMotivo = "";
             var lErro = false;
             var lEncontrouTag = false;
             var alterandoCadastro = false;
+            var extensao = Path.GetExtension(cArquivoXml);
+            var formatoTxt = string.Equals(extensao, ".txt", StringComparison.OrdinalIgnoreCase);
+            var restaurarEmpresas = !string.Equals(extensao, ".xml", StringComparison.OrdinalIgnoreCase);
+            var alterouConfiguracaoGeral = false;
+            var reativouEmpresa = false;
+            Empresa empresaDaPasta = null;
+            Empresa empresaParaRetorno = null;
+            Empresa empresaAlterada = null;
 
             try
             {
+                var cadastradas = Empresas.Configuracoes;
+                if(!restaurarEmpresas && empOrigem >= 0 && empOrigem < cadastradas.Count)
+                {
+                    empresaDaPasta = cadastradas[empOrigem];
+                }
+
                 /*
                     Bug #171857 - Problema ao tentar alterar as configurações do uninfe através do arquivo de configuração (altConfUniNFe)
                                   "Quando a senha do certificado possui um '&' gera erro"
@@ -978,7 +1041,7 @@ namespace NFe.Settings
 
                 AjusteEComercial(cArquivoXml);
 
-                if(Path.GetExtension(cArquivoXml).ToLower() != ".txt" && ExcluirEmpresa(cArquivoXml))
+                if(!formatoTxt && ExcluirEmpresa(cArquivoXml, ref restaurarEmpresas))
                 {
                     cStat = "1";
                     xMotivo = "Empresa excluída com sucesso";
@@ -991,9 +1054,11 @@ namespace NFe.Settings
                 {
                     // Mantém o cadastro estável entre a captura do rascunho e a gravação das mudanças do ERP.
                     Monitor.Enter(Empresa.BloqueioGravacaoConfiguracao, ref alterandoCadastro);
-                    emp = CadastrarEmpresa(cArquivoXml, emp);
+                    emp = CadastrarEmpresa(cArquivoXml, emp, ref restaurarEmpresas);
                     var empresaAnterior = Empresas.Configuracoes[emp];
                     var empresa = empresaAnterior.CapturarConfiguracaoAACBS();
+                    var somenteEmpresaAlterada = !restaurarEmpresas;
+                    empresaAlterada = somenteEmpresaAlterada ? empresaAnterior : null;
 
                     ///
                     /// danasa - 12/2019
@@ -1003,7 +1068,7 @@ namespace NFe.Settings
                     var currServico = empresa.Servico;
                     var checarCNPJCPFCertificado = false;
 
-                    if(Path.GetExtension(cArquivoXml).ToLower() == ".txt")
+                    if(formatoTxt)
                     {
                         #region Formato TXT
 
@@ -1096,42 +1161,42 @@ namespace NFe.Settings
                             if(ConfUniNfeElemento.GetElementsByTagName(NfeConfiguracoes.Proxy.ToString()).Count != 0)
                             {
                                 ConfiguracaoApp.Proxy = Convert.ToBoolean(ConfUniNfeElemento.GetElementsByTagName(NfeConfiguracoes.Proxy.ToString())[0].InnerText);
-                                lEncontrouTag = true;
+                                lEncontrouTag = alterouConfiguracaoGeral = true;
                             }
                             //Se a tag <ProxyServidor> existir ele pega o novo conteúdo
                             if(ConfUniNfeElemento.GetElementsByTagName(NfeConfiguracoes.ProxyServidor.ToString()).Count != 0)
                             {
                                 ConfiguracaoApp.ProxyServidor = ConfUniNfeElemento.GetElementsByTagName(NfeConfiguracoes.ProxyServidor.ToString())[0].InnerText;
-                                lEncontrouTag = true;
+                                lEncontrouTag = alterouConfiguracaoGeral = true;
                             }
                             //Se a tag <ProxyUsuario> existir ele pega o novo conteúdo
                             if(ConfUniNfeElemento.GetElementsByTagName(NfeConfiguracoes.ProxyUsuario.ToString()).Count != 0)
                             {
                                 ConfiguracaoApp.ProxyUsuario = ConfUniNfeElemento.GetElementsByTagName(NfeConfiguracoes.ProxyUsuario.ToString())[0].InnerText;
-                                lEncontrouTag = true;
+                                lEncontrouTag = alterouConfiguracaoGeral = true;
                             }
                             //Se a tag <ProxySenha> existir ele pega o novo conteúdo
                             if(ConfUniNfeElemento.GetElementsByTagName(NfeConfiguracoes.ProxySenha.ToString()).Count != 0)
                             {
                                 ConfiguracaoApp.ProxySenha = ConfUniNfeElemento.GetElementsByTagName(NfeConfiguracoes.ProxySenha.ToString())[0].InnerText;
-                                lEncontrouTag = true;
+                                lEncontrouTag = alterouConfiguracaoGeral = true;
                             }
                             //Se a tag <ProxyPorta> existir ele pega o novo conteúdo
                             if(ConfUniNfeElemento.GetElementsByTagName(NfeConfiguracoes.ProxyPorta.ToString()).Count != 0)
                             {
                                 ConfiguracaoApp.ProxyPorta = Convert.ToInt32("0" + ConfUniNfeElemento.GetElementsByTagName(NfeConfiguracoes.ProxyPorta.ToString())[0].InnerText);
-                                lEncontrouTag = true;
+                                lEncontrouTag = alterouConfiguracaoGeral = true;
                             }
                             //Se a tag <ChecarConexaoInternet> existir ele pega o novo conteúdo
                             if(ConfUniNfeElemento.GetElementsByTagName(NfeConfiguracoes.ChecarConexaoInternet.ToString()).Count != 0)
                             {
                                 ConfiguracaoApp.ChecarConexaoInternet = Convert.ToBoolean(ConfUniNfeElemento.GetElementsByTagName(NfeConfiguracoes.ChecarConexaoInternet.ToString())[0].InnerText);
-                                lEncontrouTag = true;
+                                lEncontrouTag = alterouConfiguracaoGeral = true;
                             }
                             if(ConfUniNfeElemento.GetElementsByTagName(NfeConfiguracoes.GravarLogOperacaoRealizada.ToString()).Count != 0)
                             {
                                 ConfiguracaoApp.GravarLogOperacoesRealizadas = Convert.ToBoolean(ConfUniNfeElemento.GetElementsByTagName(NfeConfiguracoes.GravarLogOperacaoRealizada.ToString())[0].InnerText);
-                                lEncontrouTag = true;
+                                lEncontrouTag = alterouConfiguracaoGeral = true;
                             }
                             //Se a tag <SenhaConfig> existir ele pega no novo conteúdo
                             if(ConfUniNfeElemento.GetElementsByTagName(NfeConfiguracoes.SenhaConfig.ToString()).Count != 0)
@@ -1144,13 +1209,13 @@ namespace NFe.Settings
                                 {
                                     ConfiguracaoApp.SenhaConfig = "";
                                 }
-                                lEncontrouTag = true;
+                                lEncontrouTag = alterouConfiguracaoGeral = true;
                             }
                             //Se a tag <ConfirmaSaida> existir ele pega novo conteúdo
                             if(ConfUniNfeElemento.GetElementsByTagName(NfeConfiguracoes.ConfirmaSaida.ToString()).Count != 0)
                             {
                                 ConfiguracaoApp.Proxy = Convert.ToBoolean(ConfUniNfeElemento.GetElementsByTagName(NfeConfiguracoes.ConfirmaSaida.ToString())[0].InnerText);
-                                lEncontrouTag = true;
+                                lEncontrouTag = alterouConfiguracaoGeral = true;
                             }
                             if(ConfUniNfeElemento.GetElementsByTagName(NfeConfiguracoes.AppID.ToString()).Count != 0)
                             {
@@ -1227,13 +1292,39 @@ namespace NFe.Settings
                         /// salva a configuracao da empresa
                         ///
 
-                        empresa.SalvarConfiguracao(false, true, empresaAnterior, preservarConfiguracaoAACBS: true);
+                        var mudouIdentificacao = empresa.CNPJ != empresaAnterior.CNPJ || empresa.Nome != empresaAnterior.Nome;
+                        var configuracaoAnterior = somenteEmpresaAlterada && mudouIdentificacao
+                            ? empresaAnterior.CapturarConfiguracaoAACBS()
+                            : null;
+                        if(somenteEmpresaAlterada && empresaAnterior.ConfiguracaoAusente)
+                        {
+                            antesDeReativarEmpresa?.Invoke(empresaAnterior);
+                        }
+
+                        empresa.SalvarConfiguracao(false, true, empresaAnterior, preservarConfiguracaoAACBS: true,
+                            somenteEmpresaAlterada: somenteEmpresaAlterada);
 
                         /// salva o arquivo da lista de empresas
-                        GravarArqEmpresas();
+                        try
+                        {
+                            GravarArqEmpresas();
+                        }
+                        catch when(configuracaoAnterior != null)
+                        {
+                            // O retorno ainda usa a configuração publicada na tentativa de gravação.
+                            empresaParaRetorno = empresa;
+                            empresaAnterior.RestaurarIdentificacaoPorArquivo(configuracaoAnterior);
+                            throw;
+                        }
 
                         /// salva as configuracoes gerais
                         GravarConfigGeral(true);
+
+                        if(somenteEmpresaAlterada && empresaAnterior.ConfiguracaoAusente)
+                        {
+                            Empresas.RestabelecerLockDaEmpresa(empresaAnterior, reativarEmpresa: true);
+                            reativouEmpresa = !empresaAnterior.ConfiguracaoAusente;
+                        }
 
                         cStat = "1";
                         xMotivo = "Configuração do " + Propriedade.NomeAplicacao + " alterada com sucesso";
@@ -1249,6 +1340,12 @@ namespace NFe.Settings
             }
             catch(Exception ex)
             {
+                // Se o XML está incompleto, a pasta identifica o cadastro a recuperar após o retorno.
+                if(ex is XmlException && !restaurarEmpresas && empresaAlterada == null)
+                {
+                    empresaAlterada = empresaDaPasta;
+                }
+
                 cStat = "2";
                 xMotivo = "Ocorreu uma falha ao tentar alterar a configuracao do " + Propriedade.NomeAplicacao + ": " + ex.Message;
                 lErro = true;
@@ -1272,7 +1369,7 @@ namespace NFe.Settings
                 }
                 else
                 {
-                    pastaRetorno = Empresas.Configuracoes[emp].PastaXmlRetorno;
+                    pastaRetorno = (empresaParaRetorno ?? Empresas.Configuracoes[emp]).PastaXmlRetorno;
                     ///
                     /// se der erro na atualizacao e se for solicitada a alteracao da pasta de retorno,
                     /// verificamos se ainda assim ela existe
@@ -1287,7 +1384,7 @@ namespace NFe.Settings
 
                 string nomeArqRetorno;
                 var EXT = Propriedade.Extensao(Propriedade.TipoEnvio.AltCon);
-                if(Path.GetExtension(cArquivoXml).ToLower() == ".txt")
+                if(formatoTxt)
                 {
                     nomeArqRetorno = Functions.ExtrairNomeArq(cArquivoXml, EXT.EnvioTXT) + EXT.RetornoTXT;
                 }
@@ -1306,14 +1403,14 @@ namespace NFe.Settings
                         oArqRetorno.Delete();
                     }
 
-                    if(Path.GetExtension(cArquivoXml).ToLower() == ".txt")
+                    if(formatoTxt)
                     {
                         File.WriteAllText(cArqRetorno, "cStat|" + cStat + "\r\nxMotivo|" + xMotivo + "\r\n");
                     }
                     else
                     {
                         var thumbprint = emp >= 0 && emp < Empresas.Configuracoes.Count
-                            ? Empresas.Configuracoes[emp].CertificadoDigitalThumbPrint
+                            ? (empresaParaRetorno ?? Empresas.Configuracoes[emp]).CertificadoDigitalThumbPrint
                             : null;
                         var xml = new XDocument(new XDeclaration("1.0", "utf-8", null),
                                                 new XElement("retAltConfUniNFe",
@@ -1330,14 +1427,17 @@ namespace NFe.Settings
                     /// danasa 8-2009
                     ///
                     var oAux = new Auxiliar();
-                    oAux.GravarArqErroERP(Path.GetFileNameWithoutExtension(cArqRetorno) + ".err", xMotivo + Environment.NewLine + ex.Message);
+                    oAux.GravarArqErroERP(Path.GetFileNameWithoutExtension(cArqRetorno) + ".err",
+                        xMotivo + Environment.NewLine + ex.Message, empOrigem == emp ? empresaParaRetorno : null);
                 }
             }
             finally
             {
-                //Se deu algum erro tenho que voltar as configurações como eram antes, ou seja
-                //exatamente como estavam gravadas no XML de configuração
-                if(lErro)
+                reiniciarMonitores = restaurarEmpresas || (!lErro && !reativouEmpresa);
+                empresaRecarregada = reiniciarMonitores ? null : empresaAlterada;
+
+                // A alteração por XML de empresa existente preserva o cadastro ativo ao descartar o rascunho.
+                if(lErro && restaurarEmpresas)
                 {
                     ConfiguracaoApp.CarregarDados();
                     Empresas.CarregaConfiguracao();
@@ -1347,6 +1447,39 @@ namespace NFe.Settings
                     Empresas.CreateLockFile(true);
 
                     #endregion Ticket: #110
+                }
+                else if(lErro && empresaAlterada != null)
+                {
+                    lock(Empresa.BloqueioGravacaoConfiguracao)
+                    {
+                        try
+                        {
+                            if(alterouConfiguracaoGeral)
+                            {
+                                CarregarConfiguracaoGeral();
+                            }
+
+                            if(empresaAlterada.ConfiguracaoAusente)
+                            {
+                                antesDeReativarEmpresa?.Invoke(empresaAlterada);
+                            }
+
+                            Empresas.RecarregarEmpresa(empresaAlterada);
+                        }
+                        catch(Exception ex)
+                        {
+                            Auxiliar.WriteLog("Não foi possível recarregar a configuração da empresa alterada. " + ex.Message, false, true);
+                        }
+
+                        try
+                        {
+                            Empresas.RestabelecerLockDaEmpresa(empresaAlterada);
+                        }
+                        catch(Exception ex)
+                        {
+                            Auxiliar.WriteLog("Não foi possível restabelecer o lock da empresa alterada. " + ex.Message, false, true);
+                        }
+                    }
                 }
 
                 try
@@ -1394,7 +1527,7 @@ namespace NFe.Settings
         /// E - Erro durante a exclusão.
         /// N - Não teve solicitação de exclusão no XML.
         /// </returns>
-        private bool ExcluirEmpresa(string arquivoXml)
+        private bool ExcluirEmpresa(string arquivoXml, ref bool restaurarEmpresas)
         {
             var retorna = false;
 
@@ -1423,6 +1556,7 @@ namespace NFe.Settings
                                     var _empresa = Empresas.FindConfEmpresa(cnpj, EnumHelper.StringToEnum<TipoAplicativo>(servico));
                                     if(_empresa != null)
                                     {
+                                        restaurarEmpresas = true;
                                         Empresas.Configuracoes.Remove(_empresa);
                                         new ConfiguracaoApp().GravarArqEmpresas();
 
@@ -1527,7 +1661,7 @@ namespace NFe.Settings
 
         #region CadastrarEmpresa()
 
-        private int CadastrarEmpresa(string arqXML, int emp)
+        private int CadastrarEmpresa(string arqXML, int emp, ref bool restaurarEmpresas)
         {
             var cnpj = "";
             var nomeEmp = "";
@@ -1697,6 +1831,7 @@ namespace NFe.Settings
                         AACBSIdentidadeTentativas = Guid.NewGuid().ToString("N")
                     };
                     Empresas.ValidarArquivoConfiguracaoExclusivo(empresa);
+                    restaurarEmpresas = true;
                     Empresas.Configuracoes.Add(empresa);
 
                     //GravarArqEmpresas();  //tirado daqui pq ele somente grava quando a empresa for gravada com sucesso

@@ -27,8 +27,16 @@ namespace NFe.Settings
     public class Empresa
     {
         internal static readonly object BloqueioGravacaoConfiguracao = new object();
+        internal const string MensagemConfiguracaoAusente = "Empresa indisponível para processamento. O arquivo de configuração da empresa não foi encontrado.";
         private readonly object configuracaoLock = new object();
         private DateTime dataHoraUltimoEnvioNFSe;
+        private volatile bool configuracaoAusente;
+
+        internal bool ConfiguracaoAusente
+        {
+            get => configuracaoAusente;
+            set => configuracaoAusente = value;
+        }
 
         #region Propriedades
 
@@ -1607,7 +1615,7 @@ namespace NFe.Settings
         }
 
         internal void SalvarConfiguracao(bool validaCertificado, bool validarConfig, Empresa empresaSubstituida,
-            bool preservarConfiguracaoAACBS = false)
+            bool preservarConfiguracaoAACBS = false, bool somenteEmpresaAlterada = false)
         {
             lock (BloqueioGravacaoConfiguracao)
             {
@@ -1644,7 +1652,7 @@ namespace NFe.Settings
                 //Criptografar a senha do certificado digital para gravar no XML. Wandrey 23/09/2014
                 if (validarConfig)
                 {
-                    new ConfiguracaoApp().ValidarConfig(validaCertificado, this, anterior);
+                    new ConfiguracaoApp().ValidarConfig(validaCertificado, this, anterior, somenteEmpresaAlterada);
                 }
 
                 if (!Directory.Exists(PastaEmpresa))
@@ -1693,14 +1701,54 @@ namespace NFe.Settings
                     }
                     else if (anterior == empresaSubstituida && anterior.Servico != Servico)
                     {
+                        ConfiguracaoAusente = anterior.ConfiguracaoAusente;
                         Empresas.Configuracoes[indice] = this;
                     }
                     else if (!ReferenceEquals(this, anterior))
                     {
                         this.CopyObjectTo(anterior);
                     }
+
+                    if (!somenteEmpresaAlterada && anterior != null && Empresas.Configuracoes[indice].ConfiguracaoAusente)
+                    {
+                        Empresas.RestabelecerLockDaEmpresa(Empresas.Configuracoes[indice], reativarEmpresa: true);
+                    }
                 }
             }
+        }
+
+        internal void RestaurarIdentificacaoPorArquivo(Empresa anterior)
+        {
+            lock (configuracaoLock)
+            {
+                if (Empresas.MesmoArquivoConfiguracao(anterior, this))
+                {
+                    // O XML da empresa já foi salvo. Nome e CNPJ continuam vindo do índice.
+                    CNPJ = anterior.CNPJ;
+                    Nome = anterior.Nome;
+                }
+                else
+                {
+                    // A mudança de CNPJ gravou outro XML. O cadastro anterior segue no índice.
+                    anterior.DataHoraUltimoEnvioNFSe = DataHoraUltimoEnvioNFSe;
+                    anterior.CopyObjectTo(this);
+                }
+            }
+        }
+
+        internal void AplicarConfiguracaoRecarregada(Empresa dados)
+        {
+            lock (configuracaoLock)
+            {
+                if (DataHoraUltimoEnvioNFSe > dados.DataHoraUltimoEnvioNFSe)
+                {
+                    dados.DataHoraUltimoEnvioNFSe = DataHoraUltimoEnvioNFSe;
+                }
+
+                dados.CopyObjectTo(this);
+            }
+
+            InvalidarEstadoPinCertificado();
         }
 
         private static void GravarConfiguracaoAtomica(Empresa dados)

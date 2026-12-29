@@ -181,6 +181,11 @@ namespace NFe.Service.AACBS
 
         private void ValidarOrigem(Empresa empresa)
         {
+            if (empresa?.ConfiguracaoAusente == true)
+            {
+                throw new AACBSFalha("Configuração", Empresa.MensagemConfiguracaoAusente);
+            }
+
             if (empresa == null || !AACBSRetornos.NaPastaOuTemp(NomeArquivoXML, empresa.PastaXmlEnvio) ||
                 AACBSRetornos.NaPastaOuTemp(NomeArquivoXML, empresa.PastaValidar) ||
                 AACBSRetornos.NaPastaOuTemp(NomeArquivoXML, empresa.PastaXmlEmLote) ||
@@ -192,6 +197,11 @@ namespace NFe.Service.AACBS
 
         internal void Reconciliar(Empresa empresa)
         {
+            if (empresa?.ConfiguracaoAusente == true)
+            {
+                return;
+            }
+
             try
             {
                 ValidarOrigem(empresa);

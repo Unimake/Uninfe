@@ -107,6 +107,34 @@ namespace NFe.Settings
             return int.TryParse(GetLockValue(file, "ProcessoId:"), out processId) ? processId : 0;
         }
 
+        private static bool LockPertenceAoProcesso(FileInfo file, int processoAtual) =>
+            IsCurrentInstanceLock(file) && GetLockProcessId(file) == processoAtual;
+
+        internal static bool PastaPossuiLockDeOutraInstancia(Empresa empresa)
+        {
+            var pastaBase = empresa.PastaBase;
+            if (string.IsNullOrEmpty(pastaBase))
+            {
+                return false;
+            }
+
+            try
+            {
+                var processoAtual = Process.GetCurrentProcess().Id;
+                return GetLockFiles(pastaBase).Any(file => !LockPertenceAoProcesso(file, processoAtual));
+            }
+            catch (DirectoryNotFoundException)
+            {
+                return false;
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                Auxiliar.WriteLog(string.Format("{0} não foi possível verificar os locks na pasta '{1}'. Erro: {2}",
+                    LockLogPrefix, pastaBase, ex.Message), false, true);
+                return true;
+            }
+        }
+
         private static bool IsUniNFeProcessName(string processName)
         {
             return !string.IsNullOrEmpty(processName) &&
@@ -366,56 +394,166 @@ namespace NFe.Settings
             }
 
             var diretorios = (from d in Empresas.Configuracoes
+                              where !d.ConfiguracaoAusente
                               select d.PastaBase).Distinct(StringComparer.InvariantCultureIgnoreCase);
 
             foreach (var dir in diretorios)
             {
                 if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
                 {
-                    var canonicalFile = GetLockFile(dir);
-
-                    try
-                    {
-                        using (var fs = CreateCanonicalLockFile(canonicalFile))
-                        {
-                            fs.Close();
-                        }
-
-                        WriteLockFile(canonicalFile);
-
-                        Auxiliar.WriteLog(string.Format("{0} lock criado. Pasta='{1}', Lock='{2}'.", LockLogPrefix, dir, canonicalFile), false, true);
-                    }
-                    catch (IOException)
-                    {
-                        var lockFile = new FileInfo(canonicalFile);
-
-                        if (TryDeleteStaleCurrentMachineLock(lockFile))
-                        {
-                            using (var fs = CreateCanonicalLockFile(canonicalFile))
-                            {
-                                fs.Close();
-                            }
-
-                            WriteLockFile(canonicalFile);
-
-                            Auxiliar.WriteLog(string.Format("{0} lock recriado após remoção de lock órfão. Pasta='{1}', Lock='{2}'.", LockLogPrefix, dir, canonicalFile), false, true);
-                            continue;
-                        }
-
-                        Auxiliar.WriteLog(string.Format("{0} não criou lock porque já existe lock canônico. Pasta='{1}', Lock='{2}'.", LockLogPrefix, dir, canonicalFile), false, true);
-
-                        throw new Components.Exceptions.AppJaExecutando("Já existe uma instância do UniNFe em Execução que atende a conjunto de pastas: " +
-                            dir + " (*Incluindo subdiretórios).\r\n\r\n" +
-                            "Nome da estação que está executando: " + GetLockOwner(lockFile));
-                    }
+                    CriarLockPasta(dir);
                 }
             }
         }
 
+        internal static void RestabelecerLockDaEmpresa(Empresa empresa, bool reativarEmpresa = false)
+        {
+            if (!Configuracoes.Contains(empresa) ||
+                (empresa.ConfiguracaoAusente && (!reativarEmpresa || !File.Exists(empresa.NomeArquivoConfig))))
+            {
+                return;
+            }
+
+            var dir = empresa.PastaBase;
+            if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir))
+            {
+                return;
+            }
+
+            var processoAtual = Process.GetCurrentProcess().Id;
+            foreach (var lockFile in GetLockFiles(dir))
+            {
+                if (LockPertenceAoProcesso(lockFile, processoAtual))
+                {
+                    empresa.ConfiguracaoAusente = false;
+                    return;
+                }
+
+                if (!TryDeleteStaleCurrentMachineLock(lockFile))
+                {
+                    throw OutroProcessoAtendePasta(dir, lockFile);
+                }
+            }
+
+            CriarLockPasta(dir);
+            empresa.ConfiguracaoAusente = false;
+        }
+
+        private static void CriarLockPasta(string dir, bool removerLockOrfao = true)
+        {
+            var canonicalFile = GetLockFile(dir);
+
+            try
+            {
+                using (var fs = CreateCanonicalLockFile(canonicalFile))
+                {
+                    fs.Close();
+                }
+
+                WriteLockFile(canonicalFile);
+
+                Auxiliar.WriteLog(string.Format("{0} lock criado. Pasta='{1}', Lock='{2}'.", LockLogPrefix, dir, canonicalFile), false, true);
+            }
+            catch (IOException)
+            {
+                var lockFile = new FileInfo(canonicalFile);
+
+                if (removerLockOrfao && TryDeleteStaleCurrentMachineLock(lockFile))
+                {
+                    using (var fs = CreateCanonicalLockFile(canonicalFile))
+                    {
+                        fs.Close();
+                    }
+
+                    WriteLockFile(canonicalFile);
+
+                    Auxiliar.WriteLog(string.Format("{0} lock recriado após remoção de lock órfão. Pasta='{1}', Lock='{2}'.", LockLogPrefix, dir, canonicalFile), false, true);
+                    return;
+                }
+
+                Auxiliar.WriteLog(string.Format("{0} não criou lock porque já existe lock canônico. Pasta='{1}', Lock='{2}'.", LockLogPrefix, dir, canonicalFile), false, true);
+
+                throw OutroProcessoAtendePasta(dir, lockFile);
+            }
+        }
+
+        private static Components.Exceptions.AppJaExecutando OutroProcessoAtendePasta(string dir, FileInfo lockFile) =>
+            new Components.Exceptions.AppJaExecutando("Já existe uma instância do UniNFe em Execução que atende a conjunto de pastas: " +
+                dir + " (*Incluindo subdiretórios).\r\n\r\n" +
+                "Nome da estação que está executando: " + GetLockOwner(lockFile));
+
         #region CarregaConfiguracao()
 
+        private static bool TentarAdquirirLockNaRecarga(Empresa empresa)
+        {
+            try
+            {
+                var pastaBase = empresa.PastaBase;
+                if (string.IsNullOrEmpty(pastaBase) || !Directory.Exists(pastaBase))
+                {
+                    return false;
+                }
+
+                var processoAtual = Process.GetCurrentProcess().Id;
+                var locks = GetLockFiles(pastaBase).ToList();
+                if (locks.Any(arquivo => !LockPertenceAoProcesso(arquivo, processoAtual)))
+                {
+                    return false;
+                }
+
+                if (locks.Count == 0)
+                {
+                    CriarLockPasta(pastaBase, removerLockOrfao: false);
+                }
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Auxiliar.WriteLog(string.Format("{0} empresa {1} mantida suspensa na recarga. Erro: {2}",
+                    LockLogPrefix, empresa.CNPJ, ex.Message), false, true);
+                return false;
+            }
+        }
+
+        internal static void RecarregarEmpresa(Empresa empresa)
+        {
+            if (!Configuracoes.Contains(empresa))
+            {
+                return;
+            }
+
+            var dados = new Empresa
+            {
+                CNPJ = empresa.CNPJ,
+                Nome = empresa.Nome,
+                Servico = empresa.Servico
+            };
+            var tipoErro = 0;
+            var erro = dados.BuscaConfiguracao(ref tipoErro);
+            if (tipoErro == 1)
+            {
+                // Preserve a posição usada pelos monitores e retire apenas este cadastro do processamento.
+                empresa.ConfiguracaoAusente = true;
+                empresa.X509Certificado = null;
+            }
+            else if (Configuracoes.Contains(empresa))
+            {
+                empresa.AplicarConfiguracaoRecarregada(dados);
+                if (tipoErro == 0 && empresa.ConfiguracaoAusente)
+                {
+                    RestabelecerLockDaEmpresa(empresa, reativarEmpresa: true);
+                }
+            }
+
+            if (tipoErro != 0)
+            {
+                File.WriteAllText(CriaArquivoDeErro(dados), erro);
+            }
+        }
+
         /// <summary>
-        /// Carregar as configurações de todas as empresas na coleção "Configuracoes" 
+        /// Carregar as configurações de todas as empresas na coleção "Configuracoes"
         /// </summary>
         /// <remarks>
         /// Autor: Wandrey Mundin Ferreira
@@ -423,6 +561,7 @@ namespace NFe.Settings
         /// </remarks>
         public static void CarregaConfiguracao(bool uniNFeServico = false)
         {
+            var empresasSemConfiguracao = Configuracoes.FindAll(empresa => empresa.ConfiguracaoAusente);
             foreach (var empresaAnterior in Empresas.Configuracoes)
             {
                 GerenciadorPinCertificadoA3.Liberar(empresaAnterior);
@@ -491,11 +630,13 @@ namespace NFe.Settings
 
                         string cArqErro = null;
                         var erro = false;
+                        var leuConfiguracao = false;
 
                         try
                         {
                             var tipoerro = 0;
                             var rc = empresa.BuscaConfiguracao(ref tipoerro);
+                            leuConfiguracao = tipoerro == 0;
                             switch (tipoerro)
                             {
                                 case 1:
@@ -526,6 +667,17 @@ namespace NFe.Settings
                             }
                             catch { }
                         }
+
+                        var indisponivel = empresasSemConfiguracao.Find(anterior =>
+                            anterior.CNPJ == empresa.CNPJ && anterior.Servico == empresa.Servico);
+                        if (indisponivel != null && (!leuConfiguracao || !TentarAdquirirLockNaRecarga(empresa)))
+                        {
+                            // Mantenha a posição do cadastro suspenso até poder atender a pasta com um lock próprio.
+                            empresa.X509Certificado?.Dispose();
+                            Configuracoes.Add(indisponivel);
+                            continue;
+                        }
+
                         if (!erro)
                         {
                             ///
@@ -689,8 +841,24 @@ namespace NFe.Settings
             {
                 Cursor.Current = Cursors.WaitCursor;
 
+                var processoAtual = Process.GetCurrentProcess().Id;
                 foreach (var empresa in Empresas.Configuracoes)
                 {
+                    if (empresa.ConfiguracaoAusente)
+                    {
+                        var pastaBase = empresa.PastaBase;
+                        if (!string.IsNullOrEmpty(pastaBase))
+                        {
+                            var lockFile = new FileInfo(GetLockFile(pastaBase));
+                            if (lockFile.Exists && LockPertenceAoProcesso(lockFile, processoAtual))
+                            {
+                                lockFile.Delete();
+                            }
+                        }
+
+                        continue;
+                    }
+
                     empresa.DeleteLockFile();
                 }
                 if (confirm)
@@ -746,7 +914,7 @@ namespace NFe.Settings
             }
             else
             {
-                foreach (var empresa in Empresas.Configuracoes)
+                foreach (var empresa in Empresas.Configuracoes.Where(empresa => !empresa.ConfiguracaoAusente))
                 {
                     empresa.CriarPastasDaEmpresa();
                 }
@@ -765,9 +933,9 @@ namespace NFe.Settings
         /// </remarks>
         private static void CriarSubPastaEnviado()
         {
-            for (var i = 0; i < Empresas.Configuracoes.Count; i++)
+            foreach (var empresa in Empresas.Configuracoes.Where(empresa => !empresa.ConfiguracaoAusente))
             {
-                Empresas.Configuracoes[i].CriarSubPastaEnviado();
+                empresa.CriarSubPastaEnviado();
             }
         }
         #endregion

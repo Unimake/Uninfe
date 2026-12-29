@@ -32,6 +32,7 @@ namespace NFe.Threadings
         /// Tipos de arquivos a serem monitorados pelo UniNFe
         /// </summary>
         public static List<FileSystemWatcher> fsw = new List<FileSystemWatcher>();
+        internal static readonly object BloqueioMonitores = new object();
 
         #endregion Propriedades
         private static void RestartService()
@@ -66,23 +67,69 @@ namespace NFe.Threadings
 
             #endregion
 
-            fsw.Clear();
-
-            for (var i = 0; i < Empresas.Configuracoes.Count; i++)
+            lock (BloqueioMonitores)
             {
-                var pastas = Empresas.Configuracoes[i].ObterPastasMonitoradas();
-                fsw.Add(new FileSystemWatcher(pastas, "*.xml,*.txt"));
+                fsw.Clear();
+
+                for (var i = 0; i < Empresas.Configuracoes.Count; i++)
+                {
+                    var monitor = CriarMonitor(Empresas.Configuracoes[i].ObterPastasMonitoradas());
+                    fsw.Add(monitor);
+                    monitor.StartWatch(i);
+                }
+
+                #region Pasta Geral
+
+                fsw.Add(new FileSystemWatcher(Components.Propriedade.PastaGeral, "*.xml,*.txt"));
                 fsw[fsw.Count - 1].OnFileChangedClassificado += fsw_OnFileChanged;
-                fsw[fsw.Count - 1].StartWatch(i);
+                fsw[fsw.Count - 1].StartWatch(-1);
+
+                #endregion Pasta Geral
             }
+        }
 
-            #region Pasta Geral            
+        private static FileSystemWatcher CriarMonitor(List<string> pastas)
+        {
+            var monitor = new FileSystemWatcher(pastas, "*.xml,*.txt");
+            monitor.OnFileChangedClassificado += fsw_OnFileChanged;
+            return monitor;
+        }
 
-            fsw.Add(new FileSystemWatcher(Components.Propriedade.PastaGeral, "*.xml,*.txt"));
-            fsw[fsw.Count - 1].OnFileChangedClassificado += fsw_OnFileChanged;
-            fsw[fsw.Count - 1].StartWatch(-1);
+        internal static FileSystemWatcher PausarMonitorDaEmpresa(Empresa empresa)
+        {
+            lock (BloqueioMonitores)
+            {
+                var indice = Empresas.Configuracoes.IndexOf(empresa);
+                if (indice < 0 || indice >= fsw.Count - 1 || fsw[indice].StopWatch)
+                {
+                    return null;
+                }
 
-            #endregion Pasta Geral
+                var monitor = fsw[indice];
+                monitor.PausarCaptura();
+                return monitor;
+            }
+        }
+
+        internal static void AtualizarMonitorDaEmpresa(Empresa empresa)
+        {
+            lock (BloqueioMonitores)
+            {
+                var indice = Empresas.Configuracoes.IndexOf(empresa);
+                if (indice < 0 || indice >= fsw.Count - 1 || fsw[indice].StopWatch)
+                {
+                    return;
+                }
+
+                var pastas = empresa.ObterPastasMonitoradas();
+                if (!fsw[indice].MonitoraPastas(pastas))
+                {
+                    fsw[indice].Dispose();
+                    var monitor = CriarMonitor(pastas);
+                    fsw[indice] = monitor;
+                    monitor.StartWatch(indice);
+                }
+            }
         }
 
         #endregion MonitorarPastas()
@@ -98,7 +145,7 @@ namespace NFe.Threadings
         /// Autor: Wandrey Mundin Ferreira
         /// Data: 26/04/2011
         /// </remarks>
-        private int LocalizaEmpresa(FileInfo fi)
+        private static int LocalizaEmpresa(FileInfo fi)
         {
             var empresa = -1;
 
@@ -143,7 +190,7 @@ namespace NFe.Threadings
         /// </summary>
         /// <param name="fi">Arquivo detectado pela FileSystemWatcher</param>
         /// <param name="ehAACBS">Classificação do pedido na pasta de origem.</param>
-        private void fsw_OnFileChanged(FileInfo fi, bool ehAACBS)
+        private static void fsw_OnFileChanged(FileInfo fi, bool ehAACBS)
         {
             var empresa = -1;
             try

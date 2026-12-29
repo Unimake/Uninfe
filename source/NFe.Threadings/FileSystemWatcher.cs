@@ -25,6 +25,9 @@ namespace NFe.Threadings
         public string Filter { get; set; }
 
         private volatile bool CancelProcess = false;
+        private readonly object bloqueioCaptura = new object();
+        private volatile int pausasCaptura;
+        private bool CapturaPausada => pausasCaptura > 0;
 
         private bool _disposed = false;
 
@@ -94,6 +97,25 @@ namespace NFe.Threadings
             ControleThreads.Iniciar(() => ProcessFiles(empresa));
         }
 
+        internal bool MonitoraPastas(IEnumerable<string> pastas) =>
+            Directorys.SequenceEqual(pastas, StringComparer.OrdinalIgnoreCase);
+
+        internal void PausarCaptura()
+        {
+            lock (bloqueioCaptura)
+            {
+                pausasCaptura++;
+            }
+        }
+
+        internal void RetomarCaptura()
+        {
+            lock (bloqueioCaptura)
+            {
+                pausasCaptura--;
+            }
+        }
+
         #region Metodos
 
         private void ProcessFiles(object empresa)
@@ -140,14 +162,22 @@ namespace NFe.Threadings
                 var adiouArquivoSerializado = false;
                 try
                 {
-                    if (workerReconciliacao?.IsAlive != true)
+                    lock (bloqueioCaptura)
                     {
-                        var agora = DateTime.UtcNow;
-                        var descobrir = agora >= proximaDescoberta;
-                        workerReconciliacao = ReconciliarPedidosPendentesAACBS(pastasTemp, pastasIndisponiveis, agora, descobrir, varredura);
-                        if (descobrir)
+                        if (CancelProcess || CapturaPausada)
                         {
-                            proximaDescoberta = agora + IntervaloDescobertaAACBS;
+                            continue;
+                        }
+
+                        if (workerReconciliacao?.IsAlive != true && !EmpresaSemConfiguracao(emp))
+                        {
+                            var agora = DateTime.UtcNow;
+                            var descobrir = agora >= proximaDescoberta;
+                            workerReconciliacao = ReconciliarPedidosPendentesAACBS(pastasTemp, pastasIndisponiveis, agora, descobrir, varredura);
+                            if (descobrir)
+                            {
+                                proximaDescoberta = agora + IntervaloDescobertaAACBS;
+                            }
                         }
                     }
 
@@ -170,9 +200,14 @@ namespace NFe.Threadings
                                     //cria todos os fileinfos
                                     foreach (var fi in files)
                                     {
-                                        if (CancelProcess)
+                                        if (CancelProcess || CapturaPausada)
                                         {
                                             break;
+                                        }
+
+                                        if (EmpresaSemConfiguracao(emp) && !EhPedidoAdministrativo(fi.Name))
+                                        {
+                                            continue;
                                         }
 
                                         if (File.Exists(fi.FullName))
@@ -181,6 +216,12 @@ namespace NFe.Threadings
                                             {
                                                 var destino = Path.Combine(fi.DirectoryName, "Temp", fi.Name);
                                                 if (!TentarClassificarAACBS(emp, fi, classificacoesXml, varredura, out var ehAACBS))
+                                                {
+                                                    continue;
+                                                }
+
+                                                var empresaSuspensa = ObterEmpresaSuspensa(emp);
+                                                if (empresaSuspensa != null && Empresas.PastaPossuiLockDeOutraInstancia(empresaSuspensa))
                                                 {
                                                     continue;
                                                 }
@@ -218,9 +259,8 @@ namespace NFe.Threadings
                                                             var arquivoArquivado = MoverDuplicadoDaPastaGeralParaErro(arqTemp, fi.Extension);
                                                             Auxiliar.WriteLog($"O arquivo '{arqTemp}' foi arquivado em '{arquivoArquivado}' para liberar o pedido de mesmo nome na pasta Geral.", false);
                                                         }
-                                                        else
+                                                        else if (TentarMoverArquivo(arqTemp, Path.Combine(Empresas.Configuracoes[emp].PastaXmlErro, fi.Name)))
                                                         {
-                                                            Functions.Move(arqTemp, Path.Combine(Empresas.Configuracoes[emp].PastaXmlErro, fi.Name));
                                                             Auxiliar.WriteLog($"O arquivo '{arqTemp}' permaneceu na pasta 'Temp' por mais de 1 minuto sem ser processado. Por isso, foi movido para a pasta de XMLs com erro.", false);
                                                         }
                                                     }
@@ -230,9 +270,8 @@ namespace NFe.Threadings
                                                         Auxiliar.WriteLog($"O arquivo '{arqTemp}' já está em processamento. Aguarde a conclusão antes de tentar gerar um novo XML com o mesmo nome.", false);
                                                     }
                                                 }
-                                                else
+                                                else if (TentarMoverArquivo(fi.FullName, arqTemp))
                                                 {
-                                                    Functions.Move(fi.FullName, arqTemp);
                                                     classificacoesXml.Remove(fi.FullName);
                                                     workerSerializado = RaiseFileChanged(new FileInfo(arqTemp), emp);
                                                 }
@@ -247,7 +286,7 @@ namespace NFe.Threadings
                 catch (Exception ex)
                 {
                     Auxiliar.WriteLog(ex.Message + "\r\n" + ex.StackTrace, false);
-                    if (emp >= 0)
+                    if (emp >= 0 && !CancelProcess && !CapturaPausada)
                     {
                         Functions.GravarErroMover(arqTemp, Empresas.Configuracoes[emp].PastaXmlRetorno, ex.ToString());
                     }
@@ -317,6 +356,44 @@ namespace NFe.Threadings
             return true;
         }
 
+        private static bool EmpresaSemConfiguracao(int indice) => ObterEmpresaSuspensa(indice) != null;
+
+        private static Empresa ObterEmpresaSuspensa(int indice)
+        {
+            var empresas = Empresas.Configuracoes;
+            var empresa = indice >= 0 && indice < empresas.Count ? empresas[indice] : null;
+            return empresa?.ConfiguracaoAusente == true ? empresa : null;
+        }
+
+        private static bool EhPedidoAdministrativo(string nome)
+        {
+            var tipos = new[]
+            {
+                Propriedade.TipoEnvio.AltCon, Propriedade.TipoEnvio.ConsCertificado,
+                Propriedade.TipoEnvio.ConsInf, Propriedade.TipoEnvio.Update
+            };
+            return tipos.Any(tipo =>
+            {
+                var extensao = Propriedade.Extensao(tipo);
+                return (!string.IsNullOrEmpty(extensao.EnvioXML) && nome.EndsWith(extensao.EnvioXML, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(extensao.EnvioTXT) && nome.EndsWith(extensao.EnvioTXT, StringComparison.OrdinalIgnoreCase));
+            });
+        }
+
+        private bool TentarMoverArquivo(string origem, string destino)
+        {
+            lock (bloqueioCaptura)
+            {
+                if (CancelProcess || CapturaPausada)
+                {
+                    return false;
+                }
+
+                Functions.Move(origem, destino);
+                return true;
+            }
+        }
+
         private bool ProcessarAACBS(FileInfo fi, string arqTemp)
         {
             if (CancelProcess || (OnFileChanged == null && OnFileChangedClassificado == null) || File.Exists(arqTemp))
@@ -334,9 +411,17 @@ namespace NFe.Threadings
             var despachoIniciado = false;
             try
             {
-                System.IO.Directory.CreateDirectory(Path.GetDirectoryName(caminho));
-                File.Move(fi.FullName, caminho);
-                reivindicado = true;
+                lock (bloqueioCaptura)
+                {
+                    if (CancelProcess || CapturaPausada)
+                    {
+                        return false;
+                    }
+
+                    System.IO.Directory.CreateDirectory(Path.GetDirectoryName(caminho));
+                    File.Move(fi.FullName, caminho);
+                    reivindicado = true;
+                }
 
                 ControleThreads.Iniciar(() =>
                 {
@@ -446,7 +531,7 @@ namespace NFe.Threadings
 
                 foreach (var item in pendentes.OrderBy(pendente => pendente.Value).Take(PedidosAACBSPorVarredura))
                 {
-                    if (CancelProcess)
+                    if (CancelProcess || CapturaPausada)
                     {
                         break;
                     }
@@ -461,7 +546,7 @@ namespace NFe.Threadings
             var cadastros = Empresas.Configuracoes.ToArray();
             foreach (var item in pastasTemp)
             {
-                if (CancelProcess)
+                if (CancelProcess || CapturaPausada)
                 {
                     return;
                 }
@@ -474,7 +559,7 @@ namespace NFe.Threadings
                     var descobertos = 0;
                     foreach (var arquivo in new DirectoryInfo(pasta).EnumerateFiles())
                     {
-                        if (CancelProcess)
+                        if (CancelProcess || CapturaPausada)
                         {
                             return;
                         }
