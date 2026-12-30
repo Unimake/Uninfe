@@ -43,31 +43,31 @@ O `<identificador>` deve ser único para o evento. Uma forma prática é usar um
 Exemplos:
 
 ```text
-cancelameto1101103511031029073900013955001000000001105112804101-ped-eve.xml
-encerramento1101123511031029073900013955001000000001105112804101-ped-eve.xml
+cancelamento1101113526129999999900019158001000000001112345678901-ped-eve.xml
+encerramento1101123526129999999900019158001000000001112345678901-ped-eve.xml
 inclusaocondutor31131223864838000129580000000000051003000003-ped-eve.xml
 inclusaoDFe1101154119060611747300015058001000000001111700344401-ped-eve.xml
 PagamentoOperacaoMDFe_1101164120039999999999999958001000000999999999999901-ped-eve.xml
 AlteracaoPagtoServMDFe_110118_41200399999999999999580010000009999999999999-ped-eve.xml
 ```
 
-O conteúdo do XML deve usar a estrutura de evento do MDFe:
+Exemplo fictício de pedido de cancelamento (evento 110111), em homologação, antes da assinatura pelo UniNFe. Utilize a chave de 44 dígitos do MDF-e autorizado (modelo 58), o ambiente e o protocolo reais do documento, além da data e hora reais do evento:
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <eventoMDFe xmlns="http://www.portalfiscal.inf.br/mdfe" versao="3.00">
-  <infEvento Id="ID1101113511031029073900013955001000000001105112804102">
+  <infEvento Id="ID1101113526129999999900019158001000000001112345678901">
     <cOrgao>35</cOrgao>
     <tpAmb>2</tpAmb>
-    <CNPJ>10290739000139</CNPJ>
-    <chMDFe>35110310290739000139550010000000011051128041</chMDFe>
-    <dhEvento>2013-10-31T09:44:20-02:00</dhEvento>
+    <CNPJ>99999999000191</CNPJ>
+    <chMDFe>35261299999999000191580010000000011123456789</chMDFe>
+    <dhEvento>2026-12-30T09:44:20-03:00</dhEvento>
     <tpEvento>110111</tpEvento>
     <nSeqEvento>1</nSeqEvento>
     <detEvento versaoEvento="3.00">
       <evCancMDFe>
         <descEvento>Cancelamento</descEvento>
-        <nProt>010101010101010</nProt>
+        <nProt>935260000000001</nProt>
         <xJust>Justificativa do cancelamento</xJust>
       </evCancMDFe>
     </detEvento>
@@ -79,7 +79,7 @@ Campos principais:
 
 | Campo | Como preencher |
 |---|---|
-| `infEvento/@Id` | Identificador do evento. Deve ser compatível com o tipo de evento, a chave do MDFe e a sequência. |
+| `infEvento/@Id` | Identificador do evento: literal `ID` + `tpEvento` (6 dígitos) + `chMDFe` (44 posições) + `nSeqEvento` com zeros à esquerda (2 ou 3 dígitos). No exemplo de cancelamento, `110111` e sequência `01` correspondem à tag `nSeqEvento=1`. |
 | `cOrgao` | Código da UF ou órgão responsável pelo evento. |
 | `tpAmb` | Ambiente do evento. Use o mesmo ambiente do MDFe. |
 | `CNPJ` | CNPJ do emissor do evento. |
@@ -90,6 +90,8 @@ Campos principais:
 | `detEvento` | Grupo de detalhes do evento. O conteúdo muda conforme o tipo de evento. |
 | `nProt` | Número do protocolo do MDFe ou do evento relacionado, quando exigido pelo tipo de evento. |
 | `xJust` | Justificativa do evento, quando exigida pelo tipo de evento. |
+
+Se o retorno do cancelamento for `cStat=217`, confira se o MDF-e existe no mesmo ambiente (`tpAmb`) e se a chave e o protocolo correspondem aos do XML autorizado. Um erro na composição do atributo `Id` é tratado pela regra J04 (rejeição 628). Consulte o [MOC do MDF-e, recepção de eventos](https://moc.sped.fazenda.pr.gov.br/MDFe/RecepcaoEventoGeral.html) e o [leiaute do cancelamento](https://moc.sped.fazenda.pr.gov.br/MDFe/RecepcaoEventoCancelamento.html).
 
 Para encerramento, informe os dados de encerramento exigidos no grupo de detalhe, como protocolo, data, UF e município. Para inclusão de condutor ou inclusão de DF-e, preencha os grupos específicos do evento. Para eventos de pagamento, preencha os dados de pagamento, viagem, componentes, valores, prazos e dados bancários conforme a operação.
 
